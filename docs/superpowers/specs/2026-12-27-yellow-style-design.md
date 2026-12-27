@@ -24,13 +24,15 @@ The user asked for yellow in the Look settings. The open notch gets a fifth styl
 | Card, control | FFE27A, F2BD1D |
 | Line | 231A00 at 22% |
 | Current item | D3E08A |
-| Accent, selected item | 6B3F00, F7C93A |
+| Accent, selected item | 6B3F00, the same at 25% |
 
 ## Our calls
 
 - The accent is always the brown of the chosen drawing, so the "Color" setting has no effect
   on the notch in Yellow. Mixed as in Morning, its colors would all turn into similar browns.
   The setting is dimmed while Yellow is chosen, with the note "Yellow has its own color".
+- A selected item is a little darker than in the drawing, where F7C93A made a chosen chip
+  look switched off beside the others.
 - Night stays the default. The closed notch and the camera area stay black. The lock screen
   does not change.
 
