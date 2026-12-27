@@ -55,6 +55,12 @@ struct WideLayoutTests {
         #expect(WideColumn.today(rememberedPage: "tasks") == .tasks)
     }
 
+    @Test func historyIsShownOnlyWhileItIsChosen() {
+        #expect(WideColumn.today(rememberedPage: "tasks", showsHistory: true) == .history)
+        #expect(WideColumn.today(rememberedPage: "tasks", showsHistory: false) == .tasks)
+        #expect(WideColumn.today(rememberedPage: "overview", showsHistory: false) == .habits)
+    }
+
     @Test func sideIconsNeedRoomBeforeAColumnFits() {
         #expect(pages(.prayer, 1100) == [[.times], [.day, .adhkar, .tasbeeh, .quran]])
     }

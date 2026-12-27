@@ -35,6 +35,13 @@ struct WideColumnsTests {
         #expect(columns.chosen(in: .home) == [.shelf, .music])
     }
 
+    @Test func aTabOtherThanHomeLeavesOutWhatIsOff() throws {
+        let columns = try decode(#"{"tools":["system","clipboard"]}"#)
+        #expect(columns.shown(in: .tools) { $0 != .clipboard } == [.system, .shortcuts])
+        #expect(columns.shown(in: .tools) { _ in false }.isEmpty)
+        #expect(columns.chosen(in: .tools) == [.system, .clipboard, .shortcuts])
+    }
+
     @Test(arguments: [#"{"home":[]}"#, #"{"home":["weather"]}"#, "{}"])
     func homeIsNeverEmpty(json: String) throws {
         #expect(try decode(json).chosen(in: .home) == WideTab.home.defaultColumns)

@@ -31,13 +31,15 @@ struct WidePageView: View {
             FocusView(services: planner, onScrollAreaHover: reportScrollHover)
         case .habits:
             HabitsView(services: planner, dayState: dayState, onScrollAreaHover: reportScrollHover)
+        case .history:
+            WideHistoryView(services: planner, dayState: dayState, onScrollAreaHover: reportScrollHover)
         case .clipboard:
             ClipboardPageView(onScrollAreaHover: reportScrollHover)
         case .system:
             SystemPageView()
         case .shortcuts:
             ShortcutsPageView(onScrollAreaHover: reportScrollHover)
-        case .music, .clock, .upNext, .habitsAndFocus, .shelf, .history:
+        case .music, .clock, .upNext, .habitsAndFocus, .shelf:
             EmptyView()
         }
     }
@@ -47,16 +49,36 @@ struct WidePageView: View {
     }
 }
 
+private enum WideOnlyPage: RailPage {
+    case history
+
+    var title: String { String(localized: "History") }
+    var icon: String { "clock.arrow.circlepath" }
+}
+
 extension WideColumn: RailPage {
-    var worshipPage: WorshipPage? { WorshipPage(rawValue: rawValue) }
-    var dayPage: DayPage? { DayPage(rawValue: rawValue) }
-    var toolsPage: ToolsPage? { ToolsPage(rawValue: rawValue) }
+    var worshipPage: WorshipPage? { page as? WorshipPage }
+    var dayPage: DayPage? { page as? DayPage }
+    var toolsPage: ToolsPage? { page as? ToolsPage }
 
-    var title: String {
-        worshipPage?.title ?? dayPage?.title ?? toolsPage?.title ?? ""
-    }
+    var title: String { page?.title ?? "" }
+    var icon: String { page?.icon ?? "" }
 
-    var icon: String {
-        worshipPage?.icon ?? dayPage?.icon ?? toolsPage?.icon ?? ""
+    private var page: (any RailPage)? {
+        switch self {
+        case .times: WorshipPage.times
+        case .day: WorshipPage.day
+        case .adhkar: WorshipPage.adhkar
+        case .tasbeeh: WorshipPage.tasbeeh
+        case .quran: WorshipPage.quran
+        case .tasks: DayPage.tasks
+        case .focus: DayPage.focus
+        case .habits: DayPage.habits
+        case .history: WideOnlyPage.history
+        case .clipboard: ToolsPage.clipboard
+        case .system: ToolsPage.system
+        case .shortcuts: ToolsPage.shortcuts
+        case .music, .clock, .upNext, .habitsAndFocus, .shelf: nil
+        }
     }
 }

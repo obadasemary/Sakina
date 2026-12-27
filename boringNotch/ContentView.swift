@@ -324,7 +324,7 @@ struct ContentView: View {
             ZStack {
                 if vm.isWide {
                     WideTabView(
-                        tab: tab, columns: tab.defaultColumns.filter { $0 != .history }, width: vm.openWidth - 2 * sidePadding
+                        tab: tab, columns: tab.defaultColumns, width: vm.openWidth - 2 * sidePadding
                     )
                     .transition(NotchMotion.sizeChange)
                 } else {

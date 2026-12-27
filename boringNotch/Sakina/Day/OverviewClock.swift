@@ -12,27 +12,11 @@ struct OverviewClock: View {
     let show: (WorshipDay) -> Void
     let returnToToday: () -> Void
 
-    @Default(.hijriDayOffset) private var hijriDayOffset
-
-    private var worship: WorshipServices { .shared }
-
     var body: some View {
-        let text = worship.timeText
         HStack(spacing: 7) {
-            RoundArrow(symbol: "chevron.backward", label: "Previous day") { show(day.adding(-1)) }
-                .disabled(!hasEarlierDay)
-            Text(text.day(day))
-                .font(.system(size: 12.5, weight: .semibold))
-                .foregroundStyle(.look(.ink))
-                .frame(minWidth: RoundArrow.dateWidth)
-            RoundArrow(symbol: "chevron.forward", label: "Next day") { show(day.adding(1)) }
-                .disabled(isToday)
+            DayArrows(day: day, hasPrevious: hasEarlierDay, hasNext: !isToday, show: show)
             if isSaving {
-                Text(HijriDate.string(
-                    for: day, timeZone: worship.timeZone, locale: text.locale, dayOffset: hijriDayOffset
-                ))
-                .font(.system(size: 11))
-                .foregroundStyle(.look(.secondary))
+                HijriDayText(day: day)
             } else {
                 NotSavingText()
             }
@@ -61,5 +45,43 @@ struct OverviewClock: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+struct DayArrows: View {
+    let day: WorshipDay
+    let hasPrevious: Bool
+    let hasNext: Bool
+    let show: (WorshipDay) -> Void
+
+    var body: some View {
+        HStack(spacing: 7) {
+            RoundArrow(symbol: "chevron.backward", label: "Previous day") { show(day.adding(-1)) }
+                .disabled(!hasPrevious)
+            Text(WorshipServices.shared.timeText.day(day))
+                .font(.system(size: 12.5, weight: .semibold))
+                .foregroundStyle(.look(.ink))
+                .frame(minWidth: RoundArrow.dateWidth)
+            RoundArrow(symbol: "chevron.forward", label: "Next day") { show(day.adding(1)) }
+                .disabled(!hasNext)
+        }
+    }
+}
+
+struct HijriDayText: View {
+    let day: WorshipDay
+    var format = HijriDate.Format.full
+
+    @Default(.hijriDayOffset) private var hijriDayOffset
+
+    private var worship: WorshipServices { .shared }
+
+    var body: some View {
+        Text(HijriDate.string(
+            for: day, timeZone: worship.timeZone, locale: worship.timeText.locale, dayOffset: hijriDayOffset,
+            format: format
+        ))
+        .font(.system(size: 11))
+        .foregroundStyle(.look(.secondary))
     }
 }

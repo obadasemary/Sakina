@@ -3,18 +3,6 @@ import SakinaKit
 import SwiftUI
 
 struct OverviewView: View {
-    private struct Records: Equatable {
-        let today: WorshipDay
-        let worship: Int
-        let planner: Int
-    }
-
-    private struct ShownRecords: Equatable {
-        let day: WorshipDay
-        let records: Records
-        let unreadParts: Set<DayHistory.Part>
-    }
-
     private static let cardsHeight: CGFloat = 112
 
     let services: PlannerServices
@@ -22,50 +10,38 @@ struct OverviewView: View {
     let onScrollAreaHover: (Bool) -> Void
     let open: (DayPage) -> Void
 
-    @State private var firstDay: WorshipDay?
-    @State private var history: DayHistory?
-
     private var worship: WorshipServices { .shared }
 
     var body: some View {
         let today = worship.today
         let day = min(dayState.pastDay ?? today, today)
-        let isWorshipSaving = worship.store.isSaving(on: day)
-        let isPlannerSaving = services.store.isSaving
-        let unreadParts = DayHistory.unreadParts(on: day, worship: worship.store, planner: services.store)
-        let records = Records(today: today, worship: worship.store.revision, planner: services.store.revision)
-        VStack(spacing: 6) {
-            OverviewClock(
-                day: day, now: services.now, timeText: services.timeText, isToday: day == today,
-                hasEarlierDay: firstDay.map { $0 < day } ?? false,
-                isSaving: isWorshipSaving && isPlannerSaving && unreadParts.isEmpty,
-                show: show, returnToToday: returnToToday
-            )
-            ZStack {
-                if day == today {
-                    TodayCards(
-                        services: services, dayState: dayState, day: day, refresh: refresh, open: open
-                    )
-                } else if let history, history.day == day {
-                    HistoryView(
-                        history: history, text: services.timeText, onScrollAreaHover: onScrollAreaHover
-                    )
-                    .id(day)
-                } else {
-                    Color.clear
+        DayHistoryReader(day: day, today: today, services: services) { firstDay, history, isSaving in
+            VStack(spacing: 6) {
+                OverviewClock(
+                    day: day, now: services.now, timeText: services.timeText, isToday: day == today,
+                    hasEarlierDay: firstDay.map { $0 < day } ?? false, isSaving: isSaving,
+                    show: show, returnToToday: returnToToday
+                )
+                ZStack {
+                    if day == today {
+                        TodayCards(
+                            services: services, dayState: dayState, day: day, refresh: refresh, open: open
+                        )
+                    } else if let history {
+                        HistoryView(
+                            history: history, text: services.timeText, onScrollAreaHover: onScrollAreaHover
+                        )
+                        .id(day)
+                    } else {
+                        Color.clear
+                    }
                 }
+                .frame(height: Self.cardsHeight)
             }
-            .frame(height: Self.cardsHeight)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear(perform: refresh)
         .onDisappear(perform: dayState.leaveHistory)
-        .onChange(of: records, initial: true) {
-            firstDay = DayHistory.firstDay(worship: worship.store, planner: services.store, today: today)
-        }
-        .onChange(of: ShownRecords(day: day, records: records, unreadParts: unreadParts), initial: true) {
-            history = day == today ? nil : DayHistory(day, worship: worship.store, planner: services.store)
-        }
     }
 
     private func refresh() {

@@ -10,6 +10,7 @@ struct WideTabView: View {
     @Default(.worshipPage) private var worshipPage
     @Default(.dayPage) private var dayPage
     @Default(.toolsPage) private var toolsPage
+    @Environment(DayNotchState.self) private var dayState
     @Environment(ToolsNotchState.self) private var toolsState
     @State private var pagesWithMenu: [WideColumn]?
     @State private var menuClosings = 0
@@ -65,7 +66,7 @@ struct WideTabView: View {
         switch tab {
         case .home: nil
         case .prayer: WideColumn(rawValue: worshipPage.rawValue)
-        case .today: .today(rememberedPage: dayPage.rawValue)
+        case .today: .today(rememberedPage: dayPage.rawValue, showsHistory: dayState.showsHistory)
         case .tools: WideColumn(rawValue: toolsPage.rawValue)
         }
     }
@@ -77,7 +78,9 @@ struct WideTabView: View {
         switch tab {
         case .home: break
         case .prayer: worshipPage = page.worshipPage ?? worshipPage
-        case .today: dayPage = page.dayPage ?? dayPage
+        case .today:
+            dayState.showsHistory = page == .history
+            dayPage = page.dayPage ?? dayPage
         case .tools: toolsPage = page.toolsPage ?? toolsPage
         }
     }
