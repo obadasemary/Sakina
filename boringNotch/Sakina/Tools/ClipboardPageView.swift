@@ -124,7 +124,7 @@ private struct ClipboardIntro: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .fixedSize()
+        .fixedSize(horizontal: isNarrow, vertical: isNarrow)
     }
 
     @ViewBuilder
@@ -163,6 +163,7 @@ private struct ClipboardHistoryPage: View {
     let onScrollAreaHover: (Bool) -> Void
 
     @Environment(\.isNarrowPage) private var isNarrow
+    @Environment(\.pageWidth) private var pageWidth
 
     var body: some View {
         let items = controller.recorder.history.items
@@ -211,7 +212,7 @@ private struct ClipboardHistoryPage: View {
         .font(.system(size: 10.5))
         .foregroundStyle(.look(.secondary))
         .lineLimit(1)
-        .minimumScaleFactor(0.9)
+        .minimumScaleFactor(pageWidth == nil ? 1 : 0.9)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

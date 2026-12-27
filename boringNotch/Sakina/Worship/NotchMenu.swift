@@ -6,6 +6,7 @@ struct NotchMenu<Option: Hashable>: View {
     let title: (Option) -> String
     var alignment = Alignment.topLeading
     var insets = EdgeInsets()
+    var rowHeight: CGFloat = 23
     var onScrollAreaHover: (Bool) -> Void = { _ in }
     let choose: (Option) -> Void
     let close: () -> Void
@@ -58,7 +59,7 @@ struct NotchMenu<Option: Hashable>: View {
                     }
                     .padding(.leading, 8)
                     .padding(.trailing, 14)
-                    .frame(height: 23)
+                    .frame(height: rowHeight)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background {
                         RoundedRectangle(cornerRadius: 6)

@@ -179,12 +179,19 @@ private final class VerseScroller {
     private static let arrival = 0.9
 
     private weak var anchor: NSView?
+    private weak var lastClip: NSView?
+    private var lastSize: CGSize?
     private var lastOffset: CGFloat?
     private var isMovedByHand = false
 
     func follow(_ progress: Double, by line: CGFloat?) -> Double? {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return nil }
         let clip = scrollView.contentView
+        if clip !== lastClip || clip.bounds.size != lastSize {
+            lastClip = clip
+            lastSize = clip.bounds.size
+            lastOffset = nil
+        }
         if let lastOffset, abs(clip.bounds.minY - lastOffset) > 0.1 { isMovedByHand = true }
         let end = document.frame.height - clip.bounds.height
         guard !isMovedByHand, end > 0 else { return nil }

@@ -24,6 +24,7 @@ struct SurahPicker: View {
 
     @Environment(\.look) private var look
     @Environment(\.isNarrowPage) private var isNarrow
+    @Environment(\.pageWidth) private var pageWidth
     @State private var openMenu: Menu?
 
     var body: some View {
@@ -145,7 +146,7 @@ struct SurahPicker: View {
                     Text(value)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.look(.ink))
-                        .minimumScaleFactor(0.75)
+                        .minimumScaleFactor(pageWidth == nil ? 0.8 : 0.75)
                 }
                 .lineLimit(1)
                 Spacer(minLength: isNarrow ? 6 : 0)

@@ -68,6 +68,7 @@ struct FocusView: View {
                     insets: EdgeInsets(
                         top: 0, leading: FocusRing.size + Self.narrowSpacing, bottom: 0, trailing: 0
                     ),
+                    rowHeight: 21,
                     onScrollAreaHover: onScrollAreaHover,
                     choose: {
                         timerMinutes = $0
@@ -77,6 +78,7 @@ struct FocusView: View {
                 )
             }
         }
+        .onChange(of: isNarrow && picksLength) { isChoosingLength = false }
         .onAppear { worship.refresh() }
     }
 

@@ -72,6 +72,7 @@ struct SystemPageView: View {
                 Spacer(minLength: 0)
                 HStack(spacing: 8) {
                     networkLine
+                        .frame(minWidth: 24)
                     upRate
                         .layoutPriority(1)
                 }
