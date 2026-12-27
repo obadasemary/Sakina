@@ -53,7 +53,7 @@ struct WideTabView: View {
         let page = chosen ?? slot.pages[0]
         return HStack(alignment: .top, spacing: 10) {
             if chosen != nil {
-                PageRail(pages: slot.pages, selection: Binding { page } set: { choose($0, in: slot) })
+                WideRail(pages: slot.pages, selection: Binding { page } set: { choose($0, in: slot) })
             }
             WidePageView(column: page, albumArtNamespace: albumArtNamespace)
                 .frame(maxHeight: .infinity, alignment: .top)
