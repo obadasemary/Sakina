@@ -113,7 +113,7 @@ struct SeekBar: View {
     }
 
     private func adjust(_ direction: AccessibilityAdjustmentDirection, from place: TimeInterval, length: TimeInterval) {
-        let step = min(max(length / 20, 10), 60)
+        let step = min(max(length / 20, 10), 60, length / 4)
         switch direction {
         case .increment: player.slide(to: place + step)
         case .decrement: player.slide(to: place - step)
