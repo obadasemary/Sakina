@@ -224,6 +224,11 @@ struct ContentView: View {
         .environment(\.layoutDirection, CityCatalog.layoutDirection)
         .environmentObject(vm)
         .modifier(WorshipNotchState.Scope(notchState: vm.notchState, notch: ObjectIdentifier(vm), isWide: vm.isWide, tab: coordinator.currentView))
+        .onChange(of: coordinator.currentView) { _, tab in
+            if vm.isWide, tab != .home {
+                vm.isCameraExpanded = false
+            }
+        }
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 

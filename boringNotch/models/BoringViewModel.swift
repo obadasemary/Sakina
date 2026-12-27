@@ -245,6 +245,9 @@ class BoringViewModel: NSObject, ObservableObject {
     private func useOpenSize(isWide: Bool) {
         let size = getOpenNotchSize(isWide: isWide, screenUUID: screenUUID)
         windowWidth.change(to: size.width)
+        if isWide || self.isWide {
+            isCameraExpanded = false
+        }
         self.isWide = isWide
         openWidth = size.width
         notchSize = size
