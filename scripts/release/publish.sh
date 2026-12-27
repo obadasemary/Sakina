@@ -4,11 +4,11 @@ set -euo pipefail
 VERSION="${1:?Usage: publish.sh <version> <folder with Sakina.dmg and appcast.xml> <release notes>}"
 OUTPUT="$(cd "${2:?Release folder required}" && pwd)"
 NOTES="${3:?Release notes required}"
-REPO="obadasemary/sakina"
+REPO="obadasemary/Sakina"
 TAG="v$VERSION"
 DOWNLOAD_URL="https://github.com/$REPO/releases/download/$TAG/Sakina.dmg"
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
-FEED_URL="https://obadasemary.github.io/sakina/appcast.xml"
+FEED_URL="https://obadasemary.github.io/Sakina/appcast.xml"
 
 for FILE in "$OUTPUT/Sakina.dmg" "$OUTPUT/appcast.xml" "$NOTES"; do
   [[ -s "$FILE" ]] || { echo "Missing file: $FILE" >&2; exit 1; }
@@ -26,6 +26,11 @@ if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
   cmp "$OUTPUT/Sakina.dmg" "$WORK/draft/Sakina.dmg"
   gh release edit "$TAG" --repo "$REPO" --draft=false
 else
+  if ! curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 \
+    -o "$WORK/before.xml" "$FEED_URL" || ! python3 "$SCRIPTS/feed.py" newest "$WORK/before.xml" >/dev/null; then
+    echo "$FEED_URL is not the update feed, so nothing was published" >&2
+    exit 1
+  fi
   gh release create "$TAG" "$OUTPUT/Sakina.dmg" --repo "$REPO" --verify-tag \
     --title "Sakina $VERSION" --notes-file "$NOTES"
 fi

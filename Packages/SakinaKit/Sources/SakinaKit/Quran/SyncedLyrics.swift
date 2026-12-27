@@ -145,7 +145,7 @@ public enum LRCLIB {
             URLQueryItem(name: name, value: value.addingPercentEncoding(withAllowedCharacters: unreserved))
         }
         var request = URLRequest(url: components.url!)
-        request.setValue("Sakina v\(version) (https://github.com/obadasemary/sakina)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Sakina v\(version) (https://github.com/obadasemary/Sakina)", forHTTPHeaderField: "User-Agent")
         return request
     }
 }

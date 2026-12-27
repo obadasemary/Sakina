@@ -10,7 +10,7 @@ body:
       value: |
         ## Feature Request
         
-        Thanks for helping make **Sakina** better! Please check [existing requests](https://github.com/obadasemary/sakina/issues?q=is%3Aissue) before submitting to avoid duplicates.
+        Thanks for helping make **Sakina** better! Please check [existing requests](https://github.com/obadasemary/Sakina/issues?q=is%3Aissue) before submitting to avoid duplicates.
 
   - type: textarea
     id: problem

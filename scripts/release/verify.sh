@@ -28,7 +28,7 @@ expect() {
 expect "Bundle identifier" "$(plist_value CFBundleIdentifier)" "io.github.obadasemary.sakina"
 expect "Version" "$(plist_value CFBundleShortVersionString)" "$VERSION"
 expect "Build number" "$(plist_value CFBundleVersion)" "$BUILD_NUMBER"
-expect "Update feed" "$(plist_value SUFeedURL)" "https://obadasemary.github.io/sakina/appcast.xml"
+expect "Update feed" "$(plist_value SUFeedURL)" "https://obadasemary.github.io/Sakina/appcast.xml"
 [[ -n "$(plist_value SUPublicEDKey)" ]] || fail "SUPublicEDKey is missing"
 
 codesign --verify --deep --strict "$APP" || fail "The code signature is not valid"

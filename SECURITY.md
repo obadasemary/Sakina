@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-Please report security issues in Sakina privately through [GitHub Security Advisories](https://github.com/obadasemary/sakina/security/advisories/new), not in a public issue.
+Please report security issues in Sakina privately through [GitHub Security Advisories](https://github.com/obadasemary/Sakina/security/advisories/new), not in a public issue.
 
 Include the steps to reproduce the issue and the version you use. You will get a reply on the advisory with the next steps.
 

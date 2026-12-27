@@ -18,7 +18,7 @@
 	<key>SUEnableInstallerLauncherService</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://obadasemary.github.io/sakina/appcast.xml</string>
+	<string>https://obadasemary.github.io/Sakina/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>Bg1NcAINqFNYdW73Zr3vyFi7zgehm4oWlfHlzAC5Xgw=</string>
 	<key>UTImportedTypeDeclarations</key>
