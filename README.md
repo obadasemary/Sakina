@@ -2,7 +2,7 @@
 
 Sakina is a free, open-source macOS app that turns the MacBook notch into a calm, useful space, with prayer times and the adhan, adhkar and tasbeeh, Quran radio, timed tasks, focus timers, habits, an overview of the day, clipboard history, a system monitor, keep awake, one-tap shortcuts, music controls, calendar and reminders, a file shelf and system HUDs.
 
-Sakina is in early development. The latest version is [0.1.2](https://github.com/obadasemary/sakina/releases/tag/v0.1.2).
+Sakina is in early development. The latest version is [0.1.3](https://github.com/obadasemary/sakina/releases/tag/v0.1.3).
 
 ## Install
 
@@ -140,7 +140,7 @@ The Look page in Settings changes how the open notch looks, the clock on Home an
 
 ## Lock screen
 
-Sakina can show a few things beside the camera while your Mac is locked. This is off until you turn it on in the Lock screen page in Settings, unless you had turned on "Show notch on lock screen" before.
+Sakina can show a few things beside the camera while your Mac is locked. This is off until you turn it on in the Lock screen page in Settings.
 
 - **What it shows** is what is playing, a focus timer, headphones that just connected, charging, and a prayer whose time has come. Each has its own switch. Headphones and charging also need their switch in Alerts, and what is playing needs "Show music live activity" in Media.
 - **What it never shows** is a song's title, artist or lyrics, a station, a reciter, the name of a task, of your headphones or of your city, your clipboard, or the companion. The album cover shows only for music apps, and has its own switch.
