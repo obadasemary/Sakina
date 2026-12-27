@@ -235,7 +235,7 @@ Postponed: a YouTube panel.
 
 ```bash
 git clone https://github.com/obadasemary/Sakina.git
-cd sakina
+cd Sakina
 xcodebuild -project boringNotch.xcodeproj -scheme boringNotch -configuration Debug -destination 'platform=macOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build
 ```
 
