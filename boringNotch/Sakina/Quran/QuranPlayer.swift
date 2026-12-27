@@ -162,7 +162,7 @@ final class QuranPlayer: MediaControllerProtocol {
         MusicManager.shared.positionJumped()
     }
 
-    private func slide(to newPlace: TimeInterval) {
+    func slide(to newPlace: TimeInterval) {
         guard newPlace.isFinite else { return }
         move(to: QuranPlaces.seekTarget(for: newPlace, from: playedPlace, length: length))
     }
