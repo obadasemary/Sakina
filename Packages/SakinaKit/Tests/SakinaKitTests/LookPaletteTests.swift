@@ -120,7 +120,7 @@ struct LookPaletteTests {
         ),
         Expected(
             style: .yellow, background: [0xFFD43B], ink: 0x231A00, secondary: 0x5C4700, line: (0x231A00, 0.22),
-            card: (0xFFE27A, 1), control: (0xF2BD1D, 1), selected: (0x6B3F00, 0.25), current: (0xD3E08A, 1)
+            card: (0xFFE27A, 1), control: (0xF2BD1D, 1), selected: (0x6B3F00, 0.35), current: (0xD3E08A, 1)
         ),
     ]
 

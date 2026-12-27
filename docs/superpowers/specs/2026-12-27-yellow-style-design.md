@@ -24,7 +24,7 @@ The user asked for yellow in the Look settings. The open notch gets a fifth styl
 | Card, control | FFE27A, F2BD1D |
 | Line | 231A00 at 22% |
 | Current item | D3E08A |
-| Accent, selected item | 6B3F00, the same at 25% |
+| Accent, selected item | 6B3F00, the same at 35% |
 
 ## Our calls
 

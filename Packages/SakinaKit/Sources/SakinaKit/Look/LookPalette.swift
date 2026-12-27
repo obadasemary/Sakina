@@ -200,7 +200,7 @@ public struct LookPalette: Equatable, Sendable {
                 line: Layer(color: RGB(hex: 0x231A00), opacity: 0.22),
                 card: Layer(color: RGB(hex: 0xFFE27A), opacity: 1),
                 control: Layer(color: RGB(hex: 0xF2BD1D), opacity: 1),
-                selected: Layer(color: RGB(hex: 0x6B3F00), opacity: 0.25),
+                selected: Layer(color: RGB(hex: 0x6B3F00), opacity: 0.35),
                 current: Layer(color: RGB(hex: 0xD3E08A), opacity: 1),
                 isLight: true
             )

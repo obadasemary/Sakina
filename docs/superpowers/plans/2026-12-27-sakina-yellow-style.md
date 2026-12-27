@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-27-yellow-style-design.md`
 
-**Status:** approved by the user on 2026-12-27, to be carried out with an agent per task and a review after each. Code waits for the coordinator's turn. One small PR from its own branch off `main`, independent of the wide notch.
+**Status:** approved by the user on 2026-12-27, to be carried out with an agent per task and a review after each. Code finished on 2026-12-27. One small PR from its own branch off `main`, independent of the wide notch.
 
 ## Global Constraints
 
@@ -39,12 +39,12 @@
 **Interfaces:**
 - Produces: `IslandStyle.yellow`, raw value `"yellow"`, last in the enum.
 
-- [ ] **Step 1: Write the failing tests.** Add this row to `expected`:
+- [x] **Step 1: Write the failing tests.** Add this row to `expected`:
 
 ```swift
 Expected(
     style: .yellow, background: [0xFFD43B], ink: 0x231A00, secondary: 0x5C4700, line: (0x231A00, 0.22),
-    card: (0xFFE27A, 1), control: (0xF2BD1D, 1), selected: (0x6B3F00, 0.25), current: (0xD3E08A, 1)
+    card: (0xFFE27A, 1), control: (0xF2BD1D, 1), selected: (0x6B3F00, 0.35), current: (0xD3E08A, 1)
 ),
 ```
 
@@ -56,9 +56,9 @@ Rename `morningIsTheOnlyLightStyle` to `morningAndYellowAreTheLightStyles` and e
 }
 ```
 
-- [ ] **Step 2: Run** `/usr/bin/xcrun --toolchain XcodeDefault swift test --package-path Packages/SakinaKit --filter LookPaletteTests`. Expected: FAIL, `IslandStyle` has no member `yellow`.
-- [ ] **Step 3: Add the case and its theme** with the spec's values and `isLight: true`.
-- [ ] **Step 4: Run the whole package suite.** Expected: PASS.
-- [ ] **Step 5: Add the name:** `String(localized: "islandStyle.yellow", defaultValue: "Yellow")`, Arabic "أصفر". While Yellow is chosen, the Color picker is disabled and shows "Yellow has its own color" / "للأصفر لونه الخاص". README: "five island styles". Run `python3 scripts/localization/check_arabic.py --strict`. Expected: no problem reported.
-- [ ] **Step 6: Build and render** the Look settings page and every page of the open notch in yellow, in Arabic and English plus the task entry window. Read `IslandStyle` from a `Defaults` suite that holds an unknown style name. Expected: as in the mockup, no pale text, no cut name, and Night for the unknown name.
-- [ ] **Step 7: Commit** "Add the yellow island style".
+- [x] **Step 2: Run** `/usr/bin/xcrun --toolchain XcodeDefault swift test --package-path Packages/SakinaKit --filter LookPaletteTests`. Expected: FAIL, `IslandStyle` has no member `yellow`.
+- [x] **Step 3: Add the case and its theme** with the spec's values and `isLight: true`.
+- [x] **Step 4: Run the whole package suite.** Expected: PASS.
+- [x] **Step 5: Add the name:** `String(localized: "islandStyle.yellow", defaultValue: "Yellow")`, Arabic "أصفر". While Yellow is chosen, the Color picker is disabled and shows "Yellow has its own color" / "للأصفر لونه الخاص". README: "five island styles". Run `python3 scripts/localization/check_arabic.py --strict`. Expected: no problem reported.
+- [x] **Step 6: Build and render** the Look settings page and every page of the open notch in yellow, in Arabic and English plus the task entry window. Read `IslandStyle` from a `Defaults` suite that holds an unknown style name. Expected: as in the mockup, no pale text, no cut name, and Night for the unknown name.
+- [x] **Step 7: Commit** "Add the yellow island style".
