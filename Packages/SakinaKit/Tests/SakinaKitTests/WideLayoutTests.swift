@@ -2,7 +2,7 @@
 import Testing
 
 struct WideLayoutTests {
-    @Test(arguments: [(1728.0, 70, 1210.0), (1920, 70, 1344), (1440, 55, 822), (1728, 72, 1210), (1728, 10, 950), (800, 70, 800)])
+    @Test(arguments: [(1728.0, 70, 1210.0), (1920, 70, 1344), (1440, 55, 822), (1728, 72, 1210), (1728, 10, 950), (1728, 73, 1296), (1920, 100, 1632), (800, 70, 800)])
     func widthFollowsTheScreen(screen: Double, share: Int, width: Double) {
         #expect(WideNotch.width(onScreen: screen, share: share) == width)
     }
@@ -48,5 +48,23 @@ struct WideLayoutTests {
         #expect(layout.lastPage(remembered: .times) == .adhkar)
         #expect(layout.lastPage(remembered: nil) == .adhkar)
         #expect(WideLayout(columns: [], width: 1148).lastPage(remembered: .times) == nil)
+    }
+
+    @Test func sideIconsNeedRoomBeforeAColumnFits() {
+        #expect(pages(.prayer, 1100) == [[.times], [.day, .adhkar, .tasbeeh, .quran]])
+    }
+
+    @Test func columnsThatFitExactlyHaveNoSideIcons() {
+        #expect(pages(.home, 1093).count == 4)
+        #expect(pages(.home, 1092).count == 3)
+    }
+
+    @Test func widthIsSharedAgainUntilEveryColumnHasItsMinimum() {
+        let slots = WideLayout(columns: [.habitsAndFocus, .music, .tasbeeh, .habits], width: 1338).slots
+        #expect(slots.map(\.width) == [234, 340, 340, 340])
+    }
+
+    @Test func aClockOnItsOwnKeepsItsWidth() {
+        #expect(WideLayout(columns: [.clock], width: 1148).slots.map(\.width) == [229])
     }
 }
