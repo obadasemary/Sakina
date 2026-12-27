@@ -24,6 +24,27 @@ let tabs = [
 ]
 
 struct TabSelectionView: View {
+    @EnvironmentObject private var vm: BoringViewModel
+    @Default(.offersWideNotch) private var offersWideNotch
+
+    var body: some View {
+        Group {
+            if vm.isWide {
+                ViewThatFits(in: .horizontal) {
+                    TabRow(showsNames: true, isWide: true)
+                    TabRow(showsNames: false, isWide: true)
+                }
+            } else {
+                TabRow(showsNames: false, isWide: false)
+            }
+        }
+        .transition(offersWideNotch ? NotchMotion.sizeChange : .opacity)
+    }
+}
+
+private struct TabRow: View {
+    let showsNames: Bool
+    let isWide: Bool
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.boringShelf) private var isShelfEnabled
     @Environment(ToolsNotchState.self) private var toolsState: ToolsNotchState?
@@ -31,9 +52,9 @@ struct TabSelectionView: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs.filter { $0.view != .shelf || isShelfEnabled }) { tab in
-                    TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view) {
-                        if tab.view == .tools {
-                            toolsState?.showClipboard()
+                    TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view, showsName: showsNames) {
+                        if tab.view == .tools || isWide {
+                            toolsState?.pageChosen(isWide: isWide)
                         }
                         withAnimation(.smooth) {
                             coordinator.currentView = tab.view

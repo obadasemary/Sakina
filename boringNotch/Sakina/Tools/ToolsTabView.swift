@@ -24,7 +24,7 @@ struct ToolsTabView: View {
             page
         } set: {
             page = $0
-            toolsState.showClipboard()
+            toolsState.pageChosen(isWide: false)
         }
     }
 
@@ -33,7 +33,7 @@ struct ToolsTabView: View {
         switch page {
         case .clipboard: ClipboardPageView(onScrollAreaHover: onScrollAreaHover)
         case .system: SystemPageView()
-        case .shortcuts: ShortcutsPageView()
+        case .shortcuts: ShortcutsPageView(onScrollAreaHover: onScrollAreaHover)
         }
     }
 }

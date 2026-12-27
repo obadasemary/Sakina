@@ -94,6 +94,10 @@ private struct ScrollAreaHover: ViewModifier {
     }
 }
 
+extension Notification.Name {
+    static let scrollAreaDragged = Notification.Name("scrollAreaDragged")
+}
+
 @MainActor
 private final class DragScroller {
     struct Anchor: NSViewRepresentable {
@@ -109,21 +113,31 @@ private final class DragScroller {
     }
 
     private weak var anchor: NSView?
-    private var start: CGFloat?
+    private var drag: (start: CGPoint, height: CGFloat, scrolls: Bool, pastEdge: CGFloat)?
 
     var gesture: some Gesture {
-        DragGesture(minimumDistance: 6)
-            .onChanged { self.scroll(by: $0.translation.height) }
-            .onEnded { _ in self.start = nil }
+        DragGesture(minimumDistance: 6, coordinateSpace: .global)
+            .onChanged { self.scroll(with: $0) }
+            .onEnded { _ in self.drag = nil }
     }
 
-    private func scroll(by translation: CGFloat) {
+    private func scroll(with value: DragGesture.Value) {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return }
+        let last = drag?.start == value.startLocation ? drag : nil
+        let height = value.translation.height
+        let step = height - (last?.height ?? 0)
+        let scrolls = last?.scrolls == true || abs(height) > abs(value.translation.width)
+        var pastEdge = last?.pastEdge ?? 0
+        defer { drag = (value.startLocation, height, scrolls, pastEdge) }
+        guard scrolls, step != 0, step * pastEdge <= 0 else { return }
         let visible = scrollView.contentView.bounds
-        let start = start ?? visible.minY
-        self.start = start
         let end = max(document.frame.height - visible.height, 0)
-        scrollView.contentView.scroll(to: NSPoint(x: visible.minX, y: min(max(start - translation, 0), end)))
+        let wanted = visible.minY - step
+        let offset = min(max(wanted, 0), end)
+        pastEdge = offset == wanted ? 0 : step
+        guard offset != visible.minY else { return }
+        scrollView.contentView.scroll(to: NSPoint(x: visible.minX, y: offset))
         scrollView.reflectScrolledClipView(scrollView.contentView)
+        NotificationCenter.default.post(name: .scrollAreaDragged, object: scrollView)
     }
 }

@@ -14,6 +14,7 @@ struct PageMessage: View {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(.look(.ink))
+                .multilineTextAlignment(.center)
             Button(button, action: action)
         }
     }

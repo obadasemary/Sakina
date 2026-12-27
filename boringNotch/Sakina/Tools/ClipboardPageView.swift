@@ -9,6 +9,7 @@ struct ClipboardPageView: View {
     @Default(.recordsClipboard) private var recordsClipboard
     @Default(.cleansLinks) private var cleansLinks
     @Environment(ToolsNotchState.self) private var toolsState
+    @Environment(\.isColumn) private var isColumn
 
     private var controller: ClipboardController { .shared }
 
@@ -32,8 +33,8 @@ struct ClipboardPageView: View {
                 icon: "hand.raised.fill", title: "macOS is blocking Sakina from reading what you copy.",
                 button: "Open System Settings", action: PrivacySettings.openClipboard
             )
-        } else if !toolsState.showsClipboard {
-            ClipboardCover(show: toolsState.showClipboard)
+        } else if !toolsState.showsClipboard(isWide: isColumn) {
+            ClipboardCover { toolsState.revealClipboard(isWide: isColumn) }
         } else if recordsClipboard {
             ClipboardHistoryPage(controller: controller, onScrollAreaHover: onScrollAreaHover)
         } else {
@@ -43,7 +44,7 @@ struct ClipboardPageView: View {
 
     private func turnOn() {
         controller.turnOn()
-        toolsState.showClipboard()
+        toolsState.revealClipboard(isWide: isColumn)
     }
 }
 
@@ -74,41 +75,67 @@ private struct ClipboardIntro: View {
     let willAsk: Bool
     let turnOn: () -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             PageTitle(text: "Clipboard history")
-            HStack(spacing: 18) {
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(Self.lines.indices, id: \.self) { index in
-                        HStack(spacing: 8) {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .semibold))
-                                .foregroundStyle(.look(.readable(.sakinaGreen)))
-                                .accessibilityHidden(true)
-                            Text(Self.lines[index])
-                                .font(.system(size: 12))
-                                .foregroundStyle(.look(.ink))
-                        }
-                    }
+                .pageHeader()
+            if isNarrow {
+                points
+                HStack(spacing: 12) {
+                    turnOnButton
+                    askNote
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .contain)
-                Button(action: turnOn) {
-                    Text("Turn on")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.look(.inkOverAccent))
-                        .padding(.horizontal, 18)
-                        .frame(height: 26)
-                        .background(.look(.accent), in: Capsule())
-                        .contentShape(Capsule())
+            } else {
+                HStack(spacing: 18) {
+                    points
+                    turnOnButton
                 }
-                .buttonStyle(.plain)
+                askNote
             }
-            if willAsk {
-                Text("macOS will ask before Sakina reads what you copy. Choose Always Allow.")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.look(.secondary))
+        }
+        .pageArea()
+    }
+
+    private var points: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            ForEach(Self.lines.indices, id: \.self) { index in
+                HStack(spacing: 8) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.look(.readable(.sakinaGreen)))
+                        .accessibilityHidden(true)
+                    Text(Self.lines[index])
+                        .font(.system(size: 12))
+                        .foregroundStyle(.look(.ink))
+                }
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var turnOnButton: some View {
+        Button(action: turnOn) {
+            Text("Turn on")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.look(.inkOverAccent))
+                .padding(.horizontal, 18)
+                .frame(height: 26)
+                .background(.look(.accent), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: isNarrow, vertical: isNarrow)
+    }
+
+    @ViewBuilder
+    private var askNote: some View {
+        if willAsk {
+            Text("macOS will ask before Sakina reads what you copy. Choose Always Allow.")
+                .font(.system(size: 11))
+                .foregroundStyle(.look(.secondary))
         }
     }
 }
@@ -138,15 +165,19 @@ private struct ClipboardHistoryPage: View {
     let controller: ClipboardController
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
+    @Environment(\.isColumn) private var isColumn
+
     var body: some View {
         let items = controller.recorder.history.items
         VStack(spacing: 4) {
             HStack(spacing: 10) {
                 PageTitle(text: "Clipboard history")
-                caption(items.count)
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(.look(.secondary))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isNarrow {
+                    Spacer(minLength: 0)
+                } else {
+                    caption(items.count)
+                }
                 if controller.isPaused {
                     ResumeButton(controller: controller)
                 } else {
@@ -158,6 +189,9 @@ private struct ClipboardHistoryPage: View {
             }
             .lineLimit(1)
             .frame(height: 22)
+            if isNarrow, controller.isPaused || !items.isEmpty {
+                caption(items.count)
+            }
             if items.isEmpty {
                 QuietText(text: "Nothing copied yet")
                     .frame(maxHeight: .infinity)
@@ -167,16 +201,22 @@ private struct ClipboardHistoryPage: View {
         }
     }
 
-    @ViewBuilder
     private func caption(_ count: Int) -> some View {
-        if controller.isPaused {
-            Text("Paused. New copies aren't recorded.")
-        } else if count > 0 {
-            let text = PlannerServices.shared.timeText
-            Text(String(localized: "\(text.number(count)) items, in memory only (\(count))", locale: text.locale))
-        } else {
-            Spacer(minLength: 0)
+        Group {
+            if controller.isPaused {
+                Text("Paused. New copies aren't recorded.")
+            } else if count > 0 {
+                let text = PlannerServices.shared.timeText
+                Text(String(localized: "\(text.number(count)) items, in memory only (\(count))", locale: text.locale))
+            } else {
+                Spacer(minLength: 0)
+            }
         }
+        .font(.system(size: 10.5))
+        .foregroundStyle(.look(.secondary))
+        .lineLimit(1)
+        .minimumScaleFactor(isColumn ? 0.9 : 1)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -186,19 +226,19 @@ private struct ClipboardList: View {
         let item: ClipboardItem.ID
     }
 
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 2)
-
     let items: [ClipboardItem]
     let recorder: ClipboardRecorder
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var lastCopy: Copy?
     @State private var isScrollable = false
 
     var body: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: isNarrow ? 1 : 2)
         ScrollArea(fadesTop: true, onOverflowChange: { isScrollable = $0 }) {
             TimelineView(.periodic(from: .now, by: 60)) { timeline in
-                LazyVGrid(columns: Self.columns, spacing: 5) {
+                LazyVGrid(columns: columns, spacing: 5) {
                     ForEach(items) { item in
                         ClipboardRow(
                             item: item, now: timeline.date, isCopied: lastCopy?.item == item.id,
@@ -329,15 +369,18 @@ private struct CleanedLinkPage: View {
     let controller: ClipboardController
     let turnOnHistory: () -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 10) {
                 PageTitle(text: "Clean links")
                 if controller.isPaused {
-                    Text("Paused. Links aren't cleaned.")
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(.look(.secondary))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if isNarrow {
+                        Spacer(minLength: 0)
+                    } else {
+                        pausedNote
+                    }
                     ResumeButton(controller: controller)
                 } else {
                     Spacer(minLength: 0)
@@ -346,6 +389,9 @@ private struct CleanedLinkPage: View {
             }
             .lineLimit(1)
             .frame(height: 22)
+            if isNarrow, controller.isPaused {
+                pausedNote
+            }
             ZStack {
                 if let cleaned = controller.recorder.lastCleaned {
                     lastLink(cleaned)
@@ -355,6 +401,13 @@ private struct CleanedLinkPage: View {
             }
             .frame(maxHeight: .infinity)
         }
+    }
+
+    private var pausedNote: some View {
+        Text("Paused. Links aren't cleaned.")
+            .font(.system(size: 10.5))
+            .foregroundStyle(.look(.secondary))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func lastLink(_ cleaned: CleanedLink) -> some View {

@@ -8,6 +8,8 @@ final class WorshipNotchState {
     struct Scope: ViewModifier {
         let notchState: NotchState
         let notch: ObjectIdentifier
+        let isWide: Bool
+        let tab: NotchViews
 
         @State private var worshipState = WorshipNotchState()
         @State private var dayState = DayNotchState()
@@ -21,6 +23,12 @@ final class WorshipNotchState {
                 .onAppear { toolsState.watchLock() }
                 .onChange(of: notchState, initial: true) {
                     LookState.shared.setOpen(notchState == .open, notch: notch)
+                }
+                .onChange(of: isWide) { toolsState.coverClipboard() }
+                .onChange(of: tab) {
+                    if isWide {
+                        toolsState.coverClipboard()
+                    }
                 }
                 .onDisappear { LookState.shared.setOpen(false, notch: notch) }
                 .onChange(of: notchState) {

@@ -6456,6 +6456,22 @@
         }
       }
     },
+    "Normal size" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المقاس العادي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal size"
+          }
+        }
+      }
+    },
     "Not Now" : {
       "localizations" : {
         "ar" : {
@@ -9909,6 +9925,22 @@
         }
       }
     },
+    "Usual lengths" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدد معتادة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usual lengths"
+          }
+        }
+      }
+    },
     "verse %@" : {
       "localizations" : {
         "ar" : {
@@ -10059,6 +10091,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أبيض"
+          }
+        }
+      }
+    },
+    "Wide size" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المقاس العريض"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wide size"
           }
         }
       }

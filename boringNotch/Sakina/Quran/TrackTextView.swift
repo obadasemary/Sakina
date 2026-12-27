@@ -66,7 +66,7 @@ private struct TrackTextView: View {
                 timeline: timeline, surah: surah, size: 15, color: .accent, alignment: .leading,
                 showsSurahName: false, scrollsByLine: true, place: playback.place, isPlaying: playback.isRunning,
                 rate: playback.rate, jump: playback.jump,
-                onScrollAreaHover: { vm.isHoveringCalendar = $0 }
+                onScrollAreaHover: { vm.setScrollHover($0, in: .trackText) }
             )
         case .lyrics(.synced(let lyrics)):
             LineFollower(

@@ -14,6 +14,7 @@ struct QuranPageView: View {
     let openings: Int
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var chosenSection: Section?
     private let player = QuranPlayer.shared
 
@@ -26,12 +27,12 @@ struct QuranPageView: View {
                 )
             } else {
                 VStack(spacing: 8) {
-                    HStack(spacing: 10) {
+                    HStack(spacing: isNarrow ? 5 : 10) {
                         sections
-                        Spacer()
+                        Spacer(minLength: isNarrow ? 0 : nil)
                         current
                     }
-                    .frame(height: 24)
+                    .pageHeader(height: 24)
                     choice
                 }
             }
@@ -69,7 +70,7 @@ struct QuranPageView: View {
             Text(title)
                 .font(.system(size: 11.5))
                 .foregroundStyle(.look(section == target ? .accent : .secondary))
-                .padding(.horizontal, 13)
+                .padding(.horizontal, isNarrow ? 9 : 13)
                 .frame(height: 20)
                 .lookSurface(section == target ? .selected : nil, in: Capsule())
                 .contentShape(Capsule())

@@ -14,6 +14,7 @@ struct BoringHeader: View {
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @StateObject var tvm = ShelfStateViewModel.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Default(.offersWideNotch) private var offersWideNotch
     private var hasCamera: Bool {
         vm.screenUUID.flatMap { NSScreen.screen(withUUID: $0) }?.safeAreaInsets.top ?? 0 > 0
     }
@@ -46,6 +47,12 @@ struct BoringHeader: View {
                     if NotchSlotController.shared.layout(for: vm).header != nil {
                         NotchSlotHeader(vm: vm)
                     } else {
+                        if offersWideNotch {
+                            WideSizeButton()
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .layoutPriority(-1)
+                                .transition(NotchMotion.transition(.opacity, isReduced: reduceMotion))
+                        }
                         if Defaults[.showMirror] {
                             Button(action: {
                                 vm.toggleCameraPreview()

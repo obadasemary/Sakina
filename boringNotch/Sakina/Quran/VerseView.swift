@@ -99,6 +99,7 @@ private struct VerseText: View {
     let takeStart: TimeInterval
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var scroller = VerseScroller()
     @State private var isScrollable = false
 
@@ -114,7 +115,7 @@ private struct VerseText: View {
                             .padding(.vertical, lineSpacing / 2)
                     }
                     ScrollArea(
-                        scrollsByDragging: true, fadesTop: !scrollsByLine, fadesBottom: false,
+                        scrollsByDragging: true, fadesTop: !scrollsByLine, fadesBottom: isNarrow,
                         onOverflowChange: { isScrollable = $0 }
                     ) {
                         verse(size: scrollingSize, lineSpacing: Self.scrollingLineSpacing)
@@ -127,6 +128,12 @@ private struct VerseText: View {
                 .accessibilityHidden(true)
             }
             .onScrollAreaHover(whileScrollable: isScrollable, onScrollAreaHover)
+            .onReceive(NotificationCenter.default.publisher(for: NSScrollView.didLiveScrollNotification)) {
+                scroller.scrolledByHand($0.object as? NSScrollView)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .scrollAreaDragged)) {
+                scroller.scrolledByHand($0.object as? NSScrollView)
+            }
             .task(id: Follow(
                 isPlaying: isPlaying, isScrollable: isScrollable, rate: rate, jump: jump, takeStart: takeStart
             )) {
@@ -152,6 +159,9 @@ private struct VerseText: View {
         let font = NSFont.dhikr(size: scrollingSize)
         let line = NSLayoutManager().defaultLineHeight(for: font) + Self.scrollingLineSpacing
         while !Task.isCancelled {
+            for _ in 0..<20 where !scroller.isReady {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
             let now = place(.now)
             let step = scrollsByLine || NotchMotion.isReduced ? line : nil
             guard let next = scroller.follow(timeline.progress(at: now), by: step), isPlaying else { return }
@@ -166,33 +176,90 @@ private final class VerseScroller {
     struct Anchor: NSViewRepresentable {
         let scroller: VerseScroller
 
+        func makeCoordinator() -> WheelMonitor { WheelMonitor() }
+
         func makeNSView(context: Context) -> NSView {
             let view = NSView()
-            scroller.anchor = view
+            scroller.attach(to: view)
+            context.coordinator.start { [weak scroller] in scroller?.wheelTurned($0) }
             return view
         }
 
-        func updateNSView(_ nsView: NSView, context: Context) {}
+        func updateNSView(_ nsView: NSView, context: Context) {
+            scroller.anchor = nsView
+        }
+
+        static func dismantleNSView(_ nsView: NSView, coordinator: WheelMonitor) {
+            coordinator.stop()
+        }
+    }
+
+    @MainActor
+    final class WheelMonitor {
+        private var monitor: Any?
+
+        func start(_ report: @escaping (NSEvent) -> Void) {
+            stop()
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) {
+                report($0)
+                return $0
+            }
+        }
+
+        func stop() {
+            monitor.map(NSEvent.removeMonitor)
+            monitor = nil
+        }
     }
 
     private static let arrival = 0.9
+    private static let wheelReach: TimeInterval = 1
 
     private weak var anchor: NSView?
-    private var lastOffset: CGFloat?
+    private var lastWheel: TimeInterval?
+    private var lastWrite: (offset: CGFloat, time: TimeInterval)?
     private var isMovedByHand = false
+
+    private func attach(to view: NSView) {
+        anchor = view
+        lastWheel = nil
+        lastWrite = nil
+    }
+
+    var isReady: Bool {
+        guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return false }
+        return document.frame.height > scrollView.contentView.bounds.height
+    }
+
+    func scrolledByHand(_ scrollView: NSScrollView?) {
+        if let scrollView, scrollView === anchor?.enclosingScrollView { isMovedByHand = true }
+    }
+
+    private func wheelTurned(_ event: NSEvent) {
+        guard let scrollView = anchor?.enclosingScrollView, event.window === scrollView.window,
+              event.scrollingDeltaY != 0,
+              scrollView.bounds.contains(scrollView.convert(event.locationInWindow, from: nil)) else { return }
+        lastWheel = ProcessInfo.processInfo.systemUptime
+    }
+
+    private func wheelMoved(_ clip: NSClipView, end: CGFloat) -> Bool {
+        guard let lastWheel, let lastWrite else { return false }
+        let expected = min(lastWrite.offset, max(end, 0))
+        return lastWheel > lastWrite.time - Self.wheelReach && abs(clip.bounds.minY - expected) > 0.1
+    }
 
     func follow(_ progress: Double, by line: CGFloat?) -> Double? {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return nil }
         let clip = scrollView.contentView
-        if let lastOffset, abs(clip.bounds.minY - lastOffset) > 0.1 { isMovedByHand = true }
         let end = document.frame.height - clip.bounds.height
+        if wheelMoved(clip, end: end) { isMovedByHand = true }
         guard !isMovedByHand, end > 0 else { return nil }
         let step = line ?? 1 / (scrollView.window?.backingScaleFactor ?? 2)
         let steps = (min(progress / Self.arrival, 1) * end / step).rounded(.down)
         let hasArrived = progress >= Self.arrival
         clip.scroll(to: NSPoint(x: clip.bounds.minX, y: hasArrived ? end : steps * step))
         scrollView.reflectScrolledClipView(clip)
-        lastOffset = clip.bounds.minY
+        lastWrite = (clip.bounds.minY, ProcessInfo.processInfo.systemUptime)
         return hasArrived ? nil : min((steps + 1) * step / end, 1) * Self.arrival
     }
 }

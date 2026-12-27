@@ -24,6 +24,7 @@ struct HabitDetailView: View {
                         .fixedSize()
                 }
             }
+            .pageHeader()
             if let history = shown.history {
                 let doneCount = history.doneCount(inLast: Self.dayCount)
                 HStack(spacing: 18) {

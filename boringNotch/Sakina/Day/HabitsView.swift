@@ -20,6 +20,7 @@ struct HabitsView: View {
                     shown: chosen, days: worship.clock.lastDays(HabitDetailView.dayCount, at: worship.now),
                     text: services.timeText, isSaving: isSaving, close: { dayState.chosenHabit = nil }
                 )
+                .pageArea()
             } else if !habits.isEmpty {
                 HabitList(
                     habits: habits, days: worship.clock.lastDays(7, at: worship.now), text: services.timeText,
@@ -60,6 +61,7 @@ private struct HabitList: View {
     let toggle: (Habit.ID, WorshipDay) -> Void
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isColumn) private var isColumn
     @State private var isScrollable = false
 
     var body: some View {
@@ -105,8 +107,8 @@ private struct HabitList: View {
             EmptyView()
         }
         .lineLimit(1)
-        .frame(height: 14)
-        .padding(.bottom, 6)
+        .pageHeader(height: 14)
+        .padding(.bottom, isColumn ? 0 : 6)
     }
 }
 
@@ -177,18 +179,20 @@ private struct HabitColumns<Name: View, Week: View, Streak: View>: View {
     @ViewBuilder let week: Week
     @ViewBuilder let streak: Streak
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: isNarrow ? 8 : 12) {
             name
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
                 week
             }
-            .frame(width: 158)
+            .frame(width: isNarrow ? 147 : 158)
             ZStack {
                 streak
             }
-            .frame(width: 74, alignment: .trailing)
+            .frame(width: isNarrow ? 60 : 74, alignment: .trailing)
         }
     }
 }

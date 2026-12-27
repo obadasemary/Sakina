@@ -3,8 +3,14 @@ import SakinaKit
 import SwiftUI
 
 struct FocusView: View {
-    let services: PlannerServices
+    private static let narrowSpacing: CGFloat = 16
 
+    let services: PlannerServices
+    let onScrollAreaHover: (Bool) -> Void
+
+    @Environment(\.isNarrowPage) private var isNarrow
+    @Environment(\.isColumn) private var isColumn
+    @State private var isChoosingLength = false
     @Default(.focusMode) private var savedMode
     @Default(.focusLengths) private var savedLengths
     @Default(.focusTimerMinutes) private var timerMinutes
@@ -17,33 +23,77 @@ struct FocusView: View {
         let locked = session.flatMap { $0.phase == .waiting ? nil : $0 }
         let mode = locked?.mode.focusMode ?? savedMode
         let shown = mode == session?.mode.focusMode ? session : nil
-        HStack(spacing: 18) {
-            FocusRing(session: shown, mode: mode, idleSeconds: idleSeconds(mode, shown), text: services.timeText)
-            VStack(alignment: .leading, spacing: 9) {
-                HStack(spacing: 7) {
-                    FocusModePicker(mode: mode, isLocked: locked != nil) { savedMode = $0 }
-                    Spacer(minLength: 0)
-                    buttons(shown, mode: mode)
-                }
-                .frame(height: 24)
-                ZStack(alignment: .leading) {
-                    if let name = shown?.taskName {
-                        Text("For: \("\u{2068}\(name)\u{2069}")")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.look(.secondary))
-                            .lineLimit(1)
-                            .help(name)
-                    } else if mode == .timer, locked == nil {
-                        FocusLengthPicker(minutes: $timerMinutes, text: services.timeText)
+        let picksLength = mode == .timer && locked == nil
+        let ring = FocusRing(
+            session: shown, mode: mode, idleSeconds: idleSeconds(mode, shown), text: services.timeText
+        )
+        let modes = HStack(spacing: 7) {
+            FocusModePicker(mode: mode, isLocked: locked != nil) { savedMode = $0 }
+            Spacer(minLength: 0)
+            buttons(shown, mode: mode)
+        }
+        .pageHeader(height: 24)
+        ZStack {
+            if isNarrow {
+                VStack(spacing: 6) {
+                    modes
+                    HStack(spacing: Self.narrowSpacing) {
+                        ring
+                        VStack(alignment: .leading, spacing: 5) {
+                            detail(shown, picksLength: picksLength)
+                            FocusProgressView(services: services)
+                        }
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 22)
-                FocusProgressView(services: services)
+            } else {
+                HStack(alignment: isColumn ? .top : .center, spacing: 18) {
+                    ring
+                    VStack(alignment: .leading, spacing: 9) {
+                        modes
+                        ZStack(alignment: .leading) {
+                            detail(shown, picksLength: picksLength)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(height: 22)
+                        FocusProgressView(services: services)
+                    }
+                }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageArea()
+        .overlay {
+            if isChoosingLength, isNarrow, picksLength {
+                NotchMenu(
+                    options: FocusLengthPicker.usualLengths, selection: timerMinutes,
+                    title: { services.timeText.length(minutes: $0) },
+                    insets: EdgeInsets(
+                        top: 0, leading: FocusRing.size + Self.narrowSpacing, bottom: 0, trailing: 0
+                    ),
+                    rowHeight: 21,
+                    onScrollAreaHover: onScrollAreaHover,
+                    choose: {
+                        timerMinutes = $0
+                        isChoosingLength = false
+                    },
+                    close: { isChoosingLength = false }
+                )
+            }
+        }
+        .onChange(of: isNarrow && picksLength) { isChoosingLength = false }
         .onAppear { worship.refresh() }
+    }
+
+    @ViewBuilder
+    private func detail(_ session: FocusSession?, picksLength: Bool) -> some View {
+        if let name = session?.taskName {
+            Text("For: \("\u{2068}\(name)\u{2069}")")
+                .font(.system(size: 11))
+                .foregroundStyle(.look(.secondary))
+                .lineLimit(1)
+                .help(name)
+        } else if picksLength {
+            FocusLengthPicker(minutes: $timerMinutes, text: services.timeText) { isChoosingLength = true }
+        }
     }
 
     private func idleSeconds(_ mode: FocusMode, _ session: FocusSession?) -> TimeInterval {
@@ -83,7 +133,7 @@ struct FocusView: View {
 }
 
 private struct FocusRing: View {
-    private static let size: CGFloat = 104
+    static let size: CGFloat = 104
     private static let lineWidth: CGFloat = 6
 
     let session: FocusSession?
@@ -156,6 +206,8 @@ private struct FocusModePicker: View {
     let isLocked: Bool
     let choose: (FocusMode) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(FocusMode.allCases, id: \.self) { choice in
@@ -166,7 +218,7 @@ private struct FocusModePicker: View {
                     Text(choice.title)
                         .font(.system(size: 11.5))
                         .foregroundStyle(.look(isChosen ? .ink : .secondary))
-                        .padding(.horizontal, 11)
+                        .padding(.horizontal, isNarrow ? 8 : 11)
                         .frame(height: 20)
                         .lookSurface(isChosen ? .control : nil, in: Capsule())
                         .contentShape(Capsule())
@@ -184,23 +236,39 @@ private struct FocusModePicker: View {
 }
 
 private struct FocusLengthPicker: View {
-    private static let usualLengths = [5, 10, 15, 25, 45, 60]
+    static let usualLengths = [5, 10, 15, 25, 45, 60]
     private static let range = 1...180
 
     @Binding var minutes: Int
     let text: PrayerTimeText
+    let showUsualLengths: () -> Void
+
+    @Environment(\.isNarrowPage) private var isNarrow
 
     var body: some View {
         HStack(spacing: 5) {
-            ForEach(Self.usualLengths, id: \.self) { length in
-                Button {
-                    minutes = length
-                } label: {
-                    Text(text.number(length))
-                        .chip(isChosen: length == minutes)
+            if isNarrow {
+                Button(action: showUsualLengths) {
+                    HStack(spacing: 4) {
+                        Text("Usual lengths")
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                    }
+                    .chip(isChosen: false)
                 }
-                .accessibilityLabel(text.length(minutes: length))
-                .accessibilityAddTraits(length == minutes ? .isSelected : [])
+                .accessibilityLabel("Usual lengths")
+                .accessibilityValue(text.length(minutes: minutes))
+            } else {
+                ForEach(Self.usualLengths, id: \.self) { length in
+                    Button {
+                        minutes = length
+                    } label: {
+                        Text(text.number(length))
+                            .chip(isChosen: length == minutes)
+                    }
+                    .accessibilityLabel(text.length(minutes: length))
+                    .accessibilityAddTraits(length == minutes ? .isSelected : [])
+                }
             }
             Spacer(minLength: 0)
             stepButton("minus", label: "One minute less", by: -1)

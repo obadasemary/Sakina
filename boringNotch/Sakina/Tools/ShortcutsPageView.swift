@@ -3,10 +3,12 @@ import SakinaKit
 import SwiftUI
 
 struct ShortcutsPageView: View {
-    private static let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
+    let onScrollAreaHover: (Bool) -> Void
 
     @Default(.shortcutTiles) private var shortcuts
     @EnvironmentObject private var vm: BoringViewModel
+    @Environment(\.isNarrowPage) private var isNarrow
+    @State private var isScrollable = false
 
     private var runner: ShortcutRunner { .shared }
 
@@ -17,22 +19,38 @@ struct ShortcutsPageView: View {
             if tiles.isEmpty {
                 AddShortcutButton(title: "Add shortcut")
             } else {
-                LazyVGrid(columns: Self.columns, spacing: 6) {
-                    ForEach(tiles) { tile in
-                        ShortcutTileButton(tile: tile, state: runner.state(of: tile)) {
-                            runner.run(tile)
-                            vm.close()
+                if isNarrow {
+                    ViewThatFits(in: .vertical) {
+                        grid(tiles)
+                        ScrollArea(onOverflowChange: { isScrollable = $0 }) {
+                            grid(tiles)
                         }
                     }
-                    if tiles.count < ShortcutTiles.limit {
-                        AddShortcutButton(title: "Add")
-                    }
+                    .onScrollAreaHover(whileScrollable: isScrollable, onScrollAreaHover)
+                } else {
+                    grid(tiles)
                 }
             }
         }
         .onChange(of: vm.notchState, initial: true) {
             if vm.notchState == .open {
                 runner.check()
+            }
+        }
+    }
+
+    private func grid(_ tiles: [ShortcutTile]) -> some View {
+        LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: isNarrow ? 3 : 4), spacing: 6
+        ) {
+            ForEach(tiles) { tile in
+                ShortcutTileButton(tile: tile, state: runner.state(of: tile)) {
+                    runner.run(tile)
+                    vm.close()
+                }
+            }
+            if tiles.count < ShortcutTiles.limit {
+                AddShortcutButton(title: "Add")
             }
         }
     }
@@ -134,6 +152,8 @@ private extension ShortcutRunner.State {
 private struct KeepAwakeRow: View {
     let controller: KeepAwake
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     private var text: PrayerTimeText { PlannerServices.shared.timeText }
     private var isOn: Bool { controller.session != nil }
 
@@ -154,10 +174,12 @@ private struct KeepAwakeRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                HStack(spacing: 3) {
-                    ForEach(KeepAwakeLength.allCases, id: \.self, content: button)
+                if !isNarrow || !isOn {
+                    lengths
                 }
-                .disabled(!controller.canStart && !isOn)
+            }
+            if isNarrow, isOn {
+                lengths
             }
             if let caption {
                 Text(caption)
@@ -166,10 +188,17 @@ private struct KeepAwakeRow: View {
             }
         }
         .lineLimit(1)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, isNarrow ? 10 : 12)
         .padding(.vertical, 6)
         .lookSurface(isOn ? .selected : .card, in: RoundedRectangle(cornerRadius: 12))
         .onAppear { controller.check() }
+    }
+
+    private var lengths: some View {
+        HStack(spacing: 3) {
+            ForEach(KeepAwakeLength.allCases, id: \.self, content: button)
+        }
+        .disabled(!controller.canStart && !isOn)
     }
 
     private var caption: String? {

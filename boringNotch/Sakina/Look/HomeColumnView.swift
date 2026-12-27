@@ -47,9 +47,9 @@ struct HomeColumnView: View {
                     CalendarView()
                         .frame(width: isBesideCamera ? Self.widthBesideCamera : Self.width)
                         .onHover { isHovering in
-                            vm.isHoveringCalendar = isHovering
+                            vm.setScrollHover(isHovering, in: .calendar)
                         }
-                        .onDisappear { vm.isHoveringCalendar = false }
+                        .onDisappear { vm.setScrollHover(false, in: .calendar) }
                         .environmentObject(vm)
                 }
             }

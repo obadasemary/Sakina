@@ -2,22 +2,32 @@ import SakinaKit
 import SwiftUI
 
 struct SystemPageView: View {
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var id = UUID()
 
     private var monitor: SystemMonitor { .shared }
     private var text: PrayerTimeText { PlannerServices.shared.timeText }
 
     var body: some View {
-        HStack(spacing: 7) {
-            cpu
-            memory
-            network
-            if let battery = monitor.battery {
-                self.battery(battery)
+        ZStack {
+            if isNarrow {
+                LazyVGrid(columns: Array(repeating: GridItem(spacing: 7), count: 2), spacing: 7) { tiles }
+            } else {
+                HStack(spacing: 7) { tiles }
             }
         }
         .onAppear { monitor.start(for: id) }
         .onDisappear { monitor.stop(for: id) }
+    }
+
+    @ViewBuilder
+    private var tiles: some View {
+        cpu
+        memory
+        network
+        if let battery = monitor.battery {
+            self.battery(battery)
+        }
     }
 
     private var cpu: some View {
@@ -27,6 +37,7 @@ struct SystemPageView: View {
             } else {
                 BigNumber.missing
             }
+        } content: {
             Spacer(minLength: 0)
             Sparkline(values: monitor.points.map(\.cpu), top: 1)
         }
@@ -38,12 +49,14 @@ struct SystemPageView: View {
                 let used = text.gigabytes(memory.used)
                 let total = text.memorySize(memory.total)
                 BigNumber(number: used, in: String(localized: "\(used) of \(total)", locale: text.locale))
-                Spacer(minLength: 0)
-                LevelBar(level: Double(memory.used) / Double(memory.total), color: memory.pressure.color)
-                TileCaption(text: memory.pressure.title)
             } else {
                 BigNumber.missing
-                Spacer(minLength: 0)
+            }
+        } content: {
+            Spacer(minLength: 0)
+            if let memory = monitor.memory {
+                LevelBar(level: Double(memory.used) / Double(memory.total), color: memory.pressure.color)
+                TileCaption(text: memory.pressure.title)
             }
         }
     }
@@ -54,18 +67,38 @@ struct SystemPageView: View {
                 String(localized: "Down \($0)", locale: text.locale)
             }
             .foregroundStyle(.look(.ink))
-            NetworkRate(icon: "arrow.up", rate: monitor.network.map { text.rate($0.up) }) {
-                String(localized: "Up \($0)", locale: text.locale)
+        } content: {
+            if isNarrow {
+                Spacer(minLength: 0)
+                HStack(spacing: 8) {
+                    networkLine
+                        .frame(minWidth: 24)
+                    upRate
+                        .layoutPriority(1)
+                }
+            } else {
+                upRate
+                Spacer(minLength: 0)
+                networkLine
             }
-            .foregroundStyle(.look(.secondary))
-            Spacer(minLength: 0)
-            Sparkline(values: monitor.points.map(\.down), top: Self.quietNetwork)
         }
+    }
+
+    private var upRate: some View {
+        NetworkRate(icon: "arrow.up", rate: monitor.network.map { text.rate($0.up) }) {
+            String(localized: "Up \($0)", locale: text.locale)
+        }
+        .foregroundStyle(.look(.secondary))
+    }
+
+    private var networkLine: some View {
+        Sparkline(values: monitor.points.map(\.down), top: Self.quietNetwork)
     }
 
     private func battery(_ battery: BatteryUse) -> some View {
         SystemTile(title: "tools.battery") {
             percent(battery.percent)
+        } content: {
             Spacer(minLength: 0)
             LevelBar(level: Double(battery.percent) / 100, color: .visible(.sakinaGreen))
             TileCaption(text: caption(of: battery))
@@ -85,24 +118,41 @@ struct SystemPageView: View {
     private static let quietNetwork = 100_000.0
 }
 
-private struct SystemTile<Content: View>: View {
+private struct SystemTile<Number: View, Content: View>: View {
     let title: LocalizedStringKey
+    @ViewBuilder let number: Number
     @ViewBuilder let content: Content
+
+    @Environment(\.isNarrowPage) private var isNarrow
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(.system(size: 11))
-                .foregroundStyle(.look(.secondary))
+            if isNarrow {
+                HStack(spacing: 0) {
+                    name
+                        .fixedSize()
+                    Spacer(minLength: 5)
+                    number
+                }
+            } else {
+                name
+                number
+            }
             content
         }
         .lineLimit(1)
-        .padding(.horizontal, 11)
-        .padding(.vertical, 8)
+        .padding(.horizontal, isNarrow ? 10 : 11)
+        .padding(.vertical, isNarrow ? 6 : 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 104)
+        .frame(height: isNarrow ? 62 : 104)
         .lookSurface(.card, in: RoundedRectangle(cornerRadius: 12))
         .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        Text(title)
+            .font(.system(size: 11))
+            .foregroundStyle(.look(.secondary))
     }
 }
 
@@ -159,12 +209,14 @@ private struct NetworkRate: View {
 private struct TileCaption: View {
     let text: String
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
         Text(text)
             .font(.system(size: 10))
             .foregroundStyle(.look(.secondary))
             .minimumScaleFactor(0.8)
-            .padding(.top, 6)
+            .padding(.top, isNarrow ? 3 : 6)
     }
 }
 

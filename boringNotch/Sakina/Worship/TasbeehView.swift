@@ -5,6 +5,7 @@ import SwiftUI
 struct TasbeehView: View {
     @Default(.tasbeehPhrase) private var savedPhrase
     @Default(.tasbeehTarget) private var savedTarget
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var isChoosingTarget = false
 
     let services: WorshipServices
@@ -23,7 +24,7 @@ struct TasbeehView: View {
                 }
                 resetButton(tasbeeh)
             }
-            .frame(height: 20)
+            .pageHeader(height: 20)
             HStack(spacing: 14) {
                 VStack(spacing: 6) {
                     phraseArea(choice.phrase, tasbeeh: tasbeeh)
@@ -118,7 +119,7 @@ struct TasbeehView: View {
                         .font(.dhikr(size: 11.5))
                         .foregroundStyle(.look(isSelected ? .accent : .ink))
                         .lineLimit(1)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, isNarrow ? 7 : 10)
                         .frame(height: 22)
                         .lookSurface(isSelected ? .selected : .card, in: Capsule())
                         .contentShape(Capsule())

@@ -7,6 +7,7 @@
 
 import Defaults
 import Foundation
+import SakinaKit
 import SwiftUI
 
 let downloadSneakSize: CGSize = .init(width: 65, height: 1)
@@ -34,6 +35,13 @@ enum MusicPlayerImageSizes {
     }
     
     return nil
+}
+
+@MainActor func getOpenNotchSize(isWide: Bool, screenUUID: String? = nil) -> CGSize {
+    guard isWide, let screen = getScreenFrame(screenUUID) else { return openNotchSize }
+    return .init(
+        width: WideNotch.width(onScreen: screen.width, share: Defaults[.wideNotchShare]), height: openNotchSize.height
+    )
 }
 
 @MainActor func getClosedNotchSize(screenUUID: String? = nil) -> CGSize {
