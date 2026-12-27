@@ -10025,6 +10025,22 @@
         }
       }
     },
+    "Yellow has its own color" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للأصفر لونه الخاص"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow has its own color"
+          }
+        }
+      }
+    },
     "You can now enjoy the app. If you want to tweak things further, you can always visit the settings." : {
       "localizations" : {
         "ar" : {
@@ -11047,6 +11063,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sky"
+          }
+        }
+      }
+    },
+    "islandStyle.yellow" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أصفر"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yellow"
           }
         }
       }

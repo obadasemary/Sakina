@@ -1,5 +1,5 @@
 public enum IslandStyle: String, CaseIterable, Codable, Sendable {
-    case night, morning, glass, sky
+    case night, morning, glass, sky, yellow
 }
 
 public enum LookColor: String, CaseIterable, Codable, Sendable {
@@ -193,6 +193,17 @@ public struct LookPalette: Equatable, Sendable {
             )
         case .sky:
             shaded([sky.top, sky.bottom], opacity: 1, secondary: RGB(hex: 0xDCDFEA), accent: accent, card: 0.3)
+        case .yellow:
+            Theme(
+                background: [RGB(hex: 0xFFD43B)],
+                ink: RGB(hex: 0x231A00), secondary: RGB(hex: 0x5C4700), accent: RGB(hex: 0x6B3F00),
+                line: Layer(color: RGB(hex: 0x231A00), opacity: 0.22),
+                card: Layer(color: RGB(hex: 0xFFE27A), opacity: 1),
+                control: Layer(color: RGB(hex: 0xF2BD1D), opacity: 1),
+                selected: Layer(color: RGB(hex: 0x6B3F00), opacity: 0.35),
+                current: Layer(color: RGB(hex: 0xD3E08A), opacity: 1),
+                isLight: true
+            )
         }
     }
 

@@ -24,11 +24,17 @@ struct LookSettingsView: View {
                         }
                     }
                 }
-                Picker("Color", selection: $color) {
+                Picker(selection: $color) {
                     ForEach(LookColor.allCases, id: \.self) { color in
                         Text(color.title).tag(color)
                     }
+                } label: {
+                    Text("Color")
+                    if style == .yellow {
+                        Text("Yellow has its own color")
+                    }
                 }
+                .disabled(style == .yellow)
                 Toggle(isOn: $showsHorizon) {
                     Text("Horizon line")
                     Text("Shows where the day stands between Fajr and Isha")
@@ -91,6 +97,7 @@ private extension IslandStyle {
         case .morning: String(localized: "islandStyle.morning", defaultValue: "Morning")
         case .glass: String(localized: "islandStyle.glass", defaultValue: "Glass")
         case .sky: String(localized: "islandStyle.sky", defaultValue: "Sky")
+        case .yellow: String(localized: "islandStyle.yellow", defaultValue: "Yellow")
         }
     }
 }
