@@ -149,10 +149,13 @@ class BoringViewModel: NSObject, ObservableObject {
 
         switch webcamManager.authorizationStatus {
         case .authorized:
-            if webcamManager.isSessionRunning {
+            if webcamManager.isSessionRunning, coordinator.currentView == .home {
                 webcamManager.stopSession()
                 isCameraExpanded = false
             } else if webcamManager.cameraAvailable {
+                withAnimation(.smooth) {
+                    coordinator.currentView = .home
+                }
                 webcamManager.startSession()
                 isCameraExpanded = true
             }
@@ -277,6 +280,7 @@ class BoringViewModel: NSObject, ObservableObject {
         self.isBatteryPopoverActive = false
         hoveredScrollRegions.removeAll()
         if wasOpen {
+            webcamManager.stopSession()
             windowWidth.change(to: openNotchSize.width)
             self.coordinator.hideSneakPeek()
         }
