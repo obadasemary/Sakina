@@ -74,7 +74,7 @@ Translations live in `boringNotch/Localizable.xcstrings`. Edit the file in Xcode
 
 ### Pull Requests
 
-1. **Create a pull request**: Go to [obadasemary/sakina](https://github.com/obadasemary/sakina) and click "New Pull Request." Select your feature branch and set the base branch to `main`.
+1. **Create a pull request**: Go to [obadasemary/Sakina](https://github.com/obadasemary/Sakina) and click "New Pull Request." Select your feature branch and set the base branch to `main`.
 
 2. **Write a detailed description**: Your PR should include:
    - A clear title summarizing the changes

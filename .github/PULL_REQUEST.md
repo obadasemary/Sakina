@@ -8,7 +8,7 @@ Please, go through these steps before you submit a PR.
 
 3. **After** these steps, you're ready to open a pull request.
 
-    a. Your pull request targets the `main` branch of [obadasemary/sakina](https://github.com/obadasemary/sakina).
+    a. Your pull request targets the `main` branch of [obadasemary/Sakina](https://github.com/obadasemary/Sakina).
 
     b. Give a descriptive title to your PR.
 

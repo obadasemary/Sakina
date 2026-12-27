@@ -38,29 +38,32 @@ def next_build(feed: Path, floor: int, version: str) -> int:
     return max([floor, *(build_of(item) + 1 for item in published)])
 
 
+def newest(feed: Path) -> int:
+    return max((build_of(item) for item in items(feed)), default=0)
+
+
 def choose(current: Path, new: Path, version: str) -> str:
     published = items(current)
     if any(item.findtext(f"{SPARKLE}shortVersionString") == version for item in published):
         return "current"
-    newest_published = max((build_of(item) for item in published), default=0)
-    if newest_published >= max((build_of(item) for item in items(new)), default=0):
+    if newest(current) >= newest(new):
         raise ValueError(f"The feed already offers a build as new as version {version}")
     return "new"
 
 
 def signature(feed: Path, version: str, build: int, url: str, length: int) -> str:
-    newest = max(items(feed), key=build_of, default=None)
-    if newest is None:
+    latest = max(items(feed), key=build_of, default=None)
+    if latest is None:
         raise ValueError("The feed is empty")
-    enclosure = newest.find("enclosure")
+    enclosure = latest.find("enclosure")
     if enclosure is None:
         raise ValueError("The newest update has no download")
     actual = {
-        "build number": build_of(newest),
-        "version": newest.findtext(f"{SPARKLE}shortVersionString"),
+        "build number": build_of(latest),
+        "version": latest.findtext(f"{SPARKLE}shortVersionString"),
         "download": enclosure.get("url"),
         "size": enclosure.get("length"),
-        "channel": newest.findtext(f"{SPARKLE}channel"),
+        "channel": latest.findtext(f"{SPARKLE}channel"),
     }
     expected = {
         "build number": build,
@@ -95,6 +98,9 @@ def main() -> int:
     choice.add_argument("new", type=Path)
     choice.add_argument("version")
 
+    latest = commands.add_parser("newest")
+    latest.add_argument("feed", type=Path)
+
     signed = commands.add_parser("signature")
     signed.add_argument("feed", type=Path)
     signed.add_argument("version")
@@ -110,6 +116,8 @@ def main() -> int:
             print(next_build(args.feed, args.floor, args.version))
         elif args.command == "choose":
             print(choose(args.current, args.new, args.version))
+        elif args.command == "newest":
+            print(newest(args.feed))
         else:
             print(signature(args.feed, args.version, args.build, args.url, args.length))
     except (ValueError, ET.ParseError, OSError) as error:
