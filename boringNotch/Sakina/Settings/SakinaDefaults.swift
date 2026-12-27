@@ -77,6 +77,9 @@ extension Defaults.Keys {
     static let companionLight = Key<LookColor>("companionLight", default: .gold)
     static let companionMotion = Key<CompanionMotion>("companionMotion", default: .sway)
     static let companionPresence = Key<CompanionPresence>("companionPresence", default: .always)
+    static let offersWideNotch = Key<Bool>("offersWideNotch", default: false)
+    static let opensWide = Key<Bool>("opensWide", default: true)
+    static let wideNotchShare = Key<Int>("wideNotchShare", default: WideNotch.defaultShare)
 
     static func prayerAlertMode(for prayer: SakinaPrayer) -> Key<PrayerAlertMode> {
         Key("prayerAlertMode-\(prayer.rawValue)", default: .adhan)

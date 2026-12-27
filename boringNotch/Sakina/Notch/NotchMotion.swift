@@ -3,6 +3,8 @@ import SwiftUI
 
 @MainActor
 enum NotchMotion {
+    static let opening = Animation.spring(response: 0.42, dampingFraction: 0.8, blendDuration: 0)
+
     nonisolated static var isReduced: Bool {
         NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }

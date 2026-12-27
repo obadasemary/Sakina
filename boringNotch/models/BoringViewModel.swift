@@ -7,6 +7,7 @@
 
 import Combine
 import Defaults
+import SakinaKit
 import SwiftUI
 
 class BoringViewModel: NSObject, ObservableObject {
@@ -29,13 +30,17 @@ class BoringViewModel: NSObject, ObservableObject {
     @Published var hideOnClosed: Bool = true
 
     @Published var edgeAutoOpenActive: Bool = false
-    @Published var isHoveringCalendar: Bool = false
     @Published var isBatteryPopoverActive: Bool = false
 
     @Published var screenUUID: String?
 
     @Published var notchSize: CGSize = getClosedNotchSize()
     @Published var closedNotchSize: CGSize = getClosedNotchSize()
+    @Published private(set) var isWide: Bool = false
+    @Published private(set) var openWidth: CGFloat = openNotchSize.width
+
+    private let windowWidth = NotchWindowWidth()
+    private var hoveredScrollRegions: Set<ScrollRegion> = []
     
     let webcamManager = WebcamManager.shared
     @Published var isCameraExpanded: Bool = false
@@ -194,8 +199,53 @@ class BoringViewModel: NSObject, ObservableObject {
         return false
     }
 
+    func pointerHasLeft(at position: () -> NSPoint = { NSEvent.mouseLocation }) async -> Bool {
+        try? await Task.sleep(for: .milliseconds(100))
+        guard !Task.isCancelled else { return false }
+        guard let time = windowWidth.timeToSettle, isMouseHovering(position: position()) else { return true }
+        try? await Task.sleep(for: time)
+        return !Task.isCancelled && !isMouseHovering(position: position())
+    }
+
+    var isHoveringScroll: Bool {
+        !hoveredScrollRegions.isEmpty
+    }
+
+    func setScrollHover(_ isHovering: Bool, in region: ScrollRegion) {
+        if isHovering {
+            hoveredScrollRegions.insert(region)
+        } else {
+            hoveredScrollRegions.remove(region)
+        }
+    }
+
+    var opensWide: Bool {
+        Defaults[.offersWideNotch] && Defaults[.opensWide]
+    }
+
+    var resizeWindow: ((CGFloat) -> Void)? {
+        get { windowWidth.resize }
+        set { windowWidth.use(newValue) }
+    }
+
+    func toggleWideSize() {
+        guard notchState == .open else { return }
+        Defaults[.opensWide] = !isWide
+        withAnimation(NotchMotion.animation(NotchMotion.opening)) {
+            useOpenSize(isWide: !isWide)
+        }
+    }
+
+    private func useOpenSize(isWide: Bool) {
+        let size = getOpenNotchSize(isWide: isWide, screenUUID: screenUUID)
+        windowWidth.change(to: size.width)
+        self.isWide = isWide
+        openWidth = size.width
+        notchSize = size
+    }
+
     func open() {
-        self.notchSize = openNotchSize
+        useOpenSize(isWide: notchState == .open ? isWide : opensWide)
         self.notchState = .open
         
         // Force music information update when notch is opened
@@ -212,7 +262,9 @@ class BoringViewModel: NSObject, ObservableObject {
         self.closedNotchSize = self.notchSize
         self.notchState = .closed
         self.isBatteryPopoverActive = false
+        hoveredScrollRegions.removeAll()
         if wasOpen {
+            windowWidth.change(to: openNotchSize.width)
             self.coordinator.hideSneakPeek()
         }
         self.edgeAutoOpenActive = false

@@ -223,6 +223,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 .environmentObject(viewModel)
         )
 
+        viewModel.resizeWindow = { [weak window, weak viewModel] width in
+            guard let window else { return }
+            let screen = getScreenFrame(viewModel?.screenUUID)
+            window.setWidth(width, centredOn: (screen ?? window.frame).midX)
+        }
+
         window.orderFrontRegardless()
         NotchSpaceManager.shared.notchSpace.windows.insert(window)
         NotchSlotController.shared.attach(viewModel)
@@ -501,6 +507,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                     window.alphaValue = 0
                 }
                 return
+            }
+
+            let isMoving = window == nil || vm.screenUUID != selectedScreen.displayUUID
+            if isMoving, vm.isWide, vm.notchState == .open {
+                vm.close(force: true)
             }
 
             vm.screenUUID = selectedScreen.displayUUID

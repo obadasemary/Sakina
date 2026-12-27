@@ -10,6 +10,7 @@ import AVFoundation
 import Combine
 import Defaults
 import KeyboardShortcuts
+import SakinaKit
 import SwiftUI
 import SwiftUIIntrospect
 
@@ -119,11 +120,10 @@ struct ContentView: View {
                     .frame(height: vm.notchState == .open ? vm.notchSize.height : nil)
                     .onGeometryChange(for: CGFloat.self, of: { hasStrip ? $0.size.width : 0 }) { visibleNotchWidth = $0 }
                     .conditionalModifier(true) { view in
-                        let openAnimation = Animation.spring(response: 0.42, dampingFraction: 0.8, blendDuration: 0)
                         let closeAnimation = Animation.spring(response: 0.45, dampingFraction: 1.0, blendDuration: 0)
                         
                         return view
-                            .animation(NotchMotion.animation(vm.notchState == .open ? openAnimation : closeAnimation), value: vm.notchState)
+                            .animation(NotchMotion.animation(vm.notchState == .open ? NotchMotion.opening : closeAnimation), value: vm.notchState)
                             .animation(NotchMotion.animation(.smooth), value: gestureProgress)
                     }
                     .contentShape(Rectangle())
@@ -207,7 +207,7 @@ struct ContentView: View {
             }
         }
         .padding(.bottom, 8)
-        .frame(maxWidth: windowSize.width, maxHeight: windowSize.height, alignment: .top)
+        .centredNotch(limit: CGSize(width: vm.openWidth, height: windowSize.height))
         .compositingGroup()
         .scaleEffect(
             x: gestureScale,
@@ -215,6 +215,7 @@ struct ContentView: View {
             anchor: .top
         )
         .animation(NotchMotion.animation(.smooth), value: gestureProgress)
+        .clipShape(CentredStrip(width: vm.openWidth))
         .background(dragDetector)
         .preferredColorScheme(.dark)
         .environment(\.layoutDirection, CityCatalog.layoutDirection)
@@ -290,11 +291,11 @@ struct ContentView: View {
                         case .shelf:
                             ShelfView()
                         case .prayer:
-                            WorshipTabView(onScrollAreaHover: { vm.isHoveringCalendar = $0 })
+                            WorshipTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) })
                         case .today:
-                            DayTabView(onScrollAreaHover: { vm.isHoveringCalendar = $0 })
+                            DayTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) })
                         case .tools:
-                            ToolsTabView(onScrollAreaHover: { vm.isHoveringCalendar = $0 })
+                            ToolsTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) })
                         }
                     }
                     .openIslandLook()
@@ -325,7 +326,7 @@ struct ContentView: View {
     var dragDetector: some View {
         if usesShelf && vm.notchState == .closed {
             Color.clear
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: openNotchSize.width, maxHeight: .infinity)
                 .contentShape(Rectangle())
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], isTargeted: $vm.dragDetectorTargeting) { providers in
             vm.dropEvent = true
@@ -362,8 +363,9 @@ struct ContentView: View {
                   !NotchSlotController.shared.layout(for: vm).blocksHoverOpen,
                   Defaults[.openNotchOnHover] else { return }
             
+            let delay = Defaults[.minimumHoverDuration] + (vm.opensWide ? WideNotch.extraHoverDelay : 0)
             hoverTask = Task {
-                try? await Task.sleep(for: .seconds(Defaults[.minimumHoverDuration]))
+                try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled else { return }
                 
                 await MainActor.run {
@@ -376,8 +378,7 @@ struct ContentView: View {
             }
         } else {
             hoverTask = Task {
-                try? await Task.sleep(for: .milliseconds(100))
-                guard !Task.isCancelled else { return }
+                guard await vm.pointerHasLeft() else { return }
                 
                 await MainActor.run {
                     withAnimation(animationSpring) {
@@ -418,7 +419,7 @@ struct ContentView: View {
     }
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
-        let scrollsContent = isScrollingContent || vm.isHoveringCalendar
+        let scrollsContent = isScrollingContent || vm.isHoveringScroll
         isScrollingContent = scrollsContent && phase != .ended
         guard vm.notchState == .open else { return }
         guard !scrollsContent else {
