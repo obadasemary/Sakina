@@ -191,7 +191,7 @@ struct SyncedLyricsTests {
         let track = TrackInfo(title: "أغنية & #1+1", artist: "A=B?", album: "New Songs", length: 199.6)
         let request = LRCLIB.getRequest(for: track, version: "1.2.3")
 
-        #expect(request.value(forHTTPHeaderField: "User-Agent") == "Sakina v1.2.3 (https://github.com/obadasemary/sakina)")
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == "Sakina v1.2.3 (https://github.com/obadasemary/Sakina)")
         #expect(request.url?.absoluteString == "https://lrclib.net/api/get"
             + "?track_name=%D8%A3%D8%BA%D9%86%D9%8A%D8%A9%20%26%20%231%2B1"
             + "&artist_name=A%3DB%3F&album_name=New%20Songs&duration=200")
@@ -216,7 +216,7 @@ struct SyncedLyricsTests {
     @Test func searchRequestAsksByTitleAndArtist() {
         let request = LRCLIB.searchRequest(for: Self.track, version: "1.2.3")
 
-        #expect(request.value(forHTTPHeaderField: "User-Agent") == "Sakina v1.2.3 (https://github.com/obadasemary/sakina)")
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == "Sakina v1.2.3 (https://github.com/obadasemary/Sakina)")
         #expect(request.url?.absoluteString
             == "https://lrclib.net/api/search?track_name=Paper%20Boats&artist_name=The%20Inventors")
     }

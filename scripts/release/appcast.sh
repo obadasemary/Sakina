@@ -7,7 +7,7 @@ OUTPUT="$(cd "${3:?Folder with Sakina.dmg required}" && pwd)"
 CURRENT_FEED="${4:?Current feed required}"
 NOTES="${5:?Release notes required}"
 GENERATE_APPCAST="${GENERATE_APPCAST:?Path to generate_appcast required}"
-DOWNLOAD_BASE="${DOWNLOAD_BASE:-https://github.com/obadasemary/sakina/releases/download/v$VERSION}"
+DOWNLOAD_BASE="${DOWNLOAD_BASE:-https://github.com/obadasemary/Sakina/releases/download/v$VERSION}"
 SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
 
 WORK="$(mktemp -d)"

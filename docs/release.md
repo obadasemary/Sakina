@@ -2,7 +2,7 @@
 
 Pushing a tag such as `v0.1.0` runs [release.yml](../.github/workflows/release.yml). It builds Sakina, signs it with a Developer ID, has Apple notarize the app and the DMG, creates the GitHub release, and adds the version to the update feed. Installed copies then find it with "Check for Updates…".
 
-The feed is `appcast.xml` on the `gh-pages` branch, served at <https://obadasemary.github.io/sakina/appcast.xml>. `updater/appcast.xml` is only the empty feed it started from.
+The feed is `appcast.xml` on the `gh-pages` branch, served at <https://obadasemary.github.io/Sakina/appcast.xml>. `updater/appcast.xml` is only the empty feed it started from. Sakina 0.1.4 and earlier read it at an [old address](#the-old-feed-address).
 
 ## One-time setup
 
@@ -17,13 +17,13 @@ Only the Account Holder of team `KM569NM77P` can do this.
 5. Add the five secrets. Run these in Terminal, not in a chat. The ones without `<` ask for the value.
 
 ```bash
-base64 -i ~/Desktop/sakina.p12 | gh secret set BUILD_CERTIFICATE_BASE64 --repo obadasemary/sakina
-gh secret set P12_PASSWORD --repo obadasemary/sakina
-gh secret set APPLE_ID --repo obadasemary/sakina
-gh secret set APPLE_APP_PASSWORD --repo obadasemary/sakina
+base64 -i ~/Desktop/sakina.p12 | gh secret set BUILD_CERTIFICATE_BASE64 --repo obadasemary/Sakina
+gh secret set P12_PASSWORD --repo obadasemary/Sakina
+gh secret set APPLE_ID --repo obadasemary/Sakina
+gh secret set APPLE_APP_PASSWORD --repo obadasemary/Sakina
 SPARKLE_BIN=build/dd/SourcePackages/artifacts/sparkle/Sparkle/bin
 "$SPARKLE_BIN/generate_keys" --account sakina -x ~/Desktop/sparkle.key
-gh secret set SPARKLE_PRIVATE_KEY --repo obadasemary/sakina < ~/Desktop/sparkle.key
+gh secret set SPARKLE_PRIVATE_KEY --repo obadasemary/Sakina < ~/Desktop/sparkle.key
 ```
 
 6. Move `sakina.p12`, its password and `sparkle.key` to a password manager, then delete both files from the Desktop. If the Sparkle key is lost, installed copies may no longer accept updates.
@@ -45,6 +45,30 @@ The build number is chosen automatically. It starts at the number in `.github/bu
 
 If the build job fails, nothing has been published, so fix it and run it again. If the publish job fails, use "Re-run failed jobs", which continues with the same DMG and never removes a newer version from the feed. Do not re-run the build job after the release page exists, because the new DMG would not match the published one.
 
+The publish job stops before it creates the release if the feed address does not answer. Pages addresses are case-sensitive, so renaming the repository changes the address.
+
+## The old feed address
+
+The repository was named `sakina` until 2026-12-27. Sakina 0.1.0 to 0.1.4 look for updates at <https://obadasemary.github.io/sakina/appcast.xml>, which is now a copy of the feed in the repository [obadasemary.github.io](https://github.com/obadasemary/obadasemary.github.io). Later versions use the new address.
+
+The first release after 0.1.4 must be added to that copy by hand, because the workflow cannot write to another repository. Until then the job "Check the old feed address" fails, although the release is published. Once it is done, the job passes for every later release too.
+
+1. Wait until the Publish job has passed.
+2. Copy the feed:
+
+```bash
+WORK="$(mktemp -d)"
+gh repo clone obadasemary/obadasemary.github.io "$WORK"
+curl --fail --silent --show-error -o "$WORK/sakina/appcast.xml" https://obadasemary.github.io/Sakina/appcast.xml
+git -C "$WORK" diff --stat
+git -C "$WORK" commit -am "Offer the new Sakina version at the old address"
+git -C "$WORK" push
+```
+
+3. After about 10 minutes, run `scripts/release/check_old_feed.sh`. When it passes, re-run the failed job.
+
+Do not delete that repository or the copy, because people who still have 0.1.4 or earlier would stop getting updates. Nothing else changes for them: Sparkle checks the signature of each download, not the address of the feed.
+
 ## The Focus setting
 
 "Quiet the adhan during macOS Focus" is not in releases yet. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.
@@ -58,7 +82,7 @@ macOS refuses to open an app whose entitlement and profile do not match, so open
 The profile lists the certificate that expires on 2028-01-23. When you renew the certificate, make a new Developer ID profile for `io.github.obadasemary.sakina` that lists it, then replace the secret:
 
 ```bash
-base64 -i Sakina.provisionprofile | gh secret set PROVISIONING_PROFILE_BASE64 --repo obadasemary/sakina
+base64 -i Sakina.provisionprofile | gh secret set PROVISIONING_PROFILE_BASE64 --repo obadasemary/Sakina
 ```
 
 ## Building a signed app on this Mac

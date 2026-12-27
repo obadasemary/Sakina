@@ -903,7 +903,7 @@ struct About: View {
                 HStack(spacing: 30) {
                     Spacer(minLength: 0)
                     Button {
-                        if let url = URL(string: "https://github.com/obadasemary/sakina") {
+                        if let url = URL(string: "https://github.com/obadasemary/Sakina") {
                             NSWorkspace.shared.open(url)
                         }
                     } label: {
