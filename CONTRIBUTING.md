@@ -40,8 +40,8 @@ Translations live in `boringNotch/Localizable.xcstrings`. Edit the file in Xcode
 
 2. **Clone your fork**:
    ```bash
-   git clone https://github.com/{your-username}/sakina.git
-   cd sakina
+   git clone https://github.com/{your-username}/Sakina.git
+   cd Sakina
    ```
    Replace `{your-username}` with your GitHub username.
 
