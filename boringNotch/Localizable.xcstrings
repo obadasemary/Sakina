@@ -896,6 +896,22 @@
         }
       }
     },
+    "%@ · choose a verse" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · اختر آية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · choose a verse"
+          }
+        }
+      }
+    },
     "%@ · verse %@ of %@" : {
       "localizations" : {
         "ar" : {
@@ -2318,6 +2334,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Break is over"
+          }
+        }
+      }
+    },
+    "Continue %@ · %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة %1$@ · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Continues from %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتابع من %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continues from %@"
           }
         }
       }
@@ -4401,6 +4449,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fully charged"
+          }
+        }
+      }
+    },
+    "Go to a verse" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الانتقال إلى آية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to a verse"
           }
         }
       }
@@ -7041,6 +7105,22 @@
         }
       }
     },
+    "Place in the surah" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الموضع في السورة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place in the surah"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "ar" : {
@@ -8864,6 +8944,22 @@
         }
       }
     },
+    "Start over" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البدء من جديد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start over"
+          }
+        }
+      }
+    },
     "Stop" : {
       "localizations" : {
         "ar" : {
@@ -9809,6 +9905,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Using System Accent"
+          }
+        }
+      }
+    },
+    "verse %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الآية %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verse %@"
           }
         }
       }

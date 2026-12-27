@@ -59,6 +59,10 @@ public struct VerseTimeline: Equatable, Sendable {
         stops.first { $0 > time }
     }
 
+    public func start(ofVerse verse: Int) -> TimeInterval? {
+        verse > 0 ? entries.first { $0.verse == verse }?.start : nil
+    }
+
     public func text(of line: Line, surah: Int, in text: QuranText) -> String? {
         guard (1...text.surahCount).contains(surah) else { return nil }
         switch line {

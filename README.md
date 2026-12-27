@@ -61,6 +61,8 @@ The Prayer tab has a Quran page with two parts, Radio and Surahs. Nothing starts
 
 - **Radio** plays the national Quran stations of Cairo, Jordan, Algeria, Sharjah and Qatar, and 25 stations with one reciter each. Saudi Arabia and Kuwait open the station's official page instead. Live radio has no verses, because no station sends its place in the recitation.
 - **Surahs** plays any surah by one of 25 reciters and, for most of them, shows the verse being recited. You can pause, or go to the previous or next verse.
+- **Moving in a surah**: drag or click the bar under the verses. While you drag, it shows the time and, for recordings with verse times, the verse. For those you can also click the title to choose a verse by its number.
+- **Your place is kept** for each surah and reciter, on this Mac only. When you play the surah again it continues from there, even after you quit Sakina, and "Start over" goes back to the beginning. A surah you finish starts from the beginning.
 - Starting a station or a surah pauses your music, and starting music in another app pauses the Quran. The adhan pauses it too, and it comes back after the adhan.
 - When a recitation plays in another app, such as Spotify or Music, its verses can show below the artist on Home. This needs a recording Sakina knows: one of the 25 reciters except Abdullah Al-Juhani, with a length within 1 second of the recording Sakina has times for. For any other recording it shows no verses. The same length is a strong sign of the same recording but not proof, so you can turn verses off in Settings.
 - **Lyrics** for songs can show in the same place. They are off until you turn them on in Settings, on the "Quran and lyrics" page. Quran text found in lyrics is not shown.

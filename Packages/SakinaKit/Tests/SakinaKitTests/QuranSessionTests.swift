@@ -49,6 +49,31 @@ struct QuranSessionTests {
         #expect(session.choose(jordan, adhanSounds: false) == [.closeStream, .open(jordan, at: 0, attempt: 2)])
     }
 
+    @Test func aSurahWithASavedPlaceOpensThere() {
+        var session = playing(cairo)
+        #expect(session.choose(mulk, at: 400, adhanSounds: false) == [.closeStream, .open(mulk, at: 400, attempt: 2)])
+        #expect(session.place == 400)
+    }
+
+    @Test func aSavedPlaceWaitsForTheAdhan() {
+        var session = QuranSession()
+        #expect(session.choose(mulk, at: 400, adhanSounds: true) == [.takeSlot])
+        #expect(session.place == 400)
+        #expect(session.adhanEnded(resume: true) == [.open(mulk, at: 400, attempt: 1)])
+    }
+
+    @Test func startingOverOpensThePlayingSurahAtItsBeginning() {
+        var session = playing(mulk)
+        #expect(session.startOver(mulk, adhanSounds: false) == [.closeStream, .open(mulk, at: 0, attempt: 2)])
+        #expect(session.phase == .connecting)
+    }
+
+    @Test func startingOverAfterAPauseForgetsThePlace() {
+        var session = playing(mulk)
+        _ = session.stop(at: 40)
+        #expect(session.startOver(mulk, adhanSounds: false) == [.closeStream, .open(mulk, at: 0, attempt: 2)])
+    }
+
     @Test func stoppingLiveRadioClosesTheStream() {
         var session = playing(cairo)
         #expect(session.stop(at: 300) == [.closeStream])
@@ -393,7 +418,7 @@ struct QuranSessionTests {
 }
 
 private enum Call: CaseIterable {
-    case chooseCairo, chooseJordan, chooseSurah, play, stop, otherMusic
+    case chooseCairo, chooseJordan, chooseSurah, chooseSavedSurah, startOver, play, stop, otherMusic
     case chooseCairoInAdhan, playInAdhan
     case adhanBegan, adhanEndedResuming, adhanEndedQuietly
     case started, failed, retryDue, reachedEnd
@@ -425,6 +450,9 @@ private struct Walk {
         case .chooseCairo: effects = session.choose(.station("cairo"), adhanSounds: adhanSounds)
         case .chooseJordan: effects = session.choose(.station("jordan"), adhanSounds: adhanSounds)
         case .chooseSurah: effects = session.choose(.surah(reciter: "r", number: 67), adhanSounds: adhanSounds)
+        case .chooseSavedSurah:
+            effects = session.choose(.surah(reciter: "r", number: 2), at: 400, adhanSounds: adhanSounds)
+        case .startOver: effects = session.startOver(.surah(reciter: "r", number: 67), adhanSounds: adhanSounds)
         case .play: effects = session.play(adhanSounds: adhanSounds)
         case .chooseCairoInAdhan:
             adhan = true
@@ -456,7 +484,8 @@ private struct Walk {
         }
 
         switch call {
-        case .chooseCairo, .chooseJordan, .chooseSurah, .chooseCairoInAdhan: mayStart = isActive
+        case .chooseCairo, .chooseJordan, .chooseSurah, .chooseSavedSurah, .startOver, .chooseCairoInAdhan:
+            mayStart = isActive
         case .play where !wasActive, .playInAdhan where !wasActive: mayStart = isActive
         case .stop, .otherMusic: mayStart = false
         case .lateStarted, .lateFailed, .lateRetryDue, .lateReachedEnd:

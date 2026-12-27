@@ -32,7 +32,7 @@ public struct QuranSession: Equatable, Sendable {
     public private(set) var item: QuranItem?
     public private(set) var phase = Phase.idle
     public private(set) var attempt = 0
-    private var place: TimeInterval = 0
+    public private(set) var place: TimeInterval = 0
     private var playedFrom: TimeInterval = 0
     private var stream = Stream.closed
     private var wait: Wait?
@@ -46,15 +46,17 @@ public struct QuranSession: Equatable, Sendable {
         phase == .connecting || phase == .playing
     }
 
-    public mutating func choose(_ newItem: QuranItem, adhanSounds: Bool) -> [Effect] {
+    public mutating func choose(_ newItem: QuranItem, at savedPlace: TimeInterval = 0, adhanSounds: Bool) -> [Effect] {
         if adhanSounds { adhanIsSounding = true }
         guard newItem != item else {
             return isActive ? halt(as: .stopped) : start()
         }
-        let closing = closeStream()
-        item = newItem
-        place = 0
-        return takeSlot() + closing + begin()
+        return change(to: newItem, at: savedPlace)
+    }
+
+    public mutating func startOver(_ newItem: QuranItem, adhanSounds: Bool) -> [Effect] {
+        if adhanSounds { adhanIsSounding = true }
+        return change(to: newItem, at: 0)
     }
 
     public mutating func play(adhanSounds: Bool) -> [Effect] {
@@ -131,6 +133,13 @@ public struct QuranSession: Equatable, Sendable {
     public mutating func otherMusicStarted(at place: TimeInterval) -> [Effect] {
         guard hasSlot else { return [] }
         return stop(at: place) + releaseSlot()
+    }
+
+    private mutating func change(to newItem: QuranItem, at newPlace: TimeInterval) -> [Effect] {
+        let closing = closeStream()
+        item = newItem
+        place = newItem.isLive ? 0 : newPlace
+        return takeSlot() + closing + begin()
     }
 
     private mutating func start() -> [Effect] {
