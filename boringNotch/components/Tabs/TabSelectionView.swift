@@ -25,7 +25,7 @@ let tabs = [
 
 struct TabSelectionView: View {
     @EnvironmentObject private var vm: BoringViewModel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Default(.offersWideNotch) private var offersWideNotch
 
     var body: some View {
         Group {
@@ -38,7 +38,7 @@ struct TabSelectionView: View {
                 TabRow(showsNames: false)
             }
         }
-        .transition(NotchMotion.transition(sizeChange, isReduced: reduceMotion))
+        .transition(offersWideNotch ? sizeChange : .opacity)
     }
 
     private var sizeChange: AnyTransition {

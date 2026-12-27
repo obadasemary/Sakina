@@ -23,7 +23,7 @@ struct TabButton: View {
                         .font(.system(size: 12))
                         .lineLimit(1)
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, 8)
                 .frame(maxHeight: .infinity)
                 .fixedSize(horizontal: true, vertical: false)
                 .contentShape(Capsule())
