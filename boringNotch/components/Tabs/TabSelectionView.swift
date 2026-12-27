@@ -24,6 +24,33 @@ let tabs = [
 ]
 
 struct TabSelectionView: View {
+    @EnvironmentObject private var vm: BoringViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if vm.isWide {
+                ViewThatFits(in: .horizontal) {
+                    TabRow(showsNames: true)
+                    TabRow(showsNames: false)
+                }
+            } else {
+                TabRow(showsNames: false)
+            }
+        }
+        .transition(NotchMotion.transition(sizeChange, isReduced: reduceMotion))
+    }
+
+    private var sizeChange: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.animation(.easeOut(duration: 0.15).delay(0.2)),
+            removal: .opacity.animation(.easeOut(duration: 0.08))
+        )
+    }
+}
+
+private struct TabRow: View {
+    let showsNames: Bool
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.boringShelf) private var isShelfEnabled
     @Environment(ToolsNotchState.self) private var toolsState: ToolsNotchState?
@@ -31,7 +58,7 @@ struct TabSelectionView: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs.filter { $0.view != .shelf || isShelfEnabled }) { tab in
-                    TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view) {
+                    TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view, showsName: showsNames) {
                         if tab.view == .tools {
                             toolsState?.showClipboard()
                         }
