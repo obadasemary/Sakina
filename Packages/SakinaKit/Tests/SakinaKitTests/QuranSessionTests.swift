@@ -49,6 +49,31 @@ struct QuranSessionTests {
         #expect(session.choose(jordan, adhanSounds: false) == [.closeStream, .open(jordan, at: 0, attempt: 2)])
     }
 
+    @Test func aSurahWithASavedPlaceOpensThere() {
+        var session = playing(cairo)
+        #expect(session.choose(mulk, at: 400, adhanSounds: false) == [.closeStream, .open(mulk, at: 400, attempt: 2)])
+        #expect(session.place == 400)
+    }
+
+    @Test func aSavedPlaceWaitsForTheAdhan() {
+        var session = QuranSession()
+        #expect(session.choose(mulk, at: 400, adhanSounds: true) == [.takeSlot])
+        #expect(session.place == 400)
+        #expect(session.adhanEnded(resume: true) == [.open(mulk, at: 400, attempt: 1)])
+    }
+
+    @Test func startingOverOpensThePlayingSurahAtItsBeginning() {
+        var session = playing(mulk)
+        #expect(session.startOver(mulk, adhanSounds: false) == [.closeStream, .open(mulk, at: 0, attempt: 2)])
+        #expect(session.phase == .connecting)
+    }
+
+    @Test func startingOverAfterAPauseForgetsThePlace() {
+        var session = playing(mulk)
+        _ = session.stop(at: 40)
+        #expect(session.startOver(mulk, adhanSounds: false) == [.closeStream, .open(mulk, at: 0, attempt: 2)])
+    }
+
     @Test func stoppingLiveRadioClosesTheStream() {
         var session = playing(cairo)
         #expect(session.stop(at: 300) == [.closeStream])
