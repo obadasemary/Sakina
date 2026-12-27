@@ -9925,6 +9925,22 @@
         }
       }
     },
+    "Usual lengths" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدد معتادة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usual lengths"
+          }
+        }
+      }
+    },
     "verse %@" : {
       "localizations" : {
         "ar" : {

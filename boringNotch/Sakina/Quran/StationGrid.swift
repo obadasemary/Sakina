@@ -5,12 +5,13 @@ struct StationGrid: View {
     let player: QuranPlayer
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @Environment(\.openURL) private var openURL
     @State private var isScrollable = false
 
     var body: some View {
         ScrollArea(onOverflowChange: { isScrollable = $0 }) {
-            LazyVGrid(columns: Array(repeating: GridItem(spacing: 6), count: 3), spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(spacing: 6), count: isNarrow ? 2 : 3), spacing: 6) {
                 ForEach(QuranStations.all) { station in
                     switch station.source {
                     case .stream:
@@ -48,10 +49,12 @@ private struct StationTile: View {
     let state: State
     let action: () -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
         let name = station.name.text(in: CityCatalog.language)
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: isNarrow ? 6 : 8) {
                 icon
                     .frame(width: 15, height: 15)
                 VStack(alignment: .leading, spacing: 1) {
@@ -67,7 +70,7 @@ private struct StationTile: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 10)
+            .padding(.horizontal, isNarrow ? 8 : 10)
             .frame(height: 42)
             .lookSurface(isOn ? .selected : .card, in: RoundedRectangle(cornerRadius: 11))
             .contentShape(Rectangle())

@@ -9,6 +9,8 @@ struct SurahPicker: View {
 
     private static let playWidth: CGFloat = 56
     private static let spacing: CGFloat = 8
+    private static let narrowSpacing: CGFloat = 4
+    private static let narrowBoxHeight: CGFloat = 27
 
     @Default(.defaultReciter) private var savedReciter
     @Default(.lastSurah) private var savedSurah
@@ -21,13 +23,18 @@ struct SurahPicker: View {
     let startOver: (QuranItem) -> Void
 
     @Environment(\.look) private var look
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var openMenu: Menu?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let boxes = isNarrow
+            ? AnyLayout(VStackLayout(spacing: Self.narrowSpacing)) : AnyLayout(HStackLayout(spacing: Self.spacing))
+        VStack(alignment: .leading, spacing: isNarrow && places[item] != nil ? Self.narrowSpacing : 8) {
             HStack(spacing: Self.spacing) {
-                box("Reciter", value: name(of: reciter.id), menu: .reciter)
-                box("Surah", value: title(of: surah), menu: .surah)
+                boxes {
+                    box("Reciter", value: name(of: reciter.id), menu: .reciter)
+                    box("Surah", value: title(of: surah), menu: .surah)
+                }
                 Button {
                     play(item)
                 } label: {
@@ -48,10 +55,10 @@ struct SurahPicker: View {
                 .font(.system(size: 10.5))
                 .foregroundStyle(.look(.secondary))
                 .tint(look.color(.accent))
-                .lineLimit(1)
+                .lineLimit(isNarrow ? 2 : 1)
                 .minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: isNarrow ? .top : .center)
         .overlay { menu }
     }
 
@@ -71,8 +78,10 @@ struct SurahPicker: View {
         case .surah:
             NotchMenu(
                 options: Array(1...QuranPages.surahNames.count), selection: surah, title: title(of:),
-                alignment: .topTrailing,
-                insets: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: Self.playWidth + Self.spacing),
+                alignment: isNarrow ? .topLeading : .topTrailing,
+                insets: isNarrow
+                    ? EdgeInsets(top: Self.narrowBoxHeight + Self.narrowSpacing, leading: 0, bottom: 0, trailing: 0)
+                    : EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: Self.playWidth + Self.spacing),
                 onScrollAreaHover: onScrollAreaHover,
                 choose: {
                     savedSurah = $0
@@ -121,27 +130,32 @@ struct SurahPicker: View {
     }
 
     private func box(_ label: LocalizedStringKey, value: String, menu: Menu) -> some View {
-        Button {
+        let lines = isNarrow
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 1))
+        return Button {
             openMenu = menu
         } label: {
             HStack {
-                VStack(alignment: .leading, spacing: 1) {
+                lines {
                     Text(label)
                         .font(.system(size: 10.5))
                         .foregroundStyle(.look(.secondary))
+                        .frame(minWidth: isNarrow ? 36 : nil, alignment: .leading)
                     Text(value)
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.look(.ink))
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.75)
                 }
                 .lineLimit(1)
-                Spacer(minLength: 0)
+                Spacer(minLength: isNarrow ? 6 : 0)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(.look(.ink))
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.vertical, isNarrow ? 0 : 8)
+            .frame(height: isNarrow ? Self.narrowBoxHeight : nil)
             .lookSurface(.card, in: RoundedRectangle(cornerRadius: 12))
             .contentShape(Rectangle())
         }

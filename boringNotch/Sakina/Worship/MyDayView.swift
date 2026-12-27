@@ -130,6 +130,8 @@ private struct QuranRow: View {
     let add: () -> Void
     let undo: () -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: 10) {
@@ -138,11 +140,12 @@ private struct QuranRow: View {
                 ProgressTrack(
                     fraction: Double(progress.pagesToday) / Double(target), height: 5
                 )
-                Text(count)
-                    .monospacedDigit()
-                Text(place)
-                    .monospacedDigit()
-                    .foregroundStyle(.look(.secondary))
+                if isNarrow {
+                    VStack(alignment: .trailing, spacing: 0) { texts }
+                        .layoutPriority(1)
+                } else {
+                    texts
+                }
             }
             .font(.system(size: 12))
             .foregroundStyle(.look(.ink))
@@ -155,6 +158,15 @@ private struct QuranRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
         .lookSurface(.card, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    @ViewBuilder
+    private var texts: some View {
+        Text(count)
+            .monospacedDigit()
+        Text(place)
+            .monospacedDigit()
+            .foregroundStyle(.look(.secondary))
     }
 
     private var count: String {

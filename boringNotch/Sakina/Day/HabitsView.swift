@@ -177,18 +177,20 @@ private struct HabitColumns<Name: View, Week: View, Streak: View>: View {
     @ViewBuilder let week: Week
     @ViewBuilder let streak: Streak
 
+    @Environment(\.isNarrowPage) private var isNarrow
+
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: isNarrow ? 8 : 12) {
             name
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 0) {
                 week
             }
-            .frame(width: 158)
+            .frame(width: isNarrow ? 147 : 158)
             ZStack {
                 streak
             }
-            .frame(width: 74, alignment: .trailing)
+            .frame(width: isNarrow ? 60 : 74, alignment: .trailing)
         }
     }
 }

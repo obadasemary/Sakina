@@ -6,6 +6,7 @@ struct FocusProgressView: View {
     let services: PlannerServices
 
     @Default(.focusGoalMinutes) private var goalMinutes
+    @Environment(\.isNarrowPage) private var isNarrow
 
     private var worship: WorshipServices { .shared }
 
@@ -18,7 +19,10 @@ struct FocusProgressView: View {
         let today = days.last?.seconds ?? 0
         let goal = goalMinutes * 60
         let isSaving = services.store.isSaving
-        HStack(alignment: .bottom, spacing: 16) {
+        let layout = isNarrow
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 5))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 16))
+        layout {
             VStack(alignment: .leading, spacing: 0) {
                 if isSaving {
                     Text("Daily goal")
@@ -37,7 +41,7 @@ struct FocusProgressView: View {
             .lineLimit(1)
             .accessibilityElement(children: .combine)
             FocusWeekView(days: days, goal: goal, text: text)
-                .frame(width: 150)
+                .frame(width: isNarrow ? nil : 150)
         }
     }
 }

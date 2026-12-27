@@ -99,6 +99,7 @@ private struct VerseText: View {
     let takeStart: TimeInterval
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var scroller = VerseScroller()
     @State private var isScrollable = false
 
@@ -114,7 +115,7 @@ private struct VerseText: View {
                             .padding(.vertical, lineSpacing / 2)
                     }
                     ScrollArea(
-                        scrollsByDragging: true, fadesTop: !scrollsByLine, fadesBottom: false,
+                        scrollsByDragging: true, fadesTop: !scrollsByLine, fadesBottom: isNarrow,
                         onOverflowChange: { isScrollable = $0 }
                     ) {
                         verse(size: scrollingSize, lineSpacing: Self.scrollingLineSpacing)

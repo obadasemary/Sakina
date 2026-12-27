@@ -12,6 +12,7 @@ struct RecitationView: View {
     let onScrollAreaHover: (Bool) -> Void
     let close: () -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var line = VerseTimeline.Line.surahName
     @State private var jump = 0
     @State private var isPicking = false
@@ -19,7 +20,7 @@ struct RecitationView: View {
     var body: some View {
         VStack(spacing: 2) {
             header
-                .frame(height: 20)
+                .frame(height: isNarrow ? 34 : 20)
             verse
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             controls
@@ -31,28 +32,19 @@ struct RecitationView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            if player.timeline != nil {
-                Button { isPicking.toggle() } label: {
-                    HStack(spacing: 5) {
-                        name
-                        Image(systemName: isPicking ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 9, weight: .semibold))
-                    }
-                    .frame(maxHeight: .infinity)
-                    .contentShape(Rectangle())
+        HStack(alignment: isNarrow ? .top : .center, spacing: 10) {
+            if isNarrow {
+                VStack(alignment: .leading, spacing: 0) {
+                    surahName
+                        .frame(height: 20)
+                    reciterName
                 }
-                .buttonStyle(.plain)
-                .disabled(!player.canSeek)
-                .accessibilityLabel("Go to a verse")
-                .accessibilityValue(title)
+                Spacer()
             } else {
-                name
+                surahName
+                Spacer()
+                reciterName
             }
-            Spacer()
-            Text(Recitations.reciters.first { $0.id == reciter }?.name.text(in: CityCatalog.language) ?? "")
-                .font(.system(size: 11.5))
-                .foregroundStyle(.look(.secondary))
             Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.system(size: 9, weight: .bold))
@@ -65,6 +57,33 @@ struct RecitationView: View {
             .accessibilityLabel("Back to the surahs")
         }
         .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private var surahName: some View {
+        if player.timeline != nil {
+            Button { isPicking.toggle() } label: {
+                HStack(spacing: 5) {
+                    name
+                    Image(systemName: isPicking ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 9, weight: .semibold))
+                }
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!player.canSeek)
+            .accessibilityLabel("Go to a verse")
+            .accessibilityValue(title)
+        } else {
+            name
+        }
+    }
+
+    private var reciterName: some View {
+        Text(Recitations.reciters.first { $0.id == reciter }?.name.text(in: CityCatalog.language) ?? "")
+            .font(.system(size: 11.5))
+            .foregroundStyle(.look(.secondary))
     }
 
     private var name: some View {
