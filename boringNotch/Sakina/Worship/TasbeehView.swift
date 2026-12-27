@@ -24,7 +24,7 @@ struct TasbeehView: View {
                 }
                 resetButton(tasbeeh)
             }
-            .frame(height: 20)
+            .pageHeader(height: 20)
             HStack(spacing: 14) {
                 VStack(spacing: 6) {
                     phraseArea(choice.phrase, tasbeeh: tasbeeh)

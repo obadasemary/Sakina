@@ -38,19 +38,13 @@ struct TabSelectionView: View {
                 TabRow(showsNames: false)
             }
         }
-        .transition(offersWideNotch ? sizeChange : .opacity)
-    }
-
-    private var sizeChange: AnyTransition {
-        .asymmetric(
-            insertion: .opacity.animation(.easeOut(duration: 0.15).delay(0.2)),
-            removal: .opacity.animation(.easeOut(duration: 0.08))
-        )
+        .transition(offersWideNotch ? NotchMotion.sizeChange : .opacity)
     }
 }
 
 private struct TabRow: View {
     let showsNames: Bool
+    @EnvironmentObject private var vm: BoringViewModel
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @Default(.boringShelf) private var isShelfEnabled
     @Environment(ToolsNotchState.self) private var toolsState: ToolsNotchState?
@@ -59,8 +53,8 @@ private struct TabRow: View {
         HStack(spacing: 0) {
             ForEach(tabs.filter { $0.view != .shelf || isShelfEnabled }) { tab in
                     TabButton(label: tab.label, icon: tab.icon, selected: coordinator.currentView == tab.view, showsName: showsNames) {
-                        if tab.view == .tools {
-                            toolsState?.showClipboard()
+                        if tab.view == .tools || vm.isWide {
+                            toolsState?.pageChosen(isWide: vm.isWide)
                         }
                         withAnimation(.smooth) {
                             coordinator.currentView = tab.view

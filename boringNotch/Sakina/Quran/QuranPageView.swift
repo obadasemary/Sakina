@@ -32,7 +32,7 @@ struct QuranPageView: View {
                         Spacer(minLength: isNarrow ? 0 : nil)
                         current
                     }
-                    .frame(height: 24)
+                    .pageHeader(height: 24)
                     choice
                 }
             }

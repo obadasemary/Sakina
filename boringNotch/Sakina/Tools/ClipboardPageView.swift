@@ -9,6 +9,7 @@ struct ClipboardPageView: View {
     @Default(.recordsClipboard) private var recordsClipboard
     @Default(.cleansLinks) private var cleansLinks
     @Environment(ToolsNotchState.self) private var toolsState
+    @Environment(\.isColumn) private var isColumn
 
     private var controller: ClipboardController { .shared }
 
@@ -32,8 +33,8 @@ struct ClipboardPageView: View {
                 icon: "hand.raised.fill", title: "macOS is blocking Sakina from reading what you copy.",
                 button: "Open System Settings", action: PrivacySettings.openClipboard
             )
-        } else if !toolsState.showsClipboard {
-            ClipboardCover(show: toolsState.showClipboard)
+        } else if !toolsState.showsClipboard(isWide: isColumn) {
+            ClipboardCover { toolsState.revealClipboard(isWide: isColumn) }
         } else if recordsClipboard {
             ClipboardHistoryPage(controller: controller, onScrollAreaHover: onScrollAreaHover)
         } else {
@@ -43,7 +44,7 @@ struct ClipboardPageView: View {
 
     private func turnOn() {
         controller.turnOn()
-        toolsState.showClipboard()
+        toolsState.revealClipboard(isWide: isColumn)
     }
 }
 
@@ -79,6 +80,7 @@ private struct ClipboardIntro: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             PageTitle(text: "Clipboard history")
+                .pageHeader()
             if isNarrow {
                 points
                 HStack(spacing: 12) {
@@ -93,6 +95,7 @@ private struct ClipboardIntro: View {
                 askNote
             }
         }
+        .pageArea()
     }
 
     private var points: some View {

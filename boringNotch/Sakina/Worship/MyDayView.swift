@@ -42,7 +42,7 @@ struct MyDayView: View {
                 undo: services.undoQuranPage
             )
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageArea()
     }
 
     private func header(_ summary: DaySummary, isSaving: Bool) -> some View {
@@ -62,6 +62,7 @@ struct MyDayView: View {
             }
         }
         .lineLimit(1)
+        .pageHeader()
     }
 
     private func title(of prayer: SunnahPrayer) -> String {

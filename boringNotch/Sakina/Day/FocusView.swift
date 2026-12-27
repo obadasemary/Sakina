@@ -31,7 +31,7 @@ struct FocusView: View {
             Spacer(minLength: 0)
             buttons(shown, mode: mode)
         }
-        .frame(height: 24)
+        .pageHeader(height: 24)
         ZStack {
             if isNarrow {
                 VStack(spacing: 6) {
@@ -59,7 +59,7 @@ struct FocusView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .pageArea()
         .overlay {
             if isChoosingLength, isNarrow, picksLength {
                 NotchMenu(

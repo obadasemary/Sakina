@@ -33,7 +33,7 @@ struct AdhkarView: View {
                     navigation(session)
                 }
             }
-            .frame(height: 20)
+            .pageHeader(height: 20)
             Group {
                 if let step {
                     dhikr(step, count: session.counts[step.id, default: 0])

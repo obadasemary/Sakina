@@ -12,6 +12,7 @@ struct NotchMenu<Option: Hashable>: View {
     let close: () -> Void
 
     @Environment(\.look) private var look
+    @Environment(\.menuClosings) private var menuClosings
     @State private var hoveredOption: Option?
     @State private var isScrollable = false
 
@@ -40,6 +41,8 @@ struct NotchMenu<Option: Hashable>: View {
                 .accessibilityAction(.escape, close)
                 .padding(insets)
             }
+            .preference(key: HasOpenMenu.self, value: true)
+            .onChange(of: menuClosings) { close() }
     }
 
     private var list: some View {

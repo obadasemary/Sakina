@@ -6,11 +6,12 @@ protocol RailPage: CaseIterable, Hashable where AllCases: RandomAccessCollection
 }
 
 struct PageRail<Page: RailPage>: View {
+    var pages = Array(Page.allCases)
     @Binding var selection: Page
 
     var body: some View {
         VStack(spacing: 2) {
-            ForEach(Page.allCases, id: \.self) { page in
+            ForEach(pages, id: \.self) { page in
                 Button {
                     selection = page
                 } label: {

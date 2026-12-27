@@ -24,7 +24,7 @@ struct ToolsTabView: View {
             page
         } set: {
             page = $0
-            toolsState.showClipboard()
+            toolsState.pageChosen(isWide: false)
         }
     }
 

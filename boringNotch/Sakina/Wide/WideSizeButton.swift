@@ -2,9 +2,11 @@ import SwiftUI
 
 struct WideSizeButton: View {
     @EnvironmentObject private var vm: BoringViewModel
+    @Environment(ToolsNotchState.self) private var toolsState: ToolsNotchState?
 
     var body: some View {
         Button {
+            toolsState?.coverClipboard()
             vm.toggleWideSize()
         } label: {
             Image(systemName: vm.isWide ? "arrow.right.and.line.vertical.and.arrow.left" : "arrow.left.and.right")

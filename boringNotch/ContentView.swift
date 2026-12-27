@@ -48,6 +48,7 @@ struct ContentView: View {
         NotchMotion.animation(.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0))
     }
 
+    private let openPadding: CGFloat = 12
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
 
@@ -89,7 +90,7 @@ struct ContentView: View {
                         ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
                         : cornerRadiusInsets.closed.bottom
                     )
-                    .padding([.horizontal, .bottom], vm.notchState == .open ? 12 : 0)
+                    .padding([.horizontal, .bottom], vm.notchState == .open ? openPadding : 0)
                     .background {
                         IslandBackground(isOpen: isIslandOpen)
                     }
@@ -220,7 +221,7 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .environment(\.layoutDirection, CityCatalog.layoutDirection)
         .environmentObject(vm)
-        .modifier(WorshipNotchState.Scope(notchState: vm.notchState, notch: ObjectIdentifier(vm)))
+        .modifier(WorshipNotchState.Scope(notchState: vm.notchState, notch: ObjectIdentifier(vm), isWide: vm.isWide, tab: coordinator.currentView))
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 
@@ -291,11 +292,11 @@ struct ContentView: View {
                         case .shelf:
                             ShelfView()
                         case .prayer:
-                            WorshipTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) })
+                            sized(.prayer) { WorshipTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) }) }
                         case .today:
-                            DayTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) })
+                            sized(.today) { DayTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) }) }
                         case .tools:
-                            ToolsTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) })
+                            sized(.tools) { ToolsTabView(onScrollAreaHover: { vm.setScrollHover($0, in: .page) }) }
                         }
                     }
                     .openIslandLook()
@@ -313,6 +314,21 @@ struct ContentView: View {
             }
         }
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
+    }
+
+    private func sized(_ tab: WideTab, @ViewBuilder normal: () -> some View) -> some View {
+        let sidePadding = (scalesCornerRadius ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + openPadding
+        return ZStack {
+            if vm.isWide {
+                WideTabView(
+                    tab: tab, columns: tab.defaultColumns.filter { $0 != .history }, width: vm.openWidth - 2 * sidePadding
+                )
+                .transition(NotchMotion.sizeChange)
+            } else {
+                normal()
+                    .transition(NotchMotion.sizeChange)
+            }
+        }
     }
 
     private var slotContext: NotchContext {

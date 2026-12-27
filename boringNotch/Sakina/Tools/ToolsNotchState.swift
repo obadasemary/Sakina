@@ -1,18 +1,29 @@
 import Defaults
 import Observation
+import SakinaKit
 
 @MainActor
 @Observable
 final class ToolsNotchState {
-    private(set) var showsClipboard = false
+    private var reveal = ClipboardReveal()
     @ObservationIgnored private var isWatchingLock = false
 
-    func showClipboard() {
-        showsClipboard = Defaults[.toolsPage] == .clipboard && !ScreenLock.shared.isLocked
+    func showsClipboard(isWide: Bool) -> Bool {
+        reveal.showsItems(isWide: isWide)
+    }
+
+    func pageChosen(isWide: Bool) {
+        reveal.choosePage(
+            isClipboard: Defaults[.toolsPage] == .clipboard, isWide: isWide, isLocked: ScreenLock.shared.isLocked
+        )
+    }
+
+    func revealClipboard(isWide: Bool) {
+        reveal.clickCover(isWide: isWide, isLocked: ScreenLock.shared.isLocked)
     }
 
     func coverClipboard() {
-        showsClipboard = false
+        reveal.cover()
     }
 
     func watchLock() {

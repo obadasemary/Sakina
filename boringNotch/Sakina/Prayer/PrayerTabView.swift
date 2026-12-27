@@ -31,6 +31,7 @@ struct PrayerTabView: View {
                 nextPrayer(day)
                 times(day)
             }
+            .pageArea()
         }
     }
 
@@ -56,6 +57,7 @@ struct PrayerTabView: View {
             }
         }
         .lineLimit(1)
+        .pageHeader()
     }
 
     private func nextPrayer(_ day: PrayerViewModel.Day) -> some View {
