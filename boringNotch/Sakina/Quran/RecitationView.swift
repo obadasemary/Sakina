@@ -14,6 +14,7 @@ struct RecitationView: View {
 
     @State private var line = VerseTimeline.Line.surahName
     @State private var jump = 0
+    @State private var isPicking = false
 
     var body: some View {
         VStack(spacing: 2) {
@@ -25,14 +26,29 @@ struct RecitationView: View {
                 .frame(height: 20)
         }
         .onReceive(MusicManager.shared.$positionJump) { jump = $0 }
+        .onChange(of: player.item) { isPicking = false }
+        .onChange(of: player.canSeek) { if !player.canSeek { isPicking = false } }
     }
 
     private var header: some View {
         HStack(spacing: 10) {
-            Text(title)
-                .font(.system(size: 11.5, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(.look(.ink))
+            if player.timeline != nil {
+                Button { isPicking.toggle() } label: {
+                    HStack(spacing: 5) {
+                        name
+                        Image(systemName: isPicking ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                    }
+                    .frame(maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!player.canSeek)
+                .accessibilityLabel("Go to a verse")
+                .accessibilityValue(title)
+            } else {
+                name
+            }
             Spacer()
             Text(Recitations.reciters.first { $0.id == reciter }?.name.text(in: CityCatalog.language) ?? "")
                 .font(.system(size: 11.5))
@@ -51,9 +67,28 @@ struct RecitationView: View {
         .lineLimit(1)
     }
 
+    private var name: some View {
+        Text(title)
+            .font(.system(size: 11.5, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(.look(.ink))
+    }
+
     @ViewBuilder
     private var verse: some View {
-        if showsVerses, let timeline = player.timeline {
+        if isPicking, let timeline = player.timeline {
+            PlaceFollower(player: player, jump: jump) {
+                VersePicker(
+                    timeline: timeline, surah: surah, place: player.playedPlace, text: text,
+                    onScrollAreaHover: onScrollAreaHover,
+                    choose: {
+                        player.move(to: $0)
+                        isPicking = false
+                    },
+                    close: { isPicking = false }
+                )
+            }
+        } else if showsVerses, let timeline = player.timeline {
             VerseView(
                 timeline: timeline, surah: surah, size: 20, place: { _ in player.playedPlace },
                 isPlaying: player.isAdvancing, jump: jump, onLineChange: { line = $0 },
@@ -91,7 +126,8 @@ struct RecitationView: View {
                     .foregroundStyle(.look(.accent))
                 Spacer()
             } else {
-                TimeBar(player: player, text: text, jump: jump)
+                SeekBar(player: player, text: text, jump: jump)
+                    .id(player.item)
             }
         }
     }
@@ -117,6 +153,7 @@ struct RecitationView: View {
 
     private var title: String {
         let name = QuranPages.surahNames[surah - 1].text(in: CityCatalog.language)
+        if isPicking { return String(localized: "\(name) · choose a verse") }
         guard showsVerses, case .verse(let number) = line, player.timeline != nil else { return name }
         let count = QuranText.bundled.verseCount(of: surah)
         return String(localized: "\(name) · verse \(text.number(number)) of \(text.number(count))")
@@ -138,37 +175,5 @@ struct RecitationView: View {
 
     private func act(_ action: @escaping @MainActor () async -> Void) {
         Task { await action() }
-    }
-}
-
-private struct TimeBar: View {
-    let player: QuranPlayer
-    let text: PrayerTimeText
-    let jump: Int
-
-    var body: some View {
-        Group {
-            if player.isAdvancing {
-                TimelineView(.periodic(from: .now, by: 1)) { _ in track }
-            } else {
-                track
-            }
-        }
-        .id(jump)
-    }
-
-    private var track: some View {
-        let place = min(player.playedPlace, player.length)
-        return HStack(spacing: 12) {
-            Text(text.playbackTime(place))
-            ProgressTrack(fraction: player.length > 0 ? place / player.length : 0, height: 4)
-            Text(text.playbackTime(player.length))
-        }
-        .font(.system(size: 10.5))
-        .monospacedDigit()
-        .foregroundStyle(.look(.secondary))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(text.playbackTime(place)) of \(text.playbackTime(player.length))")
-        .accessibilityAddTraits(.isStaticText)
     }
 }

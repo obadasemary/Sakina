@@ -6,6 +6,7 @@ extension PrayerLocation: @retroactive Defaults.Serializable {}
 extension PrayerAlertMode: @retroactive Defaults.Serializable {}
 extension AdhanVoice: Defaults.Serializable {}
 extension TasbeehTarget: @retroactive Defaults.Serializable {}
+extension QuranPlaces: @retroactive Defaults.Serializable {}
 extension ReminderSchedule: @retroactive Defaults.Serializable {}
 extension FocusLengths: @retroactive Defaults.Serializable {}
 extension ClipboardLifetime: @retroactive Defaults.Serializable {}
@@ -35,6 +36,7 @@ extension Defaults.Keys {
     static let tasbeehTarget = Key<TasbeehTarget>("tasbeehTarget", default: .thirtyThree)
     static let lastSurah = Key<Int>("lastSurah", default: 1)
     static let defaultReciter = Key<Reciter.ID>("defaultReciter", default: "mahmoud-husary/r1")
+    static let quranPlaces = Key<QuranPlaces>("quranPlaces", default: QuranPlaces())
     static let showsVerses = Key<Bool>("showsVerses", default: true)
     static let dhikrReminder = Key<ReminderSchedule>("dhikrReminder", default: ReminderSchedule())
     static let taskAlert = Key<Bool>("taskAlert", default: true)

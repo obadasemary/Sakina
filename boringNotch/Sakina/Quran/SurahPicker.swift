@@ -12,10 +12,13 @@ struct SurahPicker: View {
 
     @Default(.defaultReciter) private var savedReciter
     @Default(.lastSurah) private var savedSurah
+    @Default(.quranPlaces) private var places
+    @Default(.showsVerses) private var showsVerses
 
     let text: PrayerTimeText
     let onScrollAreaHover: (Bool) -> Void
     let play: (QuranItem) -> Void
+    let startOver: (QuranItem) -> Void
 
     @Environment(\.look) private var look
     @State private var openMenu: Menu?
@@ -26,7 +29,7 @@ struct SurahPicker: View {
                 box("Reciter", value: name(of: reciter.id), menu: .reciter)
                 box("Surah", value: title(of: surah), menu: .surah)
                 Button {
-                    play(.surah(reciter: reciter.id, number: surah))
+                    play(item)
                 } label: {
                     Image(systemName: "play.fill")
                         .font(.system(size: 17))
@@ -40,6 +43,7 @@ struct SurahPicker: View {
                 .accessibilityLabel("Play")
             }
             .fixedSize(horizontal: false, vertical: true)
+            savedPlace
             Text("Recitations from [mp3quran.net](https://www.mp3quran.net) · verse timing is automatic and can be wrong")
                 .font(.system(size: 10.5))
                 .foregroundStyle(.look(.secondary))
@@ -80,6 +84,24 @@ struct SurahPicker: View {
             EmptyView()
         }
     }
+
+    @ViewBuilder
+    private var savedPlace: some View {
+        if let place = places[item] {
+            HStack(spacing: 12) {
+                Text("Continues from \(text.savedPlace(place, showsVerse: showsVerses))")
+                    .foregroundStyle(.look(.ink))
+                Button("Start over") { startOver(item) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.look(.accent))
+            }
+            .font(.system(size: 11.5))
+            .monospacedDigit()
+            .lineLimit(1)
+        }
+    }
+
+    private var item: QuranItem { .surah(reciter: reciter.id, number: surah) }
 
     private var reciter: Reciter {
         Recitations.reciters.first { $0.id == savedReciter } ?? Recitations.reciters[0]

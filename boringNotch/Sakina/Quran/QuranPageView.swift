@@ -1,3 +1,4 @@
+import Defaults
 import SakinaKit
 import SwiftUI
 
@@ -5,6 +6,9 @@ struct QuranPageView: View {
     private enum Section {
         case radio, surahs
     }
+
+    @Default(.quranPlaces) private var places
+    @Default(.showsVerses) private var showsVerses
 
     let text: PrayerTimeText
     let openings: Int
@@ -45,7 +49,7 @@ struct QuranPageView: View {
     private var choice: some View {
         switch section {
         case .radio: StationGrid(player: player, onScrollAreaHover: onScrollAreaHover)
-        case .surahs: SurahPicker(text: text, onScrollAreaHover: onScrollAreaHover, play: play)
+        case .surahs: SurahPicker(text: text, onScrollAreaHover: onScrollAreaHover, play: play, startOver: startOver)
         }
     }
 
@@ -78,7 +82,7 @@ struct QuranPageView: View {
     private var current: some View {
         switch player.item {
         case .station(let id):
-            if player.phase == .playing, let station = QuranStations.all.first(where: { $0.id == id }) {
+            if section == .radio, player.phase == .playing, let station = QuranStations.all.first(where: { $0.id == id }) {
                 HStack(spacing: 7) {
                     HStack(spacing: 4) {
                         Circle()
@@ -93,35 +97,53 @@ struct QuranPageView: View {
                 }
                 .lineLimit(1)
                 .accessibilityElement(children: .combine)
+            } else {
+                lastSurah
             }
         case .surah(_, let number):
             let name = QuranPages.surahNames[number - 1].text(in: CityCatalog.language)
-            Button {
-                chosenSection = nil
-            } label: {
-                HStack(spacing: 4) {
-                    Text(name)
-                        .font(.system(size: 11.5, weight: .semibold))
-                    Image(systemName: "chevron.forward")
-                        .font(.system(size: 9, weight: .bold))
-                }
-                .foregroundStyle(.look(.accent))
-                .lineLimit(1)
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            wayTo(name) { chosenSection = nil }
             .accessibilityLabel("Back to the verse")
             .accessibilityValue(name)
         case nil:
-            EmptyView()
+            lastSurah
         }
+    }
+
+    @ViewBuilder
+    private var lastSurah: some View {
+        if let item = places.last, case .surah(_, let number) = item, let place = places[item] {
+            let name = QuranPages.surahNames[number - 1].text(in: CityCatalog.language)
+            wayTo(String(localized: "Continue \(name) · \(text.savedPlace(place, showsVerse: showsVerses))")) { play(item) }
+        }
+    }
+
+    private func wayTo(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .monospacedDigit()
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundStyle(.look(.accent))
+            .lineLimit(1)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func play(_ item: QuranItem) {
         if player.item != item || player.phase != .playing && player.phase != .connecting {
             player.choose(item)
         }
+        chosenSection = nil
+    }
+
+    private func startOver(_ item: QuranItem) {
+        player.startOver(item)
         chosenSection = nil
     }
 }

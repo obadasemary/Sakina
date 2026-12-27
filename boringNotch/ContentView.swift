@@ -419,7 +419,7 @@ struct ContentView: View {
     }
 
     private func handleUpGesture(translation: CGFloat, phase: NSEvent.Phase) {
-        let scrollsContent = isScrollingContent || vm.isHoveringScroll
+        let scrollsContent = isScrollingContent || vm.isHoveringScroll || SharingStateManager.shared.preventNotchClose
         isScrollingContent = scrollsContent && phase != .ended
         guard vm.notchState == .open else { return }
         guard !scrollsContent else {

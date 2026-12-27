@@ -33,6 +33,28 @@ struct VerseTimelineTests {
         #expect(try mulk().line(at: time) == line)
     }
 
+    @Test func aVerseStartsAtItsFirstTake() {
+        #expect(repeated.start(ofVerse: 1) == 5)
+        #expect(repeated.start(ofVerse: 2) == 40)
+        #expect(repeated.start(ofVerse: 3) == nil)
+        #expect(repeated.start(ofVerse: 0) == nil)
+        #expect(repeated.start(ofVerse: -1) == nil)
+    }
+
+    @Test func everyVerseOfATimedSurahCanBeReached() {
+        for reciter in Recitations.reciters {
+            for surah in 1...text.surahCount {
+                guard let entries = Recitations.timing(reciter: reciter.id, surah: surah) else { continue }
+                let timeline = VerseTimeline(entries: entries)
+                let missing = (1...text.verseCount(of: surah)).filter { verse in
+                    guard let start = timeline.start(ofVerse: verse) else { return true }
+                    return timeline.line(at: start) != .verse(verse)
+                }
+                #expect(missing.isEmpty, "\(reciter.id) \(surah)")
+            }
+        }
+    }
+
     @Test func istiadhaShowsTheSurahName() {
         #expect(repeated.line(at: 2) == .surahName)
         #expect(repeated.line(at: 4.5) == .surahName)
