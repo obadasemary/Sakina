@@ -3,6 +3,37 @@
     <channel>
         <title>Sakina</title>
         <item>
+            <title>0.1.3</title>
+            <pubDate>Sun, 27 Dec 2026 10:00:16 +0000</pubDate>
+            <sparkle:version>276</sparkle:version>
+            <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[Sakina now has a Tools tab, new looks for the notch, clocks on Home, a small companion and an optional lock screen display. Every screen is now in English and Arabic.
+
+- Tools: clipboard history for up to 20 texts, links and images, link cleaning that takes tracking parts out of links you copy, a system monitor, keep awake, and up to 8 tiles for shortcuts, apps and web links. Clipboard history and link cleaning are off until you turn them on. The history stays in memory and is gone when you quit Sakina. It leaves out copies that their app marks as private, as password apps usually do. It also tries to leave out card numbers and secret keys, but it can miss some, and no app can recognise every password.
+- Look: four styles for the open notch (Night, Morning, Glass and Sky), a color that can follow the time of day, and a line that shows where the day is between Fajr and Isha.
+- Clocks: 11 clocks for Home. Some need your city.
+- Companion: a small lantern, crescent, star or palm in the closed notch. It brightens in the last ten minutes before each prayer.
+- Alerts: one page in Settings for them, with new ones for low battery and for headphones that connect.
+- Lock screen: what is playing, a focus timer, headphones, charging and a prayer whose time has come. It can show an album cover, but never the name of a song or a task. It is off until you turn it on. It is new and has not been tried on a real lock screen yet, so it may not show on your Mac.
+- The open player uses less of the processor and less memory with long titles.
+
+What changes without you choosing it:
+
+- The companion shows in the closed notch, and the old face is gone. You can turn the companion off on the Look page.
+- Home shows a clock if you did not use the calendar, and asks for your city if it does not have one. If you use the calendar, it stays, with a small button that switches to the clock. The clock hides while the mirror is open, and you can turn it off on the Look page.
+- If Sakina knows your city, a thin line for the day runs along the bottom of the open notch, and icons and the countdown follow the time of day instead of staying gold. Both are on the Look page, if you want to change them back.
+- Night stays the style, with slightly softer white text. Today's number in the calendar can be black instead of white, to stay readable on your accent color.
+- The low battery and headphones alerts are on. The notch no longer says when the battery is full, unless you turn that on. If you had turned power notifications off, the battery alerts stay off.
+- The 14 other languages are gone, because Sakina's own screens were never translated into them. Sakina now uses Arabic or English, whichever comes first in your Mac's language list, and English if neither is there.
+
+If Sakina is in Arabic but your Mac is not, the Settings window still runs from left to right.
+
+Requires macOS 14 or later. Radio and surahs need an internet connection.
+]]></description>
+            <enclosure url="https://github.com/obadasemary/sakina/releases/download/v0.1.3/Sakina.dmg" length="22828040" type="application/octet-stream" sparkle:edSignature="lLeDz/gBeAGWD/8p/LezA4o16cslWHYumkweCkCOX5scK1i+x6sN3pqsnV50cVsRRomgtI/l4FAL1Jh2zxcyCw=="/>
+        </item>
+        <item>
             <title>0.1.2</title>
             <pubDate>Sat, 26 Dec 2026 09:26:55 +0000</pubDate>
             <sparkle:version>275</sparkle:version>
@@ -44,24 +75,6 @@ The Quran text is from the Tanzil Project. The recitations and verse times are f
 Requires macOS 14 or later. Radio and surahs need an internet connection. Arabic is still in progress outside the prayer, worship and Quran screens.
 ]]></description>
             <enclosure url="https://github.com/obadasemary/sakina/releases/download/v0.1.1/Sakina.dmg" length="20737387" type="application/octet-stream" sparkle:edSignature="G3ttcIcRLx7J8wwQu0jxMSUFJPVXwQOUtDxkxwrM6xFBO8JEx0QjGE0s6UU+OoTHPIGRLZOD7OJX4bcCX0tmCg=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Fri, 25 Dec 2026 19:46:34 +0000</pubDate>
-            <sparkle:version>273</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[The first release of Sakina, a calm companion for the MacBook notch.
-
-- Prayer times calculated on your Mac, with a countdown to the next prayer and the Hijri date.
-- The adhan in the notch, with a choice of adhan, silent alert or nothing for each prayer. Your music pauses while it plays.
-- Morning, evening and after-prayer adhkar, tasbeeh, and marks for your prayers, sunnah and Quran pages.
-- An optional silent dhikr reminder.
-- Music controls, calendar, a file shelf and system HUDs from Boring Notch.
-
-Requires macOS 14 or later. Arabic is still in progress outside the prayer and worship screens.
-]]></description>
-            <enclosure url="https://github.com/obadasemary/sakina/releases/download/v0.1.0/Sakina.dmg" length="18772665" type="application/octet-stream" sparkle:edSignature="bzTys/s2itu9yp4eUvFHribdMY7hxQReB5eqcfvXVUR94q4dRxsvUKmpipf99LqPflvXO+84ySyoSYq060WfCA=="/>
         </item>
     </channel>
 </rss>
