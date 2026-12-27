@@ -3,6 +3,7 @@ import SwiftUI
 
 struct WidePageView: View {
     let column: WideColumn
+    let albumArtNamespace: Namespace.ID
 
     @EnvironmentObject private var vm: BoringViewModel
     @Environment(WorshipNotchState.self) private var worshipState
@@ -13,6 +14,17 @@ struct WidePageView: View {
 
     var body: some View {
         switch column {
+        case .music:
+            MusicPlayerView(albumArtNamespace: albumArtNamespace)
+        case .clock:
+            HomeColumnView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .upNext:
+            UpNextColumn(services: planner, dayState: dayState)
+        case .habitsAndFocus:
+            HabitsAndFocusColumn(services: planner, dayState: dayState)
+        case .shelf:
+            ShelfView()
         case .times:
             PrayerTabView(services: worship)
         case .day:
@@ -39,8 +51,6 @@ struct WidePageView: View {
             SystemPageView()
         case .shortcuts:
             ShortcutsPageView(onScrollAreaHover: reportScrollHover)
-        case .music, .clock, .upNext, .habitsAndFocus, .shelf:
-            EmptyView()
         }
     }
 
@@ -50,10 +60,29 @@ struct WidePageView: View {
 }
 
 private enum WideOnlyPage: RailPage {
-    case history
+    case music, clock, upNext, habitsAndFocus, shelf, history
 
-    var title: String { String(localized: "History") }
-    var icon: String { "clock.arrow.circlepath" }
+    var title: String {
+        switch self {
+        case .music: String(localized: "Music")
+        case .clock: String(localized: "Clock")
+        case .upNext: String(localized: "Up next")
+        case .habitsAndFocus: String(localized: "Habits and focus")
+        case .shelf: String(localized: "Shelf")
+        case .history: String(localized: "History")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .music: "music.note"
+        case .clock: "deskclock"
+        case .upNext: "arrow.forward"
+        case .habitsAndFocus: "square.grid.2x2"
+        case .shelf: "tray"
+        case .history: "clock.arrow.circlepath"
+        }
+    }
 }
 
 extension WideColumn: RailPage {
@@ -61,11 +90,16 @@ extension WideColumn: RailPage {
     var dayPage: DayPage? { page as? DayPage }
     var toolsPage: ToolsPage? { page as? ToolsPage }
 
-    var title: String { page?.title ?? "" }
-    var icon: String { page?.icon ?? "" }
+    var title: String { page.title }
+    var icon: String { page.icon }
 
-    private var page: (any RailPage)? {
+    private var page: any RailPage {
         switch self {
+        case .music: WideOnlyPage.music
+        case .clock: WideOnlyPage.clock
+        case .upNext: WideOnlyPage.upNext
+        case .habitsAndFocus: WideOnlyPage.habitsAndFocus
+        case .shelf: WideOnlyPage.shelf
         case .times: WorshipPage.times
         case .day: WorshipPage.day
         case .adhkar: WorshipPage.adhkar
@@ -78,7 +112,6 @@ extension WideColumn: RailPage {
         case .clipboard: ToolsPage.clipboard
         case .system: ToolsPage.system
         case .shortcuts: ToolsPage.shortcuts
-        case .music, .clock, .upNext, .habitsAndFocus, .shelf: nil
         }
     }
 }

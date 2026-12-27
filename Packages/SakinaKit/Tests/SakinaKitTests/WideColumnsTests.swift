@@ -159,4 +159,14 @@ struct WideColumnsTests {
     func anotherShapeIsAnErrorSoTheDefaultsAreUsed(json: String) {
         #expect(throws: DecodingError.self) { try decode(json) }
     }
+
+    @Test func onlyTheShelfAndTheClockCanBeOff() {
+        func off(shelf: Bool, clock: Bool) -> [WideColumn] {
+            WideColumn.allCases.filter { !$0.isAvailable(hasShelf: shelf, hasClock: clock) }
+        }
+        #expect(off(shelf: true, clock: true) == [])
+        #expect(off(shelf: false, clock: true) == [.shelf])
+        #expect(off(shelf: true, clock: false) == [.clock])
+        #expect(off(shelf: false, clock: false) == [.clock, .shelf])
+    }
 }

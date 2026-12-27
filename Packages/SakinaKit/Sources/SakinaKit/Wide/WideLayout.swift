@@ -16,6 +16,11 @@ public struct WideLayout: Equatable, Sendable {
         slots = zip(groups, Self.widths(of: groups, sharing: width - gaps - rail)).map(Slot.init)
     }
 
+    public var lastSlotWidth: Double {
+        guard let last = slots.last else { return 0 }
+        return last.width + (last.pages.count > 1 ? Self.railWidth : 0)
+    }
+
     public func lastPage(remembered: WideColumn?) -> WideColumn? {
         guard let pages = slots.last?.pages else { return nil }
         if let remembered, pages.contains(remembered) { return remembered }

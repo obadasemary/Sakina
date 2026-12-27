@@ -138,6 +138,10 @@ class BoringViewModel: NSObject, ObservableObject {
         return max(0, menuBarHeight - currentHeight)
     }
 
+    var showsMirror: Bool {
+        Defaults[.showMirror] && webcamManager.cameraAvailable && isCameraExpanded
+    }
+
     func toggleCameraPreview() {
         if isRequestingAuthorization {
             return

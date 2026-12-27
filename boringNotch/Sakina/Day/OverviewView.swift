@@ -67,62 +67,110 @@ private struct TodayCards: View {
     let refresh: () -> Void
     let open: (DayPage) -> Void
 
-    @Default(.focusGoalMinutes) private var goalMinutes
-
-    private var worship: WorshipServices { .shared }
-
     var body: some View {
-        let next = worship.configuration?.scheduler.next(after: worship.now)
-        let task = TaskCard(
-            services.store.shownTasks(on: services.today, at: services.now, in: services.calendar),
-            at: services.now, in: services.calendar
-        )
-        let habits = services.store.habits(on: day)
-        let marked = services.store.markedHabits(on: day)
-        let focusSeconds = FocusController.shared.tracker.focusSeconds(on: day)
-        let hasReadTasks = services.store.hasReadTasks(on: services.today)
-        let hasReadHabits = services.store.hasReadHabits(on: day)
-        let hasReadFocus = services.store.hasReadFocus(on: day)
-        let nextRedraw = min(services.nextMinute, next?.time ?? .distantFuture)
         VStack(spacing: 6) {
             CardRow(shares: [1.35, 1]) {
-                TaskSection(
-                    card: task, isRead: hasReadTasks, text: services.timeText, open: openTasks
-                )
-                PrayerSection(next: next, worship: worship)
+                TaskSummary(services: services, open: openPage)
+                PrayerSummary()
             }
             .frame(height: 57)
             CardRow(shares: [1.15, 1, 1]) {
-                HabitSection(
-                    habits: habits, marked: marked, isRead: hasReadHabits, text: services.timeText,
-                    open: openHabits, toggle: toggle
-                )
-                FocusSection(
-                    seconds: hasReadFocus ? focusSeconds : nil, goal: goalMinutes * 60, text: services.timeText
-                ) { open(.focus) }
+                HabitSummary(services: services, day: day, open: openPage)
+                FocusSummary(services: services, day: day, open: openPage)
                 PlayingSection()
             }
             .frame(height: 49)
         }
-        .task(id: nextRedraw) {
+        .redrawsSummaries(services: services, refresh: refresh)
+    }
+
+    private func openPage(_ page: DayPage) {
+        dayState.prepare(for: page)
+        open(page)
+    }
+}
+
+extension View {
+    func redrawsSummaries(services: PlannerServices, refresh: @escaping () -> Void) -> some View {
+        modifier(SummaryRedraw(services: services, refresh: refresh))
+    }
+}
+
+private struct SummaryRedraw: ViewModifier {
+    let services: PlannerServices
+    let refresh: () -> Void
+
+    func body(content: Content) -> some View {
+        let nextRedraw = min(services.nextMinute, WorshipServices.shared.nextPrayer?.time ?? .distantFuture)
+        content.task(id: nextRedraw) {
             guard (try? await services.wait(until: nextRedraw)) != nil else { return }
             refresh()
         }
     }
+}
 
-    private func openTasks() {
-        dayState.returnToToday()
-        open(.tasks)
+private extension WorshipServices {
+    var nextPrayer: PrayerEvent? {
+        configuration?.scheduler.next(after: now)
     }
+}
 
-    private func openHabits() {
-        dayState.chosenHabit = nil
-        open(.habits)
+struct TaskSummary: View {
+    let services: PlannerServices
+    let open: (DayPage) -> Void
+
+    var body: some View {
+        TaskSection(
+            card: TaskCard(
+                services.store.shownTasks(on: services.today, at: services.now, in: services.calendar),
+                at: services.now, in: services.calendar
+            ),
+            isRead: services.store.hasReadTasks(on: services.today), text: services.timeText
+        ) { open(.tasks) }
+    }
+}
+
+struct PrayerSummary: View {
+    private var worship: WorshipServices { .shared }
+
+    var body: some View {
+        PrayerSection(next: worship.nextPrayer, worship: worship)
+    }
+}
+
+struct HabitSummary: View {
+    let services: PlannerServices
+    let day: WorshipDay
+    let open: (DayPage) -> Void
+
+    var body: some View {
+        let habits = services.store.habits(on: day)
+        let marked = services.store.markedHabits(on: day)
+        HabitSection(
+            habits: habits, marked: marked, isRead: services.store.hasReadHabits(on: day), text: services.timeText,
+            open: { open(.habits) }, toggle: toggle
+        )
     }
 
     private func toggle(_ id: Habit.ID) {
-        worship.refresh()
-        services.store.toggleHabit(id, on: day, today: worship.today)
+        WorshipServices.shared.refresh()
+        services.store.toggleHabit(id, on: day, today: WorshipServices.shared.today)
+    }
+}
+
+struct FocusSummary: View {
+    let services: PlannerServices
+    let day: WorshipDay
+    let open: (DayPage) -> Void
+
+    @Default(.focusGoalMinutes) private var goalMinutes
+
+    var body: some View {
+        let seconds = FocusController.shared.tracker.focusSeconds(on: day)
+        let isRead = services.store.hasReadFocus(on: day)
+        FocusSection(seconds: isRead ? seconds : nil, goal: goalMinutes * 60, text: services.timeText) {
+            open(.focus)
+        }
     }
 }
 

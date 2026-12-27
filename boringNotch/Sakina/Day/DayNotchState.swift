@@ -8,6 +8,7 @@ final class DayNotchState {
     private(set) var pastDay: WorshipDay?
     private(set) var earlierDay: WorshipDay?
     var showsHistory = false
+    var showsHistoryOnHome = false
     var chosenHabit: Habit.ID?
 
     func show(_ day: CivilDay, today: CivilDay) {
@@ -30,10 +31,20 @@ final class DayNotchState {
         earlierDay = nil
     }
 
+    func prepare(for page: DayPage) {
+        showsHistory = false
+        switch page {
+        case .tasks: returnToToday()
+        case .habits: chosenHabit = nil
+        case .overview, .focus: break
+        }
+    }
+
     func returnToToday() {
         chosenDay = nil
         leaveHistory()
         returnToYesterday()
         showsHistory = false
+        showsHistoryOnHome = false
     }
 }

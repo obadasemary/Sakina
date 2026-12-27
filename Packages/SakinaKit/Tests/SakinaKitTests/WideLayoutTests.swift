@@ -78,4 +78,20 @@ struct WideLayoutTests {
     @Test func aClockOnItsOwnKeepsItsWidth() {
         #expect(WideLayout(columns: [.clock], width: 1148).slots.map(\.width) == [229])
     }
+
+    @Test(arguments: [(1148.0, 3), (1282.0, 4)])
+    func theLastSlotIncludesItsSideIcons(width: Double, count: Int) {
+        let layout = WideLayout(columns: [.music, .clock, .upNext, .habitsAndFocus, .shelf], width: width)
+        #expect(layout.slots.count == count)
+        #expect(layout.slots.last?.pages.count ?? 0 > 1)
+        let others = layout.slots.dropLast().reduce(0) { $0 + $1.width + WideLayout.spacing }
+        #expect(abs(others + layout.lastSlotWidth - width) < 0.01)
+    }
+
+    @Test func theLastSlotWithoutSideIconsIsItsColumn() {
+        let layout = WideLayout(columns: WideTab.home.defaultColumns, width: 1148)
+        #expect(layout.lastSlotWidth == layout.slots.last?.width)
+        #expect(WideLayout(columns: [.clock], width: 1148).lastSlotWidth == 229)
+        #expect(WideLayout(columns: [], width: 1148).lastSlotWidth == 0)
+    }
 }

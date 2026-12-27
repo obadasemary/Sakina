@@ -38,6 +38,7 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Default(.cornerRadiusScaling) private var scalesCornerRadius
     @Default(.offersWideNotch) private var offersWideNotch
+    @Default(.wideColumns) private var wideColumns
     @Default(.enableShadow) private var showsShadow
     @Default(.enableGestures) private var allowsGestures
     @Default(.closeGestureEnabled) private var allowsCloseGesture
@@ -289,7 +290,7 @@ struct ContentView: View {
                     Group {
                         switch coordinator.currentView {
                         case .home:
-                            NotchHomeView(albumArtNamespace: albumArtNamespace)
+                            sized(.home) { NotchHomeView(albumArtNamespace: albumArtNamespace) }
                         case .shelf:
                             ShelfView()
                         case .prayer:
@@ -323,10 +324,8 @@ struct ContentView: View {
             let sidePadding = (scalesCornerRadius ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + openPadding
             ZStack {
                 if vm.isWide {
-                    WideTabView(
-                        tab: tab, columns: tab.defaultColumns, width: vm.openWidth - 2 * sidePadding
-                    )
-                    .transition(NotchMotion.sizeChange)
+                    wide(tab, width: vm.openWidth - 2 * sidePadding)
+                        .transition(NotchMotion.sizeChange)
                 } else {
                     normal()
                         .transition(NotchMotion.sizeChange)
@@ -334,6 +333,17 @@ struct ContentView: View {
             }
         } else {
             normal()
+        }
+    }
+
+    @ViewBuilder
+    private func wide(_ tab: WideTab, width: CGFloat) -> some View {
+        if tab == .home {
+            WideHomeView(albumArtNamespace: albumArtNamespace, width: width)
+        } else {
+            WideTabView(
+                tab: tab, columns: wideColumns.chosen(in: tab), width: width, albumArtNamespace: albumArtNamespace
+            )
         }
     }
 

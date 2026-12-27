@@ -19,7 +19,7 @@ struct HomeColumnView: View {
     private static let width: CGFloat = 215
     private static let widthBesideCamera: CGFloat = 170
 
-    let isBesideCamera: Bool
+    var isBesideCamera = false
 
     @EnvironmentObject private var vm: BoringViewModel
     @Default(.showCalendar) private var showsCalendar
