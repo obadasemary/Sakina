@@ -105,7 +105,7 @@ final class QuranPlayer: MediaControllerProtocol {
     func togglePlay() async { toggle() }
     func nextTrack() async { next() }
     func previousTrack() async { previous() }
-    func seek(to time: Double) async { move(to: time) }
+    func seek(to time: Double) async { slide(to: time) }
     func updatePlaybackInfo() async { publish() }
     func setFavorite(_ favorite: Bool) async {}
     func toggleShuffle() async {}
@@ -162,6 +162,11 @@ final class QuranPlayer: MediaControllerProtocol {
         MusicManager.shared.positionJumped()
     }
 
+    private func slide(to newPlace: TimeInterval) {
+        guard newPlace.isFinite else { return }
+        move(to: QuranPlaces.seekTarget(for: newPlace, from: playedPlace, length: length))
+    }
+
     private func obey(_ command: MediaCommand) {
         switch command {
         case .play: start()
@@ -169,7 +174,7 @@ final class QuranPlayer: MediaControllerProtocol {
         case .toggle: toggle()
         case .next: next()
         case .previous: previous()
-        case .seek(let place): move(to: place)
+        case .seek(let place): slide(to: place)
         }
     }
 

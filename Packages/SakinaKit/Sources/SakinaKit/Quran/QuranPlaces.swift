@@ -8,10 +8,18 @@ public struct QuranPlaces: Equatable, Codable, Sendable {
     }
 
     private static let edge: TimeInterval = 5
+    private static let endMargin: TimeInterval = 10
 
     private var places: [String: Place] = [:]
 
     public init() {}
+
+    public static func seekTarget(
+        for place: TimeInterval, from current: TimeInterval, length: TimeInterval
+    ) -> TimeInterval {
+        let end = length - min(endMargin, length / 10)
+        return min(max(place, 0), max(end, min(current, length)))
+    }
 
     public subscript(item: QuranItem) -> Place? {
         Self.key(of: item).flatMap { places[$0] }

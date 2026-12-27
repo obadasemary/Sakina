@@ -88,4 +88,21 @@ struct QuranPlacesTests {
         #expect(places[cow] == QuranPlaces.Place(seconds: 4000, verse: 142, date: start))
         #expect(places.last == cow)
     }
+
+    @Test(arguments: [
+        (place: 300.0, current: 20.0, length: 600.0, expected: 300.0),
+        (place: 600, current: 20, length: 600, expected: 590),
+        (place: 900, current: 20, length: 600, expected: 590),
+        (place: -5, current: 20, length: 600, expected: 0),
+        (place: 5, current: 1, length: 10.5, expected: 5),
+        (place: 10.5, current: 1, length: 10.5, expected: 9.45),
+        (place: 596, current: 595, length: 600, expected: 595),
+        (place: 580, current: 595, length: 600, expected: 580),
+        (place: 600, current: 700, length: 600, expected: 600),
+        (place: 50, current: 0, length: 0, expected: 0),
+    ])
+    func aSeekStopsBeforeTheEnd(_ seek: (place: Double, current: Double, length: Double, expected: Double)) {
+        let place = QuranPlaces.seekTarget(for: seek.place, from: seek.current, length: seek.length)
+        #expect(abs(place - seek.expected) < 0.001)
+    }
 }
