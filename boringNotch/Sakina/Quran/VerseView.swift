@@ -131,6 +131,9 @@ private struct VerseText: View {
             .onReceive(NotificationCenter.default.publisher(for: NSScrollView.didLiveScrollNotification)) {
                 scroller.scrolledByHand($0.object as? NSScrollView)
             }
+            .onReceive(NotificationCenter.default.publisher(for: .scrollAreaDragged)) {
+                scroller.scrolledByHand($0.object as? NSScrollView)
+            }
             .task(id: Follow(
                 isPlaying: isPlaying, isScrollable: isScrollable, rate: rate, jump: jump, takeStart: takeStart
             )) {

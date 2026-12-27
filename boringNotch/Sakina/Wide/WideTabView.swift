@@ -65,7 +65,7 @@ struct WideTabView: View {
         switch tab {
         case .home: nil
         case .prayer: WideColumn(rawValue: worshipPage.rawValue)
-        case .today: WideColumn(rawValue: dayPage.rawValue) ?? .habits
+        case .today: .today(rememberedPage: dayPage.rawValue)
         case .tools: WideColumn(rawValue: toolsPage.rawValue)
         }
     }

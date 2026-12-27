@@ -9,6 +9,7 @@ struct FocusView: View {
     let onScrollAreaHover: (Bool) -> Void
 
     @Environment(\.isNarrowPage) private var isNarrow
+    @Environment(\.isColumn) private var isColumn
     @State private var isChoosingLength = false
     @Default(.focusMode) private var savedMode
     @Default(.focusLengths) private var savedLengths
@@ -45,7 +46,7 @@ struct FocusView: View {
                     }
                 }
             } else {
-                HStack(spacing: 18) {
+                HStack(alignment: isColumn ? .top : .center, spacing: 18) {
                     ring
                     VStack(alignment: .leading, spacing: 9) {
                         modes

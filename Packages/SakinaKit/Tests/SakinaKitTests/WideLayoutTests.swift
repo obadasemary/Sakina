@@ -50,6 +50,11 @@ struct WideLayoutTests {
         #expect(WideLayout(columns: [], width: 1148).lastPage(remembered: .times) == nil)
     }
 
+    @Test func overviewCountsAsHabitsWhenTodayIsWide() {
+        #expect(WideColumn.today(rememberedPage: "overview") == .habits)
+        #expect(WideColumn.today(rememberedPage: "tasks") == .tasks)
+    }
+
     @Test func sideIconsNeedRoomBeforeAColumnFits() {
         #expect(pages(.prayer, 1100) == [[.times], [.day, .adhkar, .tasbeeh, .quran]])
     }

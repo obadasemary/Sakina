@@ -94,6 +94,10 @@ private struct ScrollAreaHover: ViewModifier {
     }
 }
 
+extension Notification.Name {
+    static let scrollAreaDragged = Notification.Name("scrollAreaDragged")
+}
+
 @MainActor
 private final class DragScroller {
     struct Anchor: NSViewRepresentable {
@@ -125,6 +129,6 @@ private final class DragScroller {
         let end = max(document.frame.height - visible.height, 0)
         scrollView.contentView.scroll(to: NSPoint(x: visible.minX, y: min(max(start - translation, 0), end)))
         scrollView.reflectScrolledClipView(scrollView.contentView)
-        NotificationCenter.default.post(name: NSScrollView.didLiveScrollNotification, object: scrollView)
+        NotificationCenter.default.post(name: .scrollAreaDragged, object: scrollView)
     }
 }

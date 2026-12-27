@@ -4,6 +4,10 @@ public enum WideColumn: String, CaseIterable, Codable, Sendable {
     case tasks, focus, habits, history
     case clipboard, system, shortcuts
 
+    public static func today(rememberedPage: String) -> WideColumn {
+        WideColumn(rawValue: rememberedPage) ?? .habits
+    }
+
     var minimumWidth: Double {
         switch self {
         case .clock: 229
