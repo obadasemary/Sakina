@@ -128,6 +128,9 @@ private struct VerseText: View {
                 .accessibilityHidden(true)
             }
             .onScrollAreaHover(whileScrollable: isScrollable, onScrollAreaHover)
+            .onReceive(NotificationCenter.default.publisher(for: NSScrollView.didLiveScrollNotification)) {
+                scroller.scrolledByHand($0.object as? NSScrollView)
+            }
             .task(id: Follow(
                 isPlaying: isPlaying, isScrollable: isScrollable, rate: rate, jump: jump, takeStart: takeStart
             )) {
@@ -153,6 +156,10 @@ private struct VerseText: View {
         let font = NSFont.dhikr(size: scrollingSize)
         let line = NSLayoutManager().defaultLineHeight(for: font) + Self.scrollingLineSpacing
         while !Task.isCancelled {
+            guard scroller.isReady else {
+                try? await Task.sleep(for: .milliseconds(50))
+                continue
+            }
             let now = place(.now)
             let step = scrollsByLine || NotchMotion.isReduced ? line : nil
             guard let next = scroller.follow(timeline.progress(at: now), by: step), isPlaying else { return }
@@ -173,26 +180,28 @@ private final class VerseScroller {
             return view
         }
 
-        func updateNSView(_ nsView: NSView, context: Context) {}
+        func updateNSView(_ nsView: NSView, context: Context) {
+            scroller.anchor = nsView
+        }
     }
 
     private static let arrival = 0.9
 
     private weak var anchor: NSView?
-    private weak var lastClip: NSView?
-    private var lastSize: CGSize?
-    private var lastOffset: CGFloat?
     private var isMovedByHand = false
+
+    var isReady: Bool {
+        guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return false }
+        return document.frame.height > scrollView.contentView.bounds.height
+    }
+
+    func scrolledByHand(_ scrollView: NSScrollView?) {
+        if let scrollView, scrollView === anchor?.enclosingScrollView { isMovedByHand = true }
+    }
 
     func follow(_ progress: Double, by line: CGFloat?) -> Double? {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return nil }
         let clip = scrollView.contentView
-        if clip !== lastClip || clip.bounds.size != lastSize {
-            lastClip = clip
-            lastSize = clip.bounds.size
-            lastOffset = nil
-        }
-        if let lastOffset, abs(clip.bounds.minY - lastOffset) > 0.1 { isMovedByHand = true }
         let end = document.frame.height - clip.bounds.height
         guard !isMovedByHand, end > 0 else { return nil }
         let step = line ?? 1 / (scrollView.window?.backingScaleFactor ?? 2)
@@ -200,7 +209,6 @@ private final class VerseScroller {
         let hasArrived = progress >= Self.arrival
         clip.scroll(to: NSPoint(x: clip.bounds.minX, y: hasArrived ? end : steps * step))
         scrollView.reflectScrolledClipView(clip)
-        lastOffset = clip.bounds.minY
         return hasArrived ? nil : min((steps + 1) * step / end, 1) * Self.arrival
     }
 }
