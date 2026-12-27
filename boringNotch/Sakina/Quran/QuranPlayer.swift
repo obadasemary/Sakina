@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import Defaults
 import Observation
 import SakinaKit
 
@@ -11,6 +12,7 @@ final class QuranPlayer: MediaControllerProtocol {
     private static let longestPause: Duration = .seconds(1)
     private static let settling: Duration = .seconds(1)
     private static let endMargin: TimeInterval = 5
+    private static let savePause: Duration = .seconds(15)
 
     private(set) var timeline: VerseTimeline?
     private(set) var lacksVerses = false
@@ -32,6 +34,7 @@ final class QuranPlayer: MediaControllerProtocol {
     @ObservationIgnored private var heldStart: (() -> Void)?
     @ObservationIgnored private var slotTask: Task<Void, Never>?
     @ObservationIgnored private var retryTask: Task<Void, Never>?
+    @ObservationIgnored private var saveTask: Task<Void, Never>?
 
     init(engine: any QuranAudioEngine, mediaKeys: (any MediaKeys)? = nil) {
         self.engine = engine
@@ -50,7 +53,14 @@ final class QuranPlayer: MediaControllerProtocol {
 
     func choose(_ item: QuranItem) {
         guard Self.address(of: item) != nil else { return }
-        begin { $0.choose(item, adhanSounds: $1) }
+        let place = Defaults[.quranPlaces][item]?.seconds ?? 0
+        begin { $0.choose(item, at: place, adhanSounds: $1) }
+    }
+
+    func startOver(_ item: QuranItem) {
+        guard Self.address(of: item) != nil else { return }
+        begin { $0.startOver(item, adhanSounds: $1) }
+        Defaults[.quranPlaces].forget(item)
     }
 
     func adhanBegan() {
@@ -78,6 +88,8 @@ final class QuranPlayer: MediaControllerProtocol {
     }
 
     func quit() {
+        savePlace()
+        saveTask?.cancel()
         retryTask?.cancel()
         leaveSlot()
         engine.close()
@@ -140,11 +152,12 @@ final class QuranPlayer: MediaControllerProtocol {
         choose(stations[(index + step + stations.count) % stations.count])
     }
 
-    private func move(to newPlace: TimeInterval) {
+    func move(to newPlace: TimeInterval) {
         guard hasStarted, item?.isLive == false, newPlace.isFinite else { return }
         let target = min(max(newPlace, 0), length)
         session.seeked(from: playedPlace, to: target)
         engine.seek(to: target)
+        savePlace()
         publish()
         MusicManager.shared.positionJumped()
     }
@@ -168,6 +181,7 @@ final class QuranPlayer: MediaControllerProtocol {
     }
 
     private func change(_ step: (inout QuranSession) -> [QuranSession.Effect]) {
+        savePlace()
         let before = session
         let effects = step(&session)
         guard session != before || !effects.isEmpty else { return }
@@ -175,12 +189,13 @@ final class QuranPlayer: MediaControllerProtocol {
         if item != before.item {
             timeline = nil
             lacksVerses = false
-            place = 0
+            place = session.place
         } else if item?.isLive == false {
             place = playedPlace
         }
         effects.forEach(perform)
         if before.isActive, !session.isActive { AdhanController.shared.stoppedByUser() }
+        saveWhilePlaying()
         publish()
     }
 
@@ -289,6 +304,7 @@ final class QuranPlayer: MediaControllerProtocol {
         isStalled = false
         session.engineStarted(attempt: attempt)
         readTimeline()
+        saveWhilePlaying()
         publish()
     }
 
@@ -306,7 +322,9 @@ final class QuranPlayer: MediaControllerProtocol {
     private func ended(_ attempt: Int) {
         guard isCurrent(attempt) else { return }
         if item?.isLive == false, playedPlace >= min(length, recordedLength) - Self.endMargin {
+            let finished = item
             change { $0.reachedEnd(attempt: attempt) }
+            finished.map { Defaults[.quranPlaces].forget($0) }
         } else {
             failed(attempt)
         }
@@ -316,6 +334,30 @@ final class QuranPlayer: MediaControllerProtocol {
         guard isCurrent(attempt) else { return }
         let place = playedPlace
         change { $0.engineFailed(attempt: attempt, at: place) }
+    }
+
+    private func savePlace() {
+        guard hasStarted, let item, !item.isLive else { return }
+        let place = playedPlace
+        var verse: Int?
+        if case .verse(let number) = timeline?.line(at: place) { verse = number }
+        Defaults[.quranPlaces].save(place, verse: verse, of: item, length: length, at: .now)
+    }
+
+    private func saveWhilePlaying() {
+        guard phase == .playing, item?.isLive == false else {
+            saveTask?.cancel()
+            saveTask = nil
+            return
+        }
+        guard saveTask == nil else { return }
+        saveTask = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: Self.savePause, tolerance: .seconds(3))
+                guard !Task.isCancelled else { return }
+                self?.savePlace()
+            }
+        }
     }
 
     private func isCurrent(_ attempt: Int) -> Bool {
