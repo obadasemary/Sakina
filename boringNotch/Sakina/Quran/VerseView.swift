@@ -158,10 +158,10 @@ private struct VerseText: View {
         guard isScrollable else { return }
         let font = NSFont.dhikr(size: scrollingSize)
         let line = NSLayoutManager().defaultLineHeight(for: font) + Self.scrollingLineSpacing
-        for _ in 0..<20 where !scroller.isReady {
-            try? await Task.sleep(for: .milliseconds(50))
-        }
         while !Task.isCancelled {
+            for _ in 0..<20 where !scroller.isReady {
+                try? await Task.sleep(for: .milliseconds(50))
+            }
             let now = place(.now)
             let step = scrollsByLine || NotchMotion.isReduced ? line : nil
             guard let next = scroller.follow(timeline.progress(at: now), by: step), isPlaying else { return }
@@ -180,7 +180,7 @@ private final class VerseScroller {
 
         func makeNSView(context: Context) -> NSView {
             let view = NSView()
-            scroller.anchor = view
+            scroller.attach(to: view)
             context.coordinator.start { [weak scroller] in scroller?.wheelTurned($0) }
             return view
         }
@@ -220,6 +220,12 @@ private final class VerseScroller {
     private var lastWrite: (offset: CGFloat, time: TimeInterval)?
     private var isMovedByHand = false
 
+    private func attach(to view: NSView) {
+        anchor = view
+        lastWheel = nil
+        lastWrite = nil
+    }
+
     var isReady: Bool {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return false }
         return document.frame.height > scrollView.contentView.bounds.height
@@ -236,16 +242,17 @@ private final class VerseScroller {
         lastWheel = ProcessInfo.processInfo.systemUptime
     }
 
-    private func wheelMoved(_ clip: NSClipView) -> Bool {
+    private func wheelMoved(_ clip: NSClipView, end: CGFloat) -> Bool {
         guard let lastWheel, let lastWrite else { return false }
-        return lastWheel > lastWrite.time - Self.wheelReach && abs(clip.bounds.minY - lastWrite.offset) > 0.1
+        let expected = min(lastWrite.offset, max(end, 0))
+        return lastWheel > lastWrite.time - Self.wheelReach && abs(clip.bounds.minY - expected) > 0.1
     }
 
     func follow(_ progress: Double, by line: CGFloat?) -> Double? {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return nil }
         let clip = scrollView.contentView
-        if wheelMoved(clip) { isMovedByHand = true }
         let end = document.frame.height - clip.bounds.height
+        if wheelMoved(clip, end: end) { isMovedByHand = true }
         guard !isMovedByHand, end > 0 else { return nil }
         let step = line ?? 1 / (scrollView.window?.backingScaleFactor ?? 2)
         let steps = (min(progress / Self.arrival, 1) * end / step).rounded(.down)

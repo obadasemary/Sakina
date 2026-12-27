@@ -113,21 +113,23 @@ private final class DragScroller {
     }
 
     private weak var anchor: NSView?
-    private var start: CGFloat?
+    private var drag: (start: CGFloat, offset: CGFloat)?
 
     var gesture: some Gesture {
-        DragGesture(minimumDistance: 6)
+        DragGesture(minimumDistance: 6, coordinateSpace: .global)
             .onChanged { self.scroll(by: $0.translation.height) }
-            .onEnded { _ in self.start = nil }
+            .onEnded { _ in self.drag = nil }
     }
 
     private func scroll(by translation: CGFloat) {
         guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return }
         let visible = scrollView.contentView.bounds
-        let start = start ?? visible.minY
-        self.start = start
+        let drag = drag ?? (start: visible.minY, offset: visible.minY)
         let end = max(document.frame.height - visible.height, 0)
-        scrollView.contentView.scroll(to: NSPoint(x: visible.minX, y: min(max(start - translation, 0), end)))
+        let offset = min(max(drag.start - translation, 0), end)
+        self.drag = (drag.start, offset)
+        guard offset != drag.offset else { return }
+        scrollView.contentView.scroll(to: NSPoint(x: visible.minX, y: offset))
         scrollView.reflectScrolledClipView(scrollView.contentView)
         NotificationCenter.default.post(name: .scrollAreaDragged, object: scrollView)
     }
