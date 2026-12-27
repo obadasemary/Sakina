@@ -164,7 +164,7 @@ extension Defaults.Keys {
 enum ScrollRegion: Hashable { case page, calendar, trackText, column(WideColumn) }
 // BoringViewModel
 var opensWide: Bool { get }                       // offersWideNotch && opensWide
-@Published private(set) var isWide: Bool          // the open notch is in the wide size
+@Published private(set) var isWide: Bool          // the last opening was wide; read it only while notchState == .open
 func toggleWideSize()
 func setScrollHover(_ isHovering: Bool, in region: ScrollRegion)
 var isHoveringScroll: Bool { get }                // replaces isHoveringCalendar

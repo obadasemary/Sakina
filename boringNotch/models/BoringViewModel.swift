@@ -193,18 +193,20 @@ class BoringViewModel: NSObject, ObservableObject {
             let baseY = frame.maxY - notchSize.height
             let baseX = frame.midX - notchSize.width / 2
             
-            return position.y >= baseY && position.x >= baseX && position.x <= baseX + notchSize.width
+            return position.y >= baseY && position.y <= frame.maxY && position.x >= baseX && position.x <= baseX + notchSize.width
         }
         
         return false
     }
 
     func pointerHasLeft(at position: () -> NSPoint = { NSEvent.mouseLocation }) async -> Bool {
+        let wasSettling = windowWidth.timeToSettle != nil
         try? await Task.sleep(for: .milliseconds(100))
-        guard !Task.isCancelled else { return false }
-        guard let time = windowWidth.timeToSettle, isMouseHovering(position: position()) else { return true }
-        try? await Task.sleep(for: time)
-        return !Task.isCancelled && !isMouseHovering(position: position())
+        guard wasSettling || windowWidth.timeToSettle != nil else { return !Task.isCancelled }
+        while !Task.isCancelled && isMouseHovering(position: position()) {
+            try? await Task.sleep(for: windowWidth.timeToSettle ?? .milliseconds(100))
+        }
+        return !Task.isCancelled
     }
 
     var isHoveringScroll: Bool {
@@ -245,7 +247,11 @@ class BoringViewModel: NSObject, ObservableObject {
     }
 
     func open() {
-        useOpenSize(isWide: notchState == .open ? isWide : opensWide)
+        if notchState == .open {
+            notchSize = CGSize(width: openWidth, height: openNotchSize.height)
+        } else {
+            useOpenSize(isWide: opensWide)
+        }
         self.notchState = .open
         
         // Force music information update when notch is opened
