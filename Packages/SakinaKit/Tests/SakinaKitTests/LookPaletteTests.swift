@@ -118,6 +118,10 @@ struct LookPaletteTests {
             style: .sky, background: [0x070B1C, 0x141B3D], ink: 0xFFFFFF, secondary: 0xDCDFEA,
             line: (0xFFFFFF, 0.26), card: (0, 0.3), control: (0, 0.42), selected: (0, 0.42), current: (0x16301E, 0.6)
         ),
+        Expected(
+            style: .yellow, background: [0xFFD43B], ink: 0x231A00, secondary: 0x5C4700, line: (0x231A00, 0.22),
+            card: (0xFFE27A, 1), control: (0xF2BD1D, 1), selected: (0xF7C93A, 1), current: (0xD3E08A, 1)
+        ),
     ]
 
     private func expect(_ layer: LookPalette.Layer?, _ expected: (UInt32, Double), _ name: Comment) {
@@ -193,10 +197,14 @@ struct LookPaletteTests {
         }
     }
 
-    @Test func morningIsTheOnlyLightStyle() {
+    @Test func morningAndYellowAreTheLightStyles() {
         for style in IslandStyle.allCases {
-            #expect(LookPalette(style: style, color: .gold, sky: nil).isLight == (style == .morning))
+            #expect(LookPalette(style: style, color: .gold, sky: nil).isLight == [.morning, .yellow].contains(style))
         }
+    }
+
+    @Test(arguments: LookColor.allCases) func yellowKeepsItsOwnAccent(color: LookColor) {
+        #expect(LookPalette(style: .yellow, color: color, sky: nil).accent == RGB(hex: 0x6B3F00))
     }
 
     @Test func withoutASkyTheAccentIsGoldAndTheSkyIsNight() {
