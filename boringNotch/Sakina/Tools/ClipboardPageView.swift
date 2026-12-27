@@ -166,7 +166,7 @@ private struct ClipboardHistoryPage: View {
     let onScrollAreaHover: (Bool) -> Void
 
     @Environment(\.isNarrowPage) private var isNarrow
-    @Environment(\.pageWidth) private var pageWidth
+    @Environment(\.isColumn) private var isColumn
 
     var body: some View {
         let items = controller.recorder.history.items
@@ -215,7 +215,7 @@ private struct ClipboardHistoryPage: View {
         .font(.system(size: 10.5))
         .foregroundStyle(.look(.secondary))
         .lineLimit(1)
-        .minimumScaleFactor(pageWidth == nil ? 1 : 0.9)
+        .minimumScaleFactor(isColumn ? 0.9 : 1)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

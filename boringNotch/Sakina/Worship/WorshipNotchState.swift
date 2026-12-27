@@ -8,8 +8,8 @@ final class WorshipNotchState {
     struct Scope: ViewModifier {
         let notchState: NotchState
         let notch: ObjectIdentifier
-        var isWide = false
-        var tab = NotchViews.home
+        let isWide: Bool
+        let tab: NotchViews
 
         @State private var worshipState = WorshipNotchState()
         @State private var dayState = DayNotchState()

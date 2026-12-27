@@ -203,7 +203,7 @@ class BoringViewModel: NSObject, ObservableObject {
         let wasSettling = windowWidth.timeToSettle != nil
         try? await Task.sleep(for: .milliseconds(100))
         guard wasSettling || windowWidth.timeToSettle != nil else { return !Task.isCancelled }
-        while !Task.isCancelled && isMouseHovering(position: position()) {
+        while !Task.isCancelled && notchState == .open && isMouseHovering(position: position()) {
             try? await Task.sleep(for: windowWidth.timeToSettle ?? .milliseconds(100))
         }
         return !Task.isCancelled
