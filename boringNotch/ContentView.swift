@@ -37,6 +37,7 @@ struct ContentView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Default(.cornerRadiusScaling) private var scalesCornerRadius
+    @Default(.offersWideNotch) private var offersWideNotch
     @Default(.enableShadow) private var showsShadow
     @Default(.enableGestures) private var allowsGestures
     @Default(.closeGestureEnabled) private var allowsCloseGesture
@@ -316,18 +317,23 @@ struct ContentView: View {
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data], delegate: GeneralDropTargetDelegate(isTargeted: $vm.generalDropTargeting))
     }
 
+    @ViewBuilder
     private func sized(_ tab: WideTab, @ViewBuilder normal: () -> some View) -> some View {
-        let sidePadding = (scalesCornerRadius ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + openPadding
-        return ZStack {
-            if vm.isWide {
-                WideTabView(
-                    tab: tab, columns: tab.defaultColumns.filter { $0 != .history }, width: vm.openWidth - 2 * sidePadding
-                )
-                .transition(NotchMotion.sizeChange)
-            } else {
-                normal()
+        if offersWideNotch || vm.isWide {
+            let sidePadding = (scalesCornerRadius ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + openPadding
+            ZStack {
+                if vm.isWide {
+                    WideTabView(
+                        tab: tab, columns: tab.defaultColumns.filter { $0 != .history }, width: vm.openWidth - 2 * sidePadding
+                    )
                     .transition(NotchMotion.sizeChange)
+                } else {
+                    normal()
+                        .transition(NotchMotion.sizeChange)
+                }
             }
+        } else {
+            normal()
         }
     }
 
