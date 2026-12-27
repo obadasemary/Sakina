@@ -2,11 +2,11 @@
 
 Sakina is a free, open-source macOS app that turns the MacBook notch into a calm, useful space, with prayer times and the adhan, adhkar and tasbeeh, Quran radio, timed tasks, focus timers, habits, an overview of the day, clipboard history, a system monitor, keep awake, one-tap shortcuts, music controls, calendar and reminders, a file shelf and system HUDs.
 
-Sakina is in early development. The latest version is [0.1.3](https://github.com/obadasemary/sakina/releases/tag/v0.1.3).
+Sakina is in early development. The latest version is [0.1.4](https://github.com/obadasemary/Sakina/releases/tag/v0.1.4).
 
 ## Install
 
-Sakina needs macOS 14 Sonoma or later. [Download Sakina.dmg](https://github.com/obadasemary/sakina/releases/latest/download/Sakina.dmg), open it and move Sakina to Applications. Or use Homebrew:
+Sakina needs macOS 14 Sonoma or later. [Download Sakina.dmg](https://github.com/obadasemary/Sakina/releases/latest/download/Sakina.dmg), open it and move Sakina to Applications. Or use Homebrew:
 
 ```bash
 brew install --cask obadasemary/sakina/sakina
@@ -234,7 +234,7 @@ Postponed: a YouTube panel.
 ## Building from source
 
 ```bash
-git clone https://github.com/obadasemary/sakina.git
+git clone https://github.com/obadasemary/Sakina.git
 cd sakina
 xcodebuild -project boringNotch.xcodeproj -scheme boringNotch -configuration Debug -destination 'platform=macOS' -derivedDataPath build/dd CODE_SIGNING_ALLOWED=NO build
 ```
