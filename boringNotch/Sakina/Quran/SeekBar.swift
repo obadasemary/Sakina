@@ -14,6 +14,7 @@ struct SeekBar: View {
 
     private static let thumb: CGFloat = 10
     private static let bubbleWidth: CGFloat = 130
+    private static let endMargin: TimeInterval = 10
 
     let player: QuranPlayer
     let text: PrayerTimeText
@@ -99,7 +100,8 @@ struct SeekBar: View {
 
     private func place(at x: CGFloat, travel: CGFloat) -> TimeInterval {
         let fraction = min(max((x - Self.thumb / 2) / travel, 0), 1)
-        return (direction == .rightToLeft ? 1 - fraction : fraction) * player.length
+        let place = (direction == .rightToLeft ? 1 - fraction : fraction) * player.length
+        return min(place, max(player.length - Self.endMargin, 0))
     }
 
     private func label(of place: TimeInterval) -> String {

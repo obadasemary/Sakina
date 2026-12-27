@@ -27,6 +27,7 @@ struct RecitationView: View {
         }
         .onReceive(MusicManager.shared.$positionJump) { jump = $0 }
         .onChange(of: player.item) { isPicking = false }
+        .onChange(of: player.canSeek) { if !player.canSeek { isPicking = false } }
     }
 
     private var header: some View {
@@ -76,15 +77,17 @@ struct RecitationView: View {
     @ViewBuilder
     private var verse: some View {
         if isPicking, let timeline = player.timeline {
-            VersePicker(
-                timeline: timeline, surah: surah, place: player.playedPlace, text: text,
-                onScrollAreaHover: onScrollAreaHover,
-                choose: {
-                    player.move(to: $0)
-                    isPicking = false
-                },
-                close: { isPicking = false }
-            )
+            PlaceFollower(player: player, jump: jump) {
+                VersePicker(
+                    timeline: timeline, surah: surah, place: player.playedPlace, text: text,
+                    onScrollAreaHover: onScrollAreaHover,
+                    choose: {
+                        player.move(to: $0)
+                        isPicking = false
+                    },
+                    close: { isPicking = false }
+                )
+            }
         } else if showsVerses, let timeline = player.timeline {
             VerseView(
                 timeline: timeline, surah: surah, size: 20, place: { _ in player.playedPlace },

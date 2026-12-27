@@ -194,6 +194,7 @@ final class QuranPlayer: MediaControllerProtocol {
             place = playedPlace
         }
         effects.forEach(perform)
+        if !hasStarted { place = session.place }
         if before.isActive, !session.isActive { AdhanController.shared.stoppedByUser() }
         saveWhilePlaying()
         publish()

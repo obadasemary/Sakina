@@ -418,7 +418,7 @@ struct QuranSessionTests {
 }
 
 private enum Call: CaseIterable {
-    case chooseCairo, chooseJordan, chooseSurah, play, stop, otherMusic
+    case chooseCairo, chooseJordan, chooseSurah, chooseSavedSurah, startOver, play, stop, otherMusic
     case chooseCairoInAdhan, playInAdhan
     case adhanBegan, adhanEndedResuming, adhanEndedQuietly
     case started, failed, retryDue, reachedEnd
@@ -450,6 +450,9 @@ private struct Walk {
         case .chooseCairo: effects = session.choose(.station("cairo"), adhanSounds: adhanSounds)
         case .chooseJordan: effects = session.choose(.station("jordan"), adhanSounds: adhanSounds)
         case .chooseSurah: effects = session.choose(.surah(reciter: "r", number: 67), adhanSounds: adhanSounds)
+        case .chooseSavedSurah:
+            effects = session.choose(.surah(reciter: "r", number: 2), at: 400, adhanSounds: adhanSounds)
+        case .startOver: effects = session.startOver(.surah(reciter: "r", number: 67), adhanSounds: adhanSounds)
         case .play: effects = session.play(adhanSounds: adhanSounds)
         case .chooseCairoInAdhan:
             adhan = true
@@ -481,7 +484,8 @@ private struct Walk {
         }
 
         switch call {
-        case .chooseCairo, .chooseJordan, .chooseSurah, .chooseCairoInAdhan: mayStart = isActive
+        case .chooseCairo, .chooseJordan, .chooseSurah, .chooseSavedSurah, .startOver, .chooseCairoInAdhan:
+            mayStart = isActive
         case .play where !wasActive, .playInAdhan where !wasActive: mayStart = isActive
         case .stop, .otherMusic: mayStart = false
         case .lateStarted, .lateFailed, .lateRetryDue, .lateReachedEnd:

@@ -82,7 +82,7 @@ struct QuranPageView: View {
     private var current: some View {
         switch player.item {
         case .station(let id):
-            if player.phase == .playing, let station = QuranStations.all.first(where: { $0.id == id }) {
+            if section == .radio, player.phase == .playing, let station = QuranStations.all.first(where: { $0.id == id }) {
                 HStack(spacing: 7) {
                     HStack(spacing: 4) {
                         Circle()
