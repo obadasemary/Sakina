@@ -49,3 +49,19 @@ An off-screen window is not a real screen: a display that refreshes 120 times a 
 3. `radio`, with sound.
 4. `open`, once on each tab: on Home with a long song title, and on the Quran page with the radio on.
 5. `idle --start-memory <MB from step 1>`, after 8 hours of normal use.
+6. `open` on Home in the wide size, with a long song title, a focus session and the System column.
+
+## 2026-12-28, the wide notch
+
+Measured the same way on the same Mac, from Release builds of 9ce6f6a5 and the commit before it, which differs only in Settings, with a screen 1728 points wide. Each reading is 40 seconds. On Home, a song plays and a focus session runs; in the wide size the System column is open too.
+
+| State | CPU | Memory | Limit |
+|---|---|---|---|
+| Home at 70%, long title that scrolls, 4 readings | 9.2 to 9.7% | 36 MB | 10%, 200 MB |
+| Home at 85%, long title that scrolls, 3 readings | 8.3 to 9.6% | 36 MB | 10%, 200 MB |
+| Home at 70%, short title, 3 readings | 6.2% | 36 MB | 10%, 200 MB |
+| Home in the normal size, long title that scrolls, 2 readings | 7.5 and 9.0% | 32 MB | 10%, 200 MB |
+| Tools in the wide size | 0.9% | 28 MB | 10%, 200 MB |
+| Closed, after the wide size was open | 0.08% | 28 MB | 0.5%, 120 MB |
+
+Wide Home with a long title is close to its limit. The scrolling title is about a third of it. A display that refreshes 120 times a second can cost more, so measure this state on the running app too.
