@@ -51,21 +51,7 @@ The publish job stops before it creates the release if the feed address does not
 
 The repository was named `sakina` until 2026-12-27. Sakina 0.1.0 to 0.1.4 look for updates at <https://obadasemary.github.io/sakina/appcast.xml>, which is now a copy of the feed in the repository [obadasemary.github.io](https://github.com/obadasemary/obadasemary.github.io). Later versions use the new address.
 
-The first release after 0.1.4 must be added to that copy by hand, because the workflow cannot write to another repository. Until then the job "Check the old feed address" fails, although the release is published. Once it is done, the job passes for every later release too.
-
-1. Wait until the Publish job has passed.
-2. Copy the feed:
-
-```bash
-WORK="$(mktemp -d)"
-gh repo clone obadasemary/obadasemary.github.io "$WORK"
-curl --fail --silent --show-error -o "$WORK/sakina/appcast.xml" https://obadasemary.github.io/Sakina/appcast.xml
-git -C "$WORK" diff --stat
-git -C "$WORK" commit -am "Offer the new Sakina version at the old address"
-git -C "$WORK" push
-```
-
-3. After about 10 minutes, run `scripts/release/check_old_feed.sh`. When it passes, re-run the failed job.
+The copy offers 0.1.5, so nothing is left to do at a release. The job "Check the old feed address" makes sure that it still does.
 
 Do not delete that repository or the copy, because people who still have 0.1.4 or earlier would stop getting updates. Nothing else changes for them: Sparkle checks the signature of each download, not the address of the feed.
 
