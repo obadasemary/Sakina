@@ -59,6 +59,7 @@ struct WheelPicker: View {
             }
             .frame(height: 50)
             .scrollTargetLayout()
+            .padding(.horizontal, layoutDirection == .rightToLeft ? nil : 0)
         }
         .scrollIndicators(.never)
         .scrollPosition(id: $scrollPosition, anchor: .center)
