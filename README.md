@@ -4,7 +4,7 @@
 
 Sakina is a free, open-source macOS app that turns the MacBook notch into a calm, useful space, with prayer times and the adhan, adhkar and tasbeeh, Quran radio, timed tasks, focus timers, habits, an overview of the day, clipboard history, a system monitor, keep awake, one-tap shortcuts, music controls, calendar and reminders, a file shelf and system HUDs.
 
-Sakina is in early development. The latest version is [0.1.4](https://github.com/obadasemary/Sakina/releases/tag/v0.1.4).
+Sakina is in early development. The latest version is [0.1.5](https://github.com/obadasemary/Sakina/releases/tag/v0.1.5).
 
 ## Install
 
@@ -138,7 +138,7 @@ The Look page in Settings changes how the open notch looks, the clock on Home an
 - **Island style** is Night (black), Morning (light), Glass (see-through), Sky or Yellow (bright yellow with dark text). Sky takes its colors from the time of day at your city, from Fajr to Isha. Glass is solid when "Reduce transparency" is on in your Mac's Accessibility settings.
 - **Color** is the color of the chosen icons and the countdown. It follows the sky, or stays gold, sea, rose or sand. Yellow has its own color, so the setting is dimmed there.
 - **Wide size** opens the notch at 55% to 85% of your screen's width, 70% at first, with the pages of a tab side by side. It is never narrower than 822 points, so on a small screen the lowest widths can look the same. It is off until you turn on "Wide size" under "Open notch". A button beside the camera then switches between the wide and the normal size, and the notch opens at the one you used last. In the wide size, opening by hover takes 0.3 seconds longer.
-- **Columns** in the wide size are yours to order: drag a row, or use its arrows. Home can hold any page from the Prayer, Today and Tools tabs, and the shelf. Pages that do not fit become icons on the side of the last column.
+- **Columns** in the wide size are yours to order in Settings: drag a row, or use its arrows. Home starts with your music, a clock, what is next, and your habits and focus. It can hold any page from the Prayer, Today and Tools tabs, and the shelf. On the Today tab, History takes the place of Overview and shows your earlier days. Pages that do not fit become icons on the side of the last column.
 - **Horizon line** runs along the bottom of the open notch from Fajr to Isha, with a dot for each prayer and a marker for now. It needs your city, and you can turn it off.
 - **Clock on Home** has 11 styles: Horizon, Digits, Crescent, Astrolabe, Star, Beads, Mashrabiya, Square Kufic, Water clock, Makkah and Until prayer. The time is your Mac's, and the Hijri date is your city's and changes at Fajr, as on the Prayer tab. Click Horizon or Until prayer to see that date. Horizon, Astrolabe and Until prayer need your city.
 - If the calendar is on too, a small button on Home switches between the clock and the calendar. If you already used the calendar, Home opens on it.
@@ -221,7 +221,7 @@ Done:
 3. Quran radio, with verses and lyrics beside what is playing
 4. Productivity: one priority order for what the closed notch shows, timed tasks with a start alert, focus timers with a daily goal, habits with streaks, an overview of the day and a history of earlier days
 5. Utilities: clipboard history with link cleaning, a system monitor, keep awake, one-tap shortcuts, and one page to choose alerts
-6. Look: five island styles, 11 clocks and a companion
+6. Look: five island styles, 11 clocks, a companion and a wide size
 7. Lock screen: what is playing, the timer, headphones, charging and the adhan
 
 Next:
