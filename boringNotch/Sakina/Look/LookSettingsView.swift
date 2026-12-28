@@ -40,6 +40,7 @@ struct LookSettingsView: View {
                     Text("Shows where the day stands between Fajr and Isha")
                 }
             }
+            WideNotchSettingsSection()
             ClockSettingsSection(palette: palette(style))
             CompanionSettingsSection()
         }

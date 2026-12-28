@@ -55,16 +55,27 @@ public struct WideColumns: Codable, Equatable, Sendable {
         save(order, in: tab)
     }
 
+    public mutating func move(_ column: WideColumn, to other: WideColumn, in tab: WideTab) {
+        let order = chosen(in: tab)
+        guard let index = order.firstIndex(of: column), let target = order.firstIndex(of: other) else { return }
+        move(column, by: target - index, in: tab)
+    }
+
     public mutating func add(_ column: WideColumn) {
         let order = chosen(in: .home)
         guard !order.contains(column) else { return }
         save(order + [column], in: .home)
     }
 
-    public mutating func remove(_ column: WideColumn) {
+    public func canRemove(_ column: WideColumn, isAvailable: (WideColumn) -> Bool = { _ in true }) -> Bool {
         let order = chosen(in: .home)
-        guard order.count > 1 else { return }
-        save(order.filter { $0 != column }, in: .home)
+        guard order.contains(column) else { return false }
+        return !isAvailable(column) || order.filter(isAvailable).count > 1
+    }
+
+    public mutating func remove(_ column: WideColumn, isAvailable: (WideColumn) -> Bool = { _ in true }) {
+        guard canRemove(column, isAvailable: isAvailable) else { return }
+        save(chosen(in: .home).filter { $0 != column }, in: .home)
     }
 
     private mutating func save(_ order: [WideColumn], in tab: WideTab) {

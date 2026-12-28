@@ -1520,6 +1520,22 @@
         }
       }
     },
+    "Add column" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة عمود"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add column"
+          }
+        }
+      }
+    },
     "Add extra worship" : {
       "localizations" : {
         "ar" : {
@@ -6905,6 +6921,22 @@
         }
       }
     },
+    "Open notch" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النوتش المفتوح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open notch"
+          }
+        }
+      }
+    },
     "Open Prayer Settings" : {
       "localizations" : {
         "ar" : {
@@ -8144,6 +8176,22 @@
         }
       }
     },
+    "Restore the default columns" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة الأعمدة الافتراضية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the default columns"
+          }
+        }
+      }
+    },
     "Resume" : {
       "localizations" : {
         "ar" : {
@@ -8722,6 +8770,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show the clock"
+          }
+        }
+      }
+    },
+    "Shows as an icon at this width" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر كأيقونة بهذا العرض"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows as an icon at this width"
           }
         }
       }
@@ -9748,6 +9812,22 @@
         }
       }
     },
+    "Turned off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقفة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned off"
+          }
+        }
+      }
+    },
     "Turned off after updating to a new macOS. Turn it on to try it." : {
       "localizations" : {
         "ar" : {
@@ -10187,6 +10267,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wide size"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العرض"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width"
           }
         }
       }

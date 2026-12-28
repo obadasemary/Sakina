@@ -21,8 +21,14 @@ public struct WideLayout: Equatable, Sendable {
         return last.width + (last.pages.count > 1 ? Self.railWidth : 0)
     }
 
-    public func lastPage(remembered: WideColumn?) -> WideColumn? {
+    public var sideIcons: [WideColumn] {
+        guard let pages = slots.last?.pages, pages.count > 1 else { return [] }
+        return pages
+    }
+
+    public func lastPage(remembered: WideColumn?, showsHistory: Bool = false) -> WideColumn? {
         guard let pages = slots.last?.pages else { return nil }
+        if showsHistory, pages.contains(.history) { return .history }
         if let remembered, pages.contains(remembered) { return remembered }
         return pages.first
     }

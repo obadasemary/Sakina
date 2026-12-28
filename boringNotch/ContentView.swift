@@ -50,7 +50,6 @@ struct ContentView: View {
         NotchMotion.animation(.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0))
     }
 
-    private let openPadding: CGFloat = 12
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
 
@@ -92,7 +91,7 @@ struct ContentView: View {
                         ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
                         : cornerRadiusInsets.closed.bottom
                     )
-                    .padding([.horizontal, .bottom], vm.notchState == .open ? openPadding : 0)
+                    .padding([.horizontal, .bottom], vm.notchState == .open ? openNotchPadding : 0)
                     .background {
                         IslandBackground(isOpen: isIslandOpen)
                     }
@@ -326,7 +325,7 @@ struct ContentView: View {
     @ViewBuilder
     private func sized(_ tab: WideTab, @ViewBuilder normal: () -> some View) -> some View {
         if offersWideNotch || vm.isWide {
-            let sidePadding = (scalesCornerRadius ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + openPadding
+            let sidePadding = openNotchSidePadding(scalesCornerRadius: scalesCornerRadius)
             ZStack {
                 if vm.isWide {
                     wide(tab, width: vm.openWidth - 2 * sidePadding)

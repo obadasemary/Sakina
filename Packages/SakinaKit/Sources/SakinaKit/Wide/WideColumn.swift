@@ -4,8 +4,8 @@ public enum WideColumn: String, CaseIterable, Codable, Sendable {
     case tasks, focus, habits, history
     case clipboard, system, shortcuts
 
-    public static func today(rememberedPage: String, showsHistory: Bool = false) -> WideColumn {
-        showsHistory ? .history : WideColumn(rawValue: rememberedPage) ?? .habits
+    public static func today(rememberedPage: String) -> WideColumn {
+        WideColumn(rawValue: rememberedPage) ?? .habits
     }
 
     public func isAvailable(hasShelf: Bool, hasClock: Bool) -> Bool {

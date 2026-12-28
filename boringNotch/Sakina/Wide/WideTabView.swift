@@ -34,7 +34,7 @@ struct WideTabView: View {
                         MirrorColumn()
                             .frame(width: layout.lastSlotWidth)
                     } else {
-                        column(slot, showing: slot.pages.count > 1 ? layout.lastPage(remembered: rememberedPage) : nil)
+                        column(slot, showing: slot.pages.count > 1 ? layout.lastPage(remembered: rememberedPage, showsHistory: showsHistory) : nil)
                     }
                 }
                 .modifier(MenuGuard(pages: slot.pages, pagesWithMenu: $pagesWithMenu) { menuClosings += 1 })
@@ -66,10 +66,18 @@ struct WideTabView: View {
 
     private var rememberedPage: WideColumn? {
         switch tab {
-        case .home: dayState.showsHistoryOnHome ? .history : homePage
+        case .home: homePage
         case .prayer: WideColumn(rawValue: worshipPage.rawValue)
-        case .today: .today(rememberedPage: dayPage.rawValue, showsHistory: dayState.showsHistory)
+        case .today: .today(rememberedPage: dayPage.rawValue)
         case .tools: WideColumn(rawValue: toolsPage.rawValue)
+        }
+    }
+
+    private var showsHistory: Bool {
+        switch tab {
+        case .home: dayState.showsHistoryOnHome
+        case .today: dayState.showsHistory
+        case .prayer, .tools: false
         }
     }
 

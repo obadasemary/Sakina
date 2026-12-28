@@ -169,4 +169,49 @@ struct WideColumnsTests {
         #expect(off(shelf: true, clock: false) == [.clock])
         #expect(off(shelf: false, clock: false) == [.clock, .shelf])
     }
+
+    @Test func theOnlyHomeColumnThatIsOnStays() throws {
+        var columns = try decode(#"{"home":["music","shelf"]}"#)
+        let isAvailable: (WideColumn) -> Bool = { $0 != .shelf }
+        #expect(!columns.canRemove(.music, isAvailable: isAvailable))
+        #expect(columns.canRemove(.shelf, isAvailable: isAvailable))
+        columns.remove(.music, isAvailable: isAvailable)
+        #expect(columns.chosen(in: .home) == [.music, .shelf])
+        columns.remove(.shelf, isAvailable: isAvailable)
+        #expect(columns.chosen(in: .home) == [.music])
+        #expect(!columns.canRemove(.music, isAvailable: isAvailable))
+    }
+
+    @Test func anyHomeColumnCanGoWhileAnotherIsOn() throws {
+        let columns = try decode(#"{"home":["music","shelf","times"]}"#)
+        #expect(columns.canRemove(.music) { $0 != .shelf })
+        #expect(columns.canRemove(.times) { $0 != .shelf })
+        #expect(!columns.canRemove(.quran) { $0 != .shelf })
+    }
+
+    @Test func removingTheLastColumnWhileItIsOffBringsTheDefaultsBack() throws {
+        var columns = try decode(#"{"home":["shelf"]}"#)
+        #expect(columns.canRemove(.shelf) { $0 != .shelf })
+        columns.remove(.shelf) { $0 != .shelf }
+        #expect(columns.chosen(in: .home) == WideTab.home.defaultColumns)
+    }
+
+    @Test func aDroppedColumnTakesThePlaceOfTheOneUnderIt() {
+        var columns = WideColumns()
+        columns.move(.music, to: .clock, in: .home)
+        #expect(columns.chosen(in: .home) == [.clock, .music, .upNext, .habitsAndFocus])
+        columns.move(.clock, to: .habitsAndFocus, in: .home)
+        #expect(columns.chosen(in: .home) == [.music, .upNext, .habitsAndFocus, .clock])
+        columns.move(.clock, to: .music, in: .home)
+        #expect(columns.chosen(in: .home) == [.clock, .music, .upNext, .habitsAndFocus])
+    }
+
+    @Test func aColumnOfAnotherTabCannotBeDropped() {
+        var columns = WideColumns()
+        columns.move(.times, to: .music, in: .home)
+        columns.move(.music, to: .times, in: .home)
+        columns.move(.tasks, to: .times, in: .prayer)
+        columns.move(.music, to: .music, in: .home)
+        #expect(columns == WideColumns())
+    }
 }

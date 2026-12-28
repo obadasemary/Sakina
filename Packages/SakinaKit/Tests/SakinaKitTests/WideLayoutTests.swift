@@ -56,9 +56,23 @@ struct WideLayoutTests {
     }
 
     @Test func historyIsShownOnlyWhileItIsChosen() {
-        #expect(WideColumn.today(rememberedPage: "tasks", showsHistory: true) == .history)
-        #expect(WideColumn.today(rememberedPage: "tasks", showsHistory: false) == .tasks)
-        #expect(WideColumn.today(rememberedPage: "overview", showsHistory: false) == .habits)
+        let layout = WideLayout(columns: WideTab.today.defaultColumns, width: 1148)
+        #expect(layout.lastPage(remembered: .habits, showsHistory: true) == .history)
+        #expect(layout.lastPage(remembered: .habits, showsHistory: false) == .habits)
+        #expect(layout.lastPage(remembered: nil, showsHistory: true) == .history)
+    }
+
+    @Test func theRememberedPageReturnsWhenHistoryLeavesTheLastColumn() {
+        let layout = WideLayout(columns: [.history, .tasks, .focus, .habits], width: 1148)
+        #expect(layout.slots.last?.pages == [.focus, .habits])
+        #expect(layout.lastPage(remembered: .habits, showsHistory: true) == .habits)
+        #expect(layout.lastPage(remembered: .tasks, showsHistory: true) == .focus)
+    }
+
+    @Test func onlyPagesThatShareTheLastColumnAreSideIcons() {
+        #expect(WideLayout(columns: WideTab.today.defaultColumns, width: 1148).sideIcons == [.habits, .history])
+        #expect(WideLayout(columns: WideTab.tools.defaultColumns, width: 1148).sideIcons == [])
+        #expect(WideLayout(columns: [], width: 1148).sideIcons == [])
     }
 
     @Test func sideIconsNeedRoomBeforeAColumnFits() {
