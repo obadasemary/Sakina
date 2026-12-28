@@ -210,7 +210,7 @@ The Tools tab has three pages: the clipboard, the system monitor, and shortcuts 
 
 Sakina is in English and Arabic.
 
-If Sakina is in Arabic but your Mac is not, the Settings window stays left to right. The notch itself is right to left.
+In Arabic, the notch and the Settings window are right to left, even if your Mac is in another language.
 
 ## Roadmap
 

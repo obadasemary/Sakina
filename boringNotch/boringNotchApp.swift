@@ -9,6 +9,7 @@ import AVFoundation
 import Combine
 import Defaults
 import KeyboardShortcuts
+import SakinaKit
 import Sparkle
 import SwiftUI
 
@@ -21,6 +22,7 @@ struct DynamicNotchApp: App {
     let updaterController: SPUStandardUpdaterController
 
     init() {
+        InterfaceDirection.follow(language: CityCatalog.language)
         PowerAlerts.moveOldSwitch()
         ShortcutRecorderText.repair()
         updaterController = SPUStandardUpdaterController(

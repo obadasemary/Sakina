@@ -61,8 +61,7 @@ struct AdhanSettingsSection: View {
     }
 
     private var percentage: String {
-        let locale = PrayerTimeText(language: CityCatalog.language, region: .current, timeZone: .current).locale
-        return volume.formatted(.percent.precision(.fractionLength(0)).locale(locale))
+        volume.formatted(.percent.precision(.fractionLength(0)).locale(CityCatalog.locale))
     }
 }
 

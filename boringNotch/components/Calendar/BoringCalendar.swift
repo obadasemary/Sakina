@@ -197,7 +197,7 @@ struct CalendarView: View {
                         .font(.title3)
                         .fontWeight(.semibold)
                         .foregroundStyle(.look(.ink))
-                    Text(selectedDate.formatted(.dateTime.year()))
+                    Text(selectedDate.formatted(.dateTime.year().locale(CityCatalog.locale)))
                         .font(.title3)
                         .fontWeight(.light)
                         .foregroundStyle(.look(.secondary))

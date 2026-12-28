@@ -980,8 +980,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%d%%"
+            "state" : "translated",
+            "value" : "%d٪"
           }
         },
         "en" : {
@@ -990,8 +990,7 @@
             "value" : "%d%%"
           }
         }
-      },
-      "shouldTranslate" : false
+      }
     },
     "%lld" : {
       "localizations" : {
@@ -1188,8 +1187,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld%%"
+            "state" : "translated",
+            "value" : "%lld٪"
           }
         },
         "en" : {
@@ -1198,8 +1197,7 @@
             "value" : "%lld%%"
           }
         }
-      },
-      "shouldTranslate" : false
+      }
     },
     "'Now Playing' was the only option on previous versions and works with all media apps." : {
       "localizations" : {
@@ -5685,7 +5683,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "السعة القصوى: %lld%%"
+            "value" : "السعة القصوى: %lld٪"
           }
         },
         "en" : {
@@ -7561,7 +7559,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نظرة خاطفة"
+            "value" : "معاينة سريعة"
           }
         }
       }
@@ -8609,7 +8607,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إظهار في Finder"
+            "value" : "إظهار في فايندر"
           }
         }
       }
