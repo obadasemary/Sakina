@@ -270,7 +270,7 @@ public struct WideColumns: Codable, Equatable, Sendable {
     public func shown(in tab: WideTab, isAvailable: (WideColumn) -> Bool) -> [WideColumn]
     public var addable: [WideColumn]                               // for Home
     public mutating func move(_ column: WideColumn, by places: Int, in tab: WideTab)
-    public mutating func move(_ column: WideColumn, before other: WideColumn?, in tab: WideTab)
+    public mutating func move(_ column: WideColumn, to other: WideColumn, in tab: WideTab)
     public mutating func add(_ column: WideColumn)                 // to Home
     public mutating func remove(_ column: WideColumn)              // from Home; the last one stays
 }

@@ -113,7 +113,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if isLocked {
             SharingStateManager.shared.endPickers()
-            WebcamManager.shared.stopSession()
             cleanupWindows()
             cleanupDragDetectors()
         } else {

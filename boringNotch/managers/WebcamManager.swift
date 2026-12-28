@@ -291,7 +291,7 @@ class WebcamManager: NSObject, ObservableObject {
     
     func stopSession() {
         sessionQueue.async { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.captureSession != nil else { return }
             
             // Update state to indicate we're stopping
             DispatchQueue.main.async {

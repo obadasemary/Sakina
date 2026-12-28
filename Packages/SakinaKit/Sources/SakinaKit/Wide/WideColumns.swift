@@ -42,19 +42,6 @@ public struct WideColumns: Codable, Equatable, Sendable {
         save(order, in: tab)
     }
 
-    public mutating func move(_ column: WideColumn, before other: WideColumn?, in tab: WideTab) {
-        var order = chosen(in: tab)
-        guard column != other, let index = order.firstIndex(of: column) else { return }
-        order.remove(at: index)
-        if let other {
-            guard let target = order.firstIndex(of: other) else { return }
-            order.insert(column, at: target)
-        } else {
-            order.append(column)
-        }
-        save(order, in: tab)
-    }
-
     public mutating func move(_ column: WideColumn, to other: WideColumn, in tab: WideTab) {
         let order = chosen(in: tab)
         guard let index = order.firstIndex(of: column), let target = order.firstIndex(of: other) else { return }

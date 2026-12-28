@@ -67,7 +67,7 @@ struct WideColumnsTests {
         columns.move(.music, by: -3, in: .home)
         columns.move(.habitsAndFocus, by: 3, in: .home)
         #expect(columns.chosen(in: .home) == WideTab.home.defaultColumns)
-        columns.move(.habitsAndFocus, before: .music, in: .home)
+        columns.move(.habitsAndFocus, to: .music, in: .home)
         #expect(columns.chosen(in: .home) == [.habitsAndFocus, .music, .clock, .upNext])
     }
 
@@ -111,20 +111,13 @@ struct WideColumnsTests {
         #expect(columns.chosen(in: .today) == [.habits, .tasks, .history, .focus])
     }
 
-    @Test func movingBeforeNothingPutsTheColumnLast() {
-        var columns = WideColumns()
-        columns.move(.music, before: nil, in: .home)
-        #expect(columns.chosen(in: .home) == [.clock, .upNext, .habitsAndFocus, .music])
-    }
-
     @Test func changesThatMeanNothingChangeNothing() {
         var columns = WideColumns()
-        columns.move(.clock, before: .clock, in: .home)
-        columns.move(.clock, before: .quran, in: .home)
-        columns.move(.quran, before: .clock, in: .home)
+        columns.move(.clock, to: .clock, in: .home)
+        columns.move(.clock, to: .quran, in: .home)
+        columns.move(.quran, to: .clock, in: .home)
         columns.move(.quran, by: -1, in: .home)
-        columns.move(.music, before: nil, in: .prayer)
-        columns.move(.times, before: .music, in: .prayer)
+        columns.move(.times, to: .music, in: .prayer)
         columns.move(.music, by: -1, in: .home)
         columns.add(.music)
         columns.remove(.quran)

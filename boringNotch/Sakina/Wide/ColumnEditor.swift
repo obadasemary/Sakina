@@ -91,7 +91,9 @@ struct ColumnEditor: View {
             }
         }
         .onDrag {
-            dragged = DraggedColumn(column: column, tab: tab)
+            DispatchQueue.main.async {
+                dragged = DraggedColumn(column: column, tab: tab)
+            }
             return .wideColumn
         }
         .onDrop(of: [.wideColumn], delegate: ColumnDrop(
@@ -157,7 +159,7 @@ private extension UTType {
 private extension NSItemProvider {
     static var wideColumn: NSItemProvider {
         let provider = NSItemProvider()
-        provider.registerDataRepresentation(for: .wideColumn, visibility: .all) { completion in
+        provider.registerDataRepresentation(for: .wideColumn, visibility: .ownProcess) { completion in
             completion(Data(), nil)
             return nil
         }
