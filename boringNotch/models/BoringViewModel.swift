@@ -138,6 +138,10 @@ class BoringViewModel: NSObject, ObservableObject {
         return max(0, menuBarHeight - currentHeight)
     }
 
+    var showsMirror: Bool {
+        Defaults[.showMirror] && webcamManager.cameraAvailable && isCameraExpanded
+    }
+
     func toggleCameraPreview() {
         if isRequestingAuthorization {
             return
@@ -145,10 +149,13 @@ class BoringViewModel: NSObject, ObservableObject {
 
         switch webcamManager.authorizationStatus {
         case .authorized:
-            if webcamManager.isSessionRunning {
+            if webcamManager.isSessionRunning, coordinator.currentView == .home {
                 webcamManager.stopSession()
                 isCameraExpanded = false
             } else if webcamManager.cameraAvailable {
+                withAnimation(.smooth) {
+                    coordinator.currentView = .home
+                }
                 webcamManager.startSession()
                 isCameraExpanded = true
             }
@@ -241,6 +248,9 @@ class BoringViewModel: NSObject, ObservableObject {
     private func useOpenSize(isWide: Bool) {
         let size = getOpenNotchSize(isWide: isWide, screenUUID: screenUUID)
         windowWidth.change(to: size.width)
+        if isWide || self.isWide {
+            isCameraExpanded = false
+        }
         self.isWide = isWide
         openWidth = size.width
         notchSize = size
@@ -270,6 +280,7 @@ class BoringViewModel: NSObject, ObservableObject {
         self.isBatteryPopoverActive = false
         hoveredScrollRegions.removeAll()
         if wasOpen {
+            webcamManager.stopSession()
             windowWidth.change(to: openNotchSize.width)
             self.coordinator.hideSneakPeek()
         }

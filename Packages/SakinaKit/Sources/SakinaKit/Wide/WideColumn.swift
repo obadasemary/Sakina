@@ -8,6 +8,15 @@ public enum WideColumn: String, CaseIterable, Codable, Sendable {
         WideColumn(rawValue: rememberedPage) ?? .habits
     }
 
+    public func isAvailable(hasShelf: Bool, hasClock: Bool) -> Bool {
+        switch self {
+        case .shelf: hasShelf
+        case .clock: hasClock
+        case .music, .upNext, .habitsAndFocus, .times, .day, .adhkar, .tasbeeh, .quran,
+             .tasks, .focus, .habits, .history, .clipboard, .system, .shortcuts: true
+        }
+    }
+
     var minimumWidth: Double {
         switch self {
         case .clock: 229

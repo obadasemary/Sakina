@@ -38,6 +38,7 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Default(.cornerRadiusScaling) private var scalesCornerRadius
     @Default(.offersWideNotch) private var offersWideNotch
+    @Default(.wideColumns) private var wideColumns
     @Default(.enableShadow) private var showsShadow
     @Default(.enableGestures) private var allowsGestures
     @Default(.closeGestureEnabled) private var allowsCloseGesture
@@ -49,7 +50,6 @@ struct ContentView: View {
         NotchMotion.animation(.interactiveSpring(response: 0.38, dampingFraction: 0.8, blendDuration: 0))
     }
 
-    private let openPadding: CGFloat = 12
     private let extendedHoverPadding: CGFloat = 30
     private let zeroHeightHoverPadding: CGFloat = 10
 
@@ -91,7 +91,7 @@ struct ContentView: View {
                         ? (cornerRadiusInsets.opened.top) : (cornerRadiusInsets.opened.bottom)
                         : cornerRadiusInsets.closed.bottom
                     )
-                    .padding([.horizontal, .bottom], vm.notchState == .open ? openPadding : 0)
+                    .padding([.horizontal, .bottom], vm.notchState == .open ? openNotchPadding : 0)
                     .background {
                         IslandBackground(isOpen: isIslandOpen)
                     }
@@ -223,6 +223,11 @@ struct ContentView: View {
         .environment(\.layoutDirection, CityCatalog.layoutDirection)
         .environmentObject(vm)
         .modifier(WorshipNotchState.Scope(notchState: vm.notchState, notch: ObjectIdentifier(vm), isWide: vm.isWide, tab: coordinator.currentView))
+        .onChange(of: coordinator.currentView) { _, tab in
+            if vm.isWide, tab != .home {
+                vm.isCameraExpanded = false
+            }
+        }
         .onChange(of: vm.anyDropZoneTargeting) { _, isTargeted in
             anyDropDebounceTask?.cancel()
 
@@ -289,7 +294,7 @@ struct ContentView: View {
                     Group {
                         switch coordinator.currentView {
                         case .home:
-                            NotchHomeView(albumArtNamespace: albumArtNamespace)
+                            sized(.home) { NotchHomeView(albumArtNamespace: albumArtNamespace) }
                         case .shelf:
                             ShelfView()
                         case .prayer:
@@ -320,13 +325,11 @@ struct ContentView: View {
     @ViewBuilder
     private func sized(_ tab: WideTab, @ViewBuilder normal: () -> some View) -> some View {
         if offersWideNotch || vm.isWide {
-            let sidePadding = (scalesCornerRadius ? cornerRadiusInsets.opened.top : cornerRadiusInsets.opened.bottom) + openPadding
+            let sidePadding = openNotchSidePadding(scalesCornerRadius: scalesCornerRadius)
             ZStack {
                 if vm.isWide {
-                    WideTabView(
-                        tab: tab, columns: tab.defaultColumns.filter { $0 != .history }, width: vm.openWidth - 2 * sidePadding
-                    )
-                    .transition(NotchMotion.sizeChange)
+                    wide(tab, width: vm.openWidth - 2 * sidePadding)
+                        .transition(NotchMotion.sizeChange)
                 } else {
                     normal()
                         .transition(NotchMotion.sizeChange)
@@ -334,6 +337,17 @@ struct ContentView: View {
             }
         } else {
             normal()
+        }
+    }
+
+    @ViewBuilder
+    private func wide(_ tab: WideTab, width: CGFloat) -> some View {
+        if tab == .home {
+            WideHomeView(albumArtNamespace: albumArtNamespace, width: width)
+        } else {
+            WideTabView(
+                tab: tab, columns: wideColumns.chosen(in: tab), width: width, albumArtNamespace: albumArtNamespace
+            )
         }
     }
 

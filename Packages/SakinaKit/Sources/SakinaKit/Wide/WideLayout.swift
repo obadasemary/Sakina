@@ -16,8 +16,19 @@ public struct WideLayout: Equatable, Sendable {
         slots = zip(groups, Self.widths(of: groups, sharing: width - gaps - rail)).map(Slot.init)
     }
 
-    public func lastPage(remembered: WideColumn?) -> WideColumn? {
+    public var lastSlotWidth: Double {
+        guard let last = slots.last else { return 0 }
+        return last.width + (last.pages.count > 1 ? Self.railWidth : 0)
+    }
+
+    public var sideIcons: [WideColumn] {
+        guard let pages = slots.last?.pages, pages.count > 1 else { return [] }
+        return pages
+    }
+
+    public func lastPage(remembered: WideColumn?, showsHistory: Bool = false) -> WideColumn? {
         guard let pages = slots.last?.pages else { return nil }
+        if showsHistory, pages.contains(.history) { return .history }
         if let remembered, pages.contains(remembered) { return remembered }
         return pages.first
     }

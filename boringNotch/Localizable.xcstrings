@@ -1520,6 +1520,22 @@
         }
       }
     },
+    "Add column" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة عمود"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add column"
+          }
+        }
+      }
+    },
     "Add extra worship" : {
       "localizations" : {
         "ar" : {
@@ -2334,6 +2350,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Break is over"
+          }
+        }
+      }
+    },
+    "Clock" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الساعة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clock"
           }
         }
       }
@@ -4582,6 +4614,22 @@
         }
       }
     },
+    "Habits and focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العادات والتركيز"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habits and focus"
+          }
+        }
+      }
+    },
     "HUD style" : {
       "localizations" : {
         "ar" : {
@@ -4834,6 +4882,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hijri"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السجل"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
           }
         }
       }
@@ -5872,6 +5936,22 @@
         }
       }
     },
+    "Music" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الموسيقى"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music"
+          }
+        }
+      }
+    },
     "Music Source" : {
       "localizations" : {
         "ar" : {
@@ -6837,6 +6917,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Notch"
+          }
+        }
+      }
+    },
+    "Open notch" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النوتش المفتوح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open notch"
           }
         }
       }
@@ -8080,6 +8176,22 @@
         }
       }
     },
+    "Restore the default columns" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعادة الأعمدة الافتراضية"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the default columns"
+          }
+        }
+      }
+    },
     "Resume" : {
       "localizations" : {
         "ar" : {
@@ -8658,6 +8770,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show the clock"
+          }
+        }
+      }
+    },
+    "Shows as an icon at this width" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر كأيقونة بهذا العرض"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows as an icon at this width"
           }
         }
       }
@@ -9684,6 +9812,22 @@
         }
       }
     },
+    "Turned off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقفة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned off"
+          }
+        }
+      }
+    },
     "Turned off after updating to a new macOS. Turn it on to try it." : {
       "localizations" : {
         "ar" : {
@@ -9857,6 +10001,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Up %@"
+          }
+        }
+      }
+    },
+    "Up next" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القادم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up next"
           }
         }
       }
@@ -10107,6 +10267,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wide size"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العرض"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Width"
           }
         }
       }

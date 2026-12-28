@@ -286,10 +286,6 @@ private extension MemoryPressure {
 }
 
 private extension PrayerTimeText {
-    func percent(_ value: Int) -> String {
-        value.formatted(.percent.locale(locale))
-    }
-
     func gigabytes(_ bytes: UInt64) -> String {
         (Double(bytes) / 1_073_741_824).formatted(.number.precision(.fractionLength(1)).locale(locale))
     }

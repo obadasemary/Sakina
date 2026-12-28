@@ -55,6 +55,26 @@ struct WideLayoutTests {
         #expect(WideColumn.today(rememberedPage: "tasks") == .tasks)
     }
 
+    @Test func historyIsShownOnlyWhileItIsChosen() {
+        let layout = WideLayout(columns: WideTab.today.defaultColumns, width: 1148)
+        #expect(layout.lastPage(remembered: .habits, showsHistory: true) == .history)
+        #expect(layout.lastPage(remembered: .habits, showsHistory: false) == .habits)
+        #expect(layout.lastPage(remembered: nil, showsHistory: true) == .history)
+    }
+
+    @Test func theRememberedPageReturnsWhenHistoryLeavesTheLastColumn() {
+        let layout = WideLayout(columns: [.history, .tasks, .focus, .habits], width: 1148)
+        #expect(layout.slots.last?.pages == [.focus, .habits])
+        #expect(layout.lastPage(remembered: .habits, showsHistory: true) == .habits)
+        #expect(layout.lastPage(remembered: .tasks, showsHistory: true) == .focus)
+    }
+
+    @Test func onlyPagesThatShareTheLastColumnAreSideIcons() {
+        #expect(WideLayout(columns: WideTab.today.defaultColumns, width: 1148).sideIcons == [.habits, .history])
+        #expect(WideLayout(columns: WideTab.tools.defaultColumns, width: 1148).sideIcons == [])
+        #expect(WideLayout(columns: [], width: 1148).sideIcons == [])
+    }
+
     @Test func sideIconsNeedRoomBeforeAColumnFits() {
         #expect(pages(.prayer, 1100) == [[.times], [.day, .adhkar, .tasbeeh, .quran]])
     }
@@ -71,5 +91,21 @@ struct WideLayoutTests {
 
     @Test func aClockOnItsOwnKeepsItsWidth() {
         #expect(WideLayout(columns: [.clock], width: 1148).slots.map(\.width) == [229])
+    }
+
+    @Test(arguments: [(1148.0, 3), (1282.0, 4)])
+    func theLastSlotIncludesItsSideIcons(width: Double, count: Int) {
+        let layout = WideLayout(columns: [.music, .clock, .upNext, .habitsAndFocus, .shelf], width: width)
+        #expect(layout.slots.count == count)
+        #expect(layout.slots.last?.pages.count ?? 0 > 1)
+        let others = layout.slots.dropLast().reduce(0) { $0 + $1.width + WideLayout.spacing }
+        #expect(abs(others + layout.lastSlotWidth - width) < 0.01)
+    }
+
+    @Test func theLastSlotWithoutSideIconsIsItsColumn() {
+        let layout = WideLayout(columns: WideTab.home.defaultColumns, width: 1148)
+        #expect(layout.lastSlotWidth == layout.slots.last?.width)
+        #expect(WideLayout(columns: [.clock], width: 1148).lastSlotWidth == 229)
+        #expect(WideLayout(columns: [], width: 1148).lastSlotWidth == 0)
     }
 }

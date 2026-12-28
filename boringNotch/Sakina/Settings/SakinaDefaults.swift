@@ -17,6 +17,8 @@ extension ClockStyle: @retroactive Defaults.Serializable {}
 extension ClockFont: @retroactive Defaults.Serializable {}
 extension CompanionPresence: @retroactive Defaults.Serializable {}
 extension LockScreenGate: @retroactive Defaults.Serializable {}
+extension WideColumns: @retroactive Defaults.Serializable {}
+extension WideColumn: @retroactive Defaults.Serializable {}
 
 extension Defaults.Keys {
     static let prayerPreferences = Key<PrayerPreferences>("prayerSettings", default: PrayerPreferences())
@@ -82,6 +84,8 @@ extension Defaults.Keys {
     static let offersWideNotch = Key<Bool>("offersWideNotch", default: false)
     static let opensWide = Key<Bool>("opensWide", default: true)
     static let wideNotchShare = Key<Int>("wideNotchShare", default: WideNotch.defaultShare)
+    static let wideColumns = Key<WideColumns>("wideColumns", default: WideColumns())
+    static let wideHomePage = Key<WideColumn?>("wideHomePage")
 
     static func prayerAlertMode(for prayer: SakinaPrayer) -> Key<PrayerAlertMode> {
         Key("prayerAlertMode-\(prayer.rawValue)", default: .adhan)

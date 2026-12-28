@@ -130,80 +130,73 @@ class WebcamManager: NSObject, ObservableObject {
     
     /// Sets up the capture session with a completion handler
     private func setupCaptureSession(completion: @escaping (Bool) -> Void) {
-        sessionQueue.async { [weak self] in
-            guard let self = self else { 
-                completion(false)
-                return 
-            }
+        // Clean up any existing session before creating a new one
+        self.cleanupExistingSession()
+        
+        let session = AVCaptureSession()
+        
+        do {
+            // Get available devices and prefer external camera if available
+            let discoverySession = AVCaptureDevice.DiscoverySession(
+                deviceTypes: [.external, .builtInWideAngleCamera],
+                mediaType: .video,
+                position: .unspecified
+            )
             
-            // Clean up any existing session before creating a new one
-            self.cleanupExistingSession()
-            
-            let session = AVCaptureSession()
-            
-            do {
-                // Get available devices and prefer external camera if available
-                let discoverySession = AVCaptureDevice.DiscoverySession(
-                    deviceTypes: [.external, .builtInWideAngleCamera],
-                    mediaType: .video,
-                    position: .unspecified
-                )
-                
-                guard let videoDevice = discoverySession.devices.first else {
-                    NSLog("No video devices available")
-                    DispatchQueue.main.async {
-                        self.isSessionRunning = false
-                        self.cameraAvailable = false
-                    }
-                    completion(false)
-                    return
-                }
-                
-                NSLog("Using camera: \(videoDevice.localizedName)")
-                
-                // Lock device for configuration
-                try videoDevice.lockForConfiguration()
-                defer { videoDevice.unlockForConfiguration() }
-                
-                let videoInput = try AVCaptureDeviceInput(device: videoDevice)
-                guard session.canAddInput(videoInput) else {
-                    throw NSError(domain: "BoringNotch.WebcamManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "Cannot add video input"])
-                }
-                
-                session.beginConfiguration()
-                session.sessionPreset = .high
-                session.addInput(videoInput)
-                
-                let videoOutput = AVCaptureVideoDataOutput()
-                videoOutput.setSampleBufferDelegate(nil, queue: nil)
-                if session.canAddOutput(videoOutput) {
-                    session.addOutput(videoOutput)
-                }
-                session.commitConfiguration()
-                
-                self.captureSession = session
-                
-                // Create and set up preview layer on main thread
-                DispatchQueue.main.async {
-                    self.cameraAvailable = true
-                    let previewLayer = AVCaptureVideoPreviewLayer(session: session)
-                    previewLayer.videoGravity = .resizeAspectFill
-                    self.previewLayer = previewLayer
-                    
-                    // Setup is complete, let the caller know
-                    completion(true)
-                }
-                
-                NSLog("Capture session setup completed successfully")
-            } catch {
-                NSLog("Failed to setup capture session: \(error.localizedDescription)")
+            guard let videoDevice = discoverySession.devices.first else {
+                NSLog("No video devices available")
                 DispatchQueue.main.async {
                     self.isSessionRunning = false
                     self.cameraAvailable = false
-                    self.previewLayer = nil
                 }
                 completion(false)
+                return
             }
+            
+            NSLog("Using camera: \(videoDevice.localizedName)")
+            
+            // Lock device for configuration
+            try videoDevice.lockForConfiguration()
+            defer { videoDevice.unlockForConfiguration() }
+            
+            let videoInput = try AVCaptureDeviceInput(device: videoDevice)
+            guard session.canAddInput(videoInput) else {
+                throw NSError(domain: "BoringNotch.WebcamManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "Cannot add video input"])
+            }
+            
+            session.beginConfiguration()
+            session.sessionPreset = .high
+            session.addInput(videoInput)
+            
+            let videoOutput = AVCaptureVideoDataOutput()
+            videoOutput.setSampleBufferDelegate(nil, queue: nil)
+            if session.canAddOutput(videoOutput) {
+                session.addOutput(videoOutput)
+            }
+            session.commitConfiguration()
+            
+            self.captureSession = session
+            
+            // Create and set up preview layer on main thread
+            DispatchQueue.main.async {
+                self.cameraAvailable = true
+                let previewLayer = AVCaptureVideoPreviewLayer(session: session)
+                previewLayer.videoGravity = .resizeAspectFill
+                self.previewLayer = previewLayer
+                
+                // Setup is complete, let the caller know
+                completion(true)
+            }
+            
+            NSLog("Capture session setup completed successfully")
+        } catch {
+            NSLog("Failed to setup capture session: \(error.localizedDescription)")
+            DispatchQueue.main.async {
+                self.isSessionRunning = false
+                self.cameraAvailable = false
+                self.previewLayer = nil
+            }
+            completion(false)
         }
     }
     
@@ -298,7 +291,7 @@ class WebcamManager: NSObject, ObservableObject {
     
     func stopSession() {
         sessionQueue.async { [weak self] in
-            guard let self = self else { return }
+            guard let self = self, self.captureSession != nil else { return }
             
             // Update state to indicate we're stopping
             DispatchQueue.main.async {

@@ -18,6 +18,7 @@ struct DayTabView: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .onChange(of: page) { dayState.showsHistory = false }
     }
 
     @ViewBuilder

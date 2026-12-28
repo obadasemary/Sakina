@@ -21,6 +21,19 @@
 	<string>https://obadasemary.github.io/Sakina/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>Bg1NcAINqFNYdW73Zr3vyFi7zgehm4oWlfHlzAC5Xgw=</string>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.obadasemary.sakina.wide-column</string>
+			<key>UTTypeDescription</key>
+			<string>Column</string>
+			<key>UTTypeConformsTo</key>
+			<array/>
+			<key>UTTypeTagSpecification</key>
+			<dict/>
+		</dict>
+	</array>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict/>

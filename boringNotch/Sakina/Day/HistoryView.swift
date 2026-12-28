@@ -1,6 +1,47 @@
 import SakinaKit
 import SwiftUI
 
+struct DayHistoryReader<Content: View>: View {
+    private struct Records: Equatable {
+        let today: WorshipDay
+        let worship: Int
+        let planner: Int
+    }
+
+    private struct ShownRecords: Equatable {
+        let day: WorshipDay
+        let records: Records
+        let unreadParts: Set<DayHistory.Part>
+    }
+
+    let day: WorshipDay
+    let today: WorshipDay
+    let services: PlannerServices
+    @ViewBuilder let content: (_ firstDay: WorshipDay?, _ history: DayHistory?, _ isSaving: Bool) -> Content
+
+    @State private var firstDay: WorshipDay?
+    @State private var history: DayHistory?
+
+    private var worship: WorshipStore { WorshipServices.shared.store }
+
+    var body: some View {
+        let isWorshipSaving = worship.isSaving(on: day)
+        let isPlannerSaving = services.store.isSaving
+        let unreadParts = DayHistory.unreadParts(on: day, worship: worship, planner: services.store)
+        let records = Records(today: today, worship: worship.revision, planner: services.store.revision)
+        content(
+            firstDay, history?.day == day ? history : nil,
+            isWorshipSaving && isPlannerSaving && unreadParts.isEmpty
+        )
+        .onChange(of: records, initial: true) {
+            firstDay = DayHistory.firstDay(worship: worship, planner: services.store, today: today)
+        }
+        .onChange(of: ShownRecords(day: day, records: records, unreadParts: unreadParts), initial: true) {
+            history = day == today ? nil : DayHistory(day, worship: worship, planner: services.store)
+        }
+    }
+}
+
 struct HistoryView: View {
     private enum Part {
         case worship, tasks, focus
@@ -10,11 +51,15 @@ struct HistoryView: View {
     let text: PrayerTimeText
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isNarrowPage) private var isNarrow
     @State private var scrollableParts: Set<Part> = []
+    @State private var isListScrollable = false
 
     var body: some View {
         if history.isEmpty {
             QuietText(text: "Nothing recorded on this day.")
+        } else if isNarrow {
+            list
         } else {
             CardRow(shares: [1.15, 1, 1]) {
                 part(.worship)
@@ -25,32 +70,47 @@ struct HistoryView: View {
         }
     }
 
+    private var list: some View {
+        ScrollArea(fadesTop: true, onOverflowChange: { isListScrollable = $0 }) {
+            VStack(spacing: CardMetrics.spacing) {
+                HistoryCard(title: worshipTitle) {
+                    if worshipLines.isEmpty {
+                        quiet("No worship recorded.", title: worshipTitle, isRead: hasRead(.worship))
+                    } else {
+                        worship
+                    }
+                }
+                HistoryCard(title: DayPage.tasks.title) {
+                    if history.tasks.isEmpty {
+                        quiet("No tasks on this day.", title: DayPage.tasks.title, isRead: hasRead(.tasks))
+                    } else {
+                        tasks
+                    }
+                }
+                HistoryCard(title: DayPage.focus.title) { focus }
+                HistoryCard(title: DayPage.habits.title) { habits }
+            }
+            .padding(.horizontal, isListScrollable ? 12 : 0)
+        }
+        .onScrollAreaHover(whileScrollable: isListScrollable, onScrollAreaHover)
+    }
+
     @ViewBuilder
     private func part(_ part: Part) -> some View {
         switch part {
         case .worship:
-            let lines = worshipLines
-            if lines.isEmpty {
+            if worshipLines.isEmpty {
                 quiet("No worship recorded.", title: worshipTitle, isRead: hasRead(.worship))
                     .placedAsQuietPart()
             } else {
-                card(part, title: worshipTitle) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach(lines, id: \.self) { Text($0) }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
+                card(part, title: worshipTitle) { worship }
             }
         case .tasks:
             if history.tasks.isEmpty {
                 quiet("No tasks on this day.", title: DayPage.tasks.title, isRead: hasRead(.tasks))
                     .placedAsQuietPart()
             } else {
-                card(part, title: DayPage.tasks.title) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(history.tasks, content: PastTask.init)
-                    }
-                }
+                card(part, title: DayPage.tasks.title) { tasks }
             }
         case .focus:
             if !showsFocus, !showsHabits, hasRead(.focus) == hasRead(.habits) {
@@ -70,6 +130,19 @@ struct HistoryView: View {
                     habits
                 }
             }
+        }
+    }
+
+    private var worship: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(worshipLines, id: \.self) { Text($0) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var tasks: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(history.tasks, content: PastTask.init)
         }
     }
 
@@ -159,7 +232,7 @@ struct HistoryView: View {
 
 private struct HistoryCard<Content: View>: View {
     let title: String
-    let onOverflowChange: (Bool) -> Void
+    var onOverflowChange: ((Bool) -> Void)?
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -167,21 +240,27 @@ private struct HistoryCard<Content: View>: View {
             CardCaption(text: title)
                 .padding(.horizontal, CardMetrics.padding)
                 .accessibilityAddTraits(.isHeader)
-            ScrollArea(fadesTop: true, onOverflowChange: onOverflowChange) {
-                VStack(alignment: .leading, spacing: 0) {
-                    content
-                }
-                .font(.system(size: 12))
-                .foregroundStyle(.look(.ink))
-                .padding(.horizontal, CardMetrics.padding)
-                .padding(.bottom, 7)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if let onOverflowChange {
+                ScrollArea(fadesTop: true, onOverflowChange: onOverflowChange) { text }
+            } else {
+                text
             }
         }
         .padding(.top, 7)
         .lookSurface(.card, in: RoundedRectangle(cornerRadius: CardMetrics.cornerRadius))
         .clipShape(RoundedRectangle(cornerRadius: CardMetrics.cornerRadius))
         .accessibilityElement(children: .contain)
+    }
+
+    private var text: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(.look(.ink))
+        .padding(.horizontal, CardMetrics.padding)
+        .padding(.bottom, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
