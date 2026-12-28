@@ -25,6 +25,7 @@ extension Date {
     var date: String {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = CityCatalog.locale
+        dateFormatter.calendar = Calendar.current
         dateFormatter.dateFormat = "dd"
         return dateFormatter.string(from: self)
     }
