@@ -25,11 +25,13 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>io.github.obadasemary.sakina.wide-column</string>
+			<string>io.github.obadasemary.sakina.column-row</string>
 			<key>UTTypeDescription</key>
 			<string>Column</string>
 			<key>UTTypeConformsTo</key>
-			<array/>
+			<array>
+				<string>public.item</string>
+			</array>
 			<key>UTTypeTagSpecification</key>
 			<dict/>
 		</dict>
