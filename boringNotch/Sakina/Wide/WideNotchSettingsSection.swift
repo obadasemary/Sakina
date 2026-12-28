@@ -11,7 +11,7 @@ struct WideNotchSettingsSection: View {
     @Default(.cornerRadiusScaling) private var scalesCornerRadius
     @Default(.showOnAllDisplays) private var showsOnAllDisplays
     @State private var screenWidth = Self.notchScreenWidth()
-    @State private var dragged: DraggedColumn?
+    @State private var dragged: TabColumn?
 
     var body: some View {
         Section {

@@ -3,7 +3,7 @@ import SakinaKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct DraggedColumn: Equatable {
+struct TabColumn: Hashable {
     let column: WideColumn
     let tab: WideTab
 }
@@ -11,7 +11,7 @@ struct DraggedColumn: Equatable {
 struct ColumnEditor: View {
     let tab: WideTab
     @Binding var columns: WideColumns
-    @Binding var dragged: DraggedColumn?
+    @Binding var dragged: TabColumn?
     let width: Double
 
     @Default(.boringShelf) private var usesShelf
@@ -29,8 +29,11 @@ struct ColumnEditor: View {
                 addMenu
             }
         }
-        ForEach(Array(chosen.enumerated()), id: \.element) { index, column in
-            row(of: column, at: index, in: chosen, isIcon: icons.contains(column))
+        ForEach(chosen.map { TabColumn(column: $0, tab: tab) }, id: \.self) { item in
+            row(
+                of: item.column, at: chosen.firstIndex(of: item.column) ?? 0,
+                in: chosen, isIcon: icons.contains(item.column)
+            )
         }
     }
 
@@ -92,7 +95,7 @@ struct ColumnEditor: View {
         }
         .onDrag {
             DispatchQueue.main.async {
-                dragged = DraggedColumn(column: column, tab: tab)
+                dragged = TabColumn(column: column, tab: tab)
             }
             return .wideColumn
         }
@@ -122,7 +125,7 @@ private struct ColumnDrop: DropDelegate {
     let column: WideColumn
     let tab: WideTab
     @Binding var columns: WideColumns
-    @Binding var dragged: DraggedColumn?
+    @Binding var dragged: TabColumn?
     @Binding var target: WideColumn?
 
     func validateDrop(info: DropInfo) -> Bool {
