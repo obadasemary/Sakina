@@ -28,7 +28,9 @@ private struct ScrollingRail: View {
             .scrollIndicators(.never)
             .fixedSize(horizontal: true, vertical: false)
             .onScrollAreaHover(whileScrollable: isScrollable) { vm.setScrollHover($0, in: .sideIcons) }
-            .onChange(of: isScrollable) { proxy.scrollTo(selection, anchor: .center) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { _ in
+                proxy.scrollTo(selection, anchor: .center)
+            }
             .onChange(of: selection) {
                 withAnimation(NotchMotion.animation(.smooth)) {
                     proxy.scrollTo(selection, anchor: .center)
