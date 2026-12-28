@@ -21,6 +21,7 @@ struct Config: Equatable {
 
 struct WheelPicker: View {
     @Environment(\.look) private var look
+    @Environment(\.layoutDirection) private var layoutDirection
     @EnvironmentObject var vm: BoringViewModel
     @Binding var selectedDate: Date
     @State private var scrollPosition: Int?
@@ -62,7 +63,7 @@ struct WheelPicker: View {
         .scrollIndicators(.never)
         .scrollPosition(id: $scrollPosition, anchor: .center)
         .scrollTargetBehavior(.viewAligned)  // Ensures scroll view snaps the centered view
-        .safeAreaPadding(.horizontal)
+        .safeAreaPadding(.horizontal, layoutDirection == .rightToLeft ? 0 : nil)
         .sensoryFeedback(.alignment, trigger: haptics)
         .onChange(of: scrollPosition) { oldValue, newValue in
             if !byClick {
