@@ -16,14 +16,22 @@ struct WideHomeView: View {
     @Default(.showMirror) private var offersMirror
 
     var body: some View {
+        let shown = columns.shown(in: .home) {
+            $0.isAvailable(hasShelf: usesShelf, hasClock: showsClock || showsCalendar)
+        }
         if !coordinator.firstLaunch {
             WideTabView(
                 tab: .home,
-                columns: columns.shown(in: .home) {
-                    $0.isAvailable(hasShelf: usesShelf, hasClock: showsClock || showsCalendar)
-                },
+                columns: shown,
                 width: width, albumArtNamespace: albumArtNamespace, showsMirror: offersMirror && vm.showsMirror
             )
+            .onChange(of: shown, closeMirror)
         }
+    }
+
+    private func closeMirror() {
+        guard vm.showsMirror else { return }
+        webcamManager.stopSession()
+        vm.isCameraExpanded = false
     }
 }

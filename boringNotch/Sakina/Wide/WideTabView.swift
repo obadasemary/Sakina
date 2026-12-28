@@ -20,6 +20,7 @@ struct WideTabView: View {
 
     var body: some View {
         let layout = WideLayout(columns: columns, width: width)
+        let lastPage = layout.lastPage(remembered: rememberedPage, showsHistory: showsHistory)
         HStack(alignment: .top, spacing: 0) {
             ForEach(layout.slots, id: \.pages) { slot in
                 if slot != layout.slots.first {
@@ -34,7 +35,7 @@ struct WideTabView: View {
                         MirrorColumn()
                             .frame(width: layout.lastSlotWidth)
                     } else {
-                        column(slot, showing: slot.pages.count > 1 ? layout.lastPage(remembered: rememberedPage, showsHistory: showsHistory) : nil)
+                        column(slot, showing: slot.pages.count > 1 ? lastPage : nil)
                     }
                 }
                 .modifier(MenuGuard(pages: slot.pages, pagesWithMenu: $pagesWithMenu) { menuClosings += 1 })
@@ -44,6 +45,11 @@ struct WideTabView: View {
         .onChange(of: columns) {
             toolsState.coverClipboard()
             pagesWithMenu = nil
+        }
+        .onChange(of: lastPage) {
+            if layout.slots.last?.pages.contains(.clipboard) == true {
+                toolsState.coverClipboard()
+            }
         }
         .onChange(of: showsMirror) { toolsState.coverClipboard() }
         .environment(\.menuClosings, menuClosings)

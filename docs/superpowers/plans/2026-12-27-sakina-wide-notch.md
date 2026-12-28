@@ -318,7 +318,7 @@ func homeIsNeverEmpty(json: String) throws {
     columns.move(.music, by: -3, in: .home)
     columns.move(.habitsAndFocus, by: 3, in: .home)
     #expect(columns.chosen(in: .home) == WideTab.home.defaultColumns)
-    columns.move(.habitsAndFocus, before: .music, in: .home)
+    columns.move(.habitsAndFocus, to: .music, in: .home)
     #expect(columns.chosen(in: .home) == [.habitsAndFocus, .music, .clock, .upNext])
 }
 @Test func onlyColumnsThatAreNotOnHomeCanBeAdded() {
