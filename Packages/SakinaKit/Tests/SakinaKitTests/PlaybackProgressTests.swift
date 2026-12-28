@@ -31,6 +31,14 @@ struct PlaybackProgressTests {
         #expect(progress().nextSecond(after: start + 1000) == nil)
     }
 
+    @Test func waitsAtTheStartAfterTheClockMovesBack() {
+        #expect(progress(10).timeToStart(at: start - 60) == 50)
+        #expect(progress(10, rate: 2).timeToStart(at: start - 60) == 55)
+        #expect(progress(10).timeToStart(at: start) == 0)
+        #expect(progress(10, rate: 0).timeToStart(at: start - 60) == 0)
+        #expect(progress(10).timeLeft(at: start - 60) == 240)
+    }
+
     @Test func anUnknownLengthShowsNothing() {
         #expect(progress(length: 0).fraction(at: start + 5) == 0)
         #expect(progress(length: 0).nextSecond(after: start) == nil)

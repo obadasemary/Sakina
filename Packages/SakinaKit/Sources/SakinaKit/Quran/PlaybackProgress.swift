@@ -17,8 +17,11 @@ public struct PlaybackProgress: Equatable, Sendable {
     }
 
     public func place(at date: Date) -> TimeInterval {
-        let moved = rate > 0 ? date.timeIntervalSince(self.date) * rate : 0
-        return min(max(elapsed + moved, 0), length)
+        min(max(reached(at: date), 0), length)
+    }
+
+    public func timeToStart(at date: Date) -> TimeInterval {
+        rate > 0 ? max(-reached(at: date), 0) / rate : 0
     }
 
     public func fraction(at date: Date) -> Double {
@@ -36,5 +39,9 @@ public struct PlaybackProgress: Equatable, Sendable {
         let place = place(at: date)
         let seconds = max((Self.shortestWait * rate).rounded(.up), 1)
         return date.addingTimeInterval((place.rounded(.down) + seconds - place) / rate + Self.margin)
+    }
+
+    private func reached(at date: Date) -> TimeInterval {
+        elapsed + (rate > 0 ? date.timeIntervalSince(self.date) * rate : 0)
     }
 }

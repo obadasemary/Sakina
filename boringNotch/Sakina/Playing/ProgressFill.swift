@@ -95,6 +95,8 @@ final class ProgressFillView: NSView {
         animation.fromValue = fraction
         animation.toValue = 1
         animation.duration = timeLeft
+        animation.beginTime = fill.convertTime(CACurrentMediaTime(), from: nil) + progress.timeToStart(at: now)
+        animation.fillMode = .backwards
         animation.preferredFrameRateRange = CAFrameRateRange(minimum: 8, maximum: 15, preferred: 10)
         fill.add(animation, forKey: Self.key)
     }
