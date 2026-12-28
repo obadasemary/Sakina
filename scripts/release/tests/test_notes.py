@@ -38,6 +38,10 @@ class NotesTests(unittest.TestCase):
             "English left in the Arabic section": NOTES.replace("- الأعمدة: ترتيب جديد.", "- Columns: a new order."),
             "Arabic that starts with a Latin word": NOTES.replace("- الأعمدة:", "- macOS الأعمدة:"),
             "HTML": NOTES.replace("حجم جديد", "<b>حجم</b> جديد"),
+            "an HTML link": NOTES.replace("حجم جديد", 'حجم <a href="https://example.invalid">جديد</a>'),
+            "an HTML comment": NOTES + "\n<!-- مسودة -->\n",
+            "a quote that starts with a Latin word": NOTES + "\nعربي\n> macOS عربي\n",
+            "a second paragraph in a quote": NOTES + "\n> عربي\n>\n> macOS عربي\n",
         }
         for name, text in cases.items():
             with self.subTest(name):
@@ -48,6 +52,16 @@ class NotesTests(unittest.TestCase):
     def test_a_wrapped_line_may_start_with_a_latin_word(self) -> None:
         result = self.run_script("check", NOTES.replace("حجم جديد", "حجم جديد في\n  macOS"))
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_link_in_angle_brackets_is_not_html(self) -> None:
+        result = self.run_script("check", NOTES.replace("حجم جديد", "حجم جديد <https://example.invalid/a>"))
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_wrapped_line_in_a_quote_may_start_with_a_latin_word(self) -> None:
+        for quote in ("> عربي في\n> macOS", "> عربي في\nmacOS"):
+            with self.subTest(quote):
+                result = self.run_script("check", f"{NOTES}\n{quote}\n")
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_the_release_page_shows_the_arabic_right_to_left(self) -> None:
         result = self.run_script("page", NOTES)

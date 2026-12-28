@@ -10,7 +10,8 @@ HEADING = "## العربية"
 HEADING_LINE = re.compile(rf"^{HEADING}[ \t]*$\n?", re.MULTILINE)
 POINT = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 MARKUP = re.compile(r"^\s*#+\s+")
-HTML = re.compile(r"</?[a-zA-Z!][^>]*>")
+QUOTE = re.compile(r"^[ \t]*(?:>[ \t]*)+")
+HTML = re.compile(r"</?[a-zA-Z][a-zA-Z0-9-]*(?:[\s/][^>]*)?>|<![^>]*>")
 
 
 def split(text: str) -> tuple[str, str]:
@@ -23,12 +24,18 @@ def split(text: str) -> tuple[str, str]:
 def paragraphs(text: str) -> list[str]:
     found: list[str] = []
     after_gap = True
+    depth = 0
     for line in text.splitlines():
-        if not line.strip():
+        quote = QUOTE.match(line)
+        marks = quote.group().count(">") if quote else 0
+        body = line[quote.end():] if quote else line
+        if not body.strip():
             after_gap = True
+            depth = marks
             continue
-        if after_gap or POINT.match(line) or MARKUP.match(line):
-            found.append(line)
+        if after_gap or marks > depth or POINT.match(body) or MARKUP.match(body):
+            found.append(body)
+            depth = marks
         after_gap = False
     return found
 
