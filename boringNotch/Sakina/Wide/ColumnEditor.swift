@@ -94,9 +94,7 @@ struct ColumnEditor: View {
             }
         }
         .onDrag {
-            DispatchQueue.main.async {
-                dragged = TabColumn(column: column, tab: tab)
-            }
+            dragged = TabColumn(column: column, tab: tab)
             return .wideColumn
         }
         .onDrop(of: [.wideColumn], delegate: ColumnDrop(
@@ -156,7 +154,7 @@ private struct ColumnDrop: DropDelegate {
 }
 
 private extension UTType {
-    static let wideColumn = UTType(exportedAs: "io.github.obadasemary.sakina.wide-column")
+    static let wideColumn = UTType(exportedAs: "io.github.obadasemary.sakina.column-row")
 }
 
 private extension NSItemProvider {

@@ -222,25 +222,22 @@ struct MusicControlsView: View {
     }
 
     private func musicSlider(showsTimes: Bool) -> some View {
-        TimelineView(.animation(minimumInterval: 0.1, paused: !musicManager.isPlaying || musicManager.playbackRate <= 0)) { timeline in
-            MusicSliderView(
-                sliderValue: $sliderValue,
-                duration: $musicManager.songDuration,
-                lastDragged: $lastDragged,
-                color: musicManager.avgColor,
-                dragging: $dragging,
-                currentDate: timeline.date,
-                timestampDate: musicManager.timestampDate,
-                elapsedTime: musicManager.elapsedTime,
-                playbackRate: musicManager.playbackRate,
-                isPlaying: musicManager.isPlaying,
-                showsTimes: showsTimes
-            ) { newValue in
-                MusicManager.shared.seek(to: newValue)
-            }
-            .padding(.top, showsTimes ? 5 : 0)
-            .frame(height: showsTimes ? 36 : 10)
+        MusicSliderView(
+            sliderValue: $sliderValue,
+            duration: $musicManager.songDuration,
+            lastDragged: $lastDragged,
+            color: musicManager.avgColor,
+            dragging: $dragging,
+            progress: PlaybackProgress(
+                elapsed: musicManager.elapsedTime, at: musicManager.timestampDate,
+                rate: musicManager.isPlaying ? musicManager.playbackRate : 0, length: musicManager.songDuration
+            ),
+            showsTimes: showsTimes
+        ) { newValue in
+            MusicManager.shared.seek(to: newValue)
         }
+        .padding(.top, showsTimes ? 5 : 0)
+        .frame(height: showsTimes ? 36 : 10)
     }
 
     private var slotToolbar: some View {
@@ -523,14 +520,11 @@ struct MusicSliderView: View {
     @Binding var lastDragged: Date
     var color: NSColor
     @Binding var dragging: Bool
-    let currentDate: Date
-    let timestampDate: Date
-    let elapsedTime: Double
-    let playbackRate: Double
-    let isPlaying: Bool
+    let progress: PlaybackProgress
     var showsTimes = true
     var onValueChange: (Double) -> Void
 
+    @State private var progressBeforeSeek: PlaybackProgress?
 
     var body: some View {
         VStack {
@@ -540,7 +534,11 @@ struct MusicSliderView: View {
                 color: look.on(track: look.track).color(sliderRole),
                 dragging: $dragging,
                 lastDragged: $lastDragged,
-                onValueChange: onValueChange
+                progress: isFollowing ? progress : nil,
+                onValueChange: {
+                    progressBeforeSeek = progress
+                    onValueChange($0)
+                }
             )
             .frame(height: 10, alignment: .center)
 
@@ -556,17 +554,25 @@ struct MusicSliderView: View {
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .onChange(of: currentDate, initial: true) { followPlayback() }
-        .onChange(of: timestampDate) { followPlayback() }
-        .onChange(of: elapsedTime) { followPlayback() }
-        .onChange(of: duration) { followPlayback() }
-        .onChange(of: isPlaying) { followPlayback() }
-        .onChange(of: playbackRate) { followPlayback() }
+        .onChange(of: progress, initial: true) { followPlayback() }
+        .task(id: progress) { await followSeconds() }
+    }
+
+    private var isFollowing: Bool {
+        !dragging && progress != progressBeforeSeek && progress.date.timeIntervalSince(lastDragged) > -1
     }
 
     private func followPlayback() {
-        guard !dragging, timestampDate.timeIntervalSince(lastDragged) > -1 else { return }
-        sliderValue = MusicManager.shared.estimatedPlaybackPosition(at: isPlaying ? .now : currentDate)
+        guard isFollowing else { return }
+        sliderValue = progress.place(at: .now)
+    }
+
+    private func followSeconds() async {
+        while let next = progress.nextSecond(after: .now) {
+            try? await Task.sleep(for: .seconds(next.timeIntervalSinceNow), tolerance: .milliseconds(20))
+            guard !Task.isCancelled else { return }
+            followPlayback()
+        }
     }
 
     private var sliderRole: LookStyle.Role {
@@ -600,6 +606,7 @@ struct CustomSlider: View {
     var color: Color
     @Binding var dragging: Bool
     @Binding var lastDragged: Date
+    var progress: PlaybackProgress?
     var onValueChange: ((Double) -> Void)?
     var onDragChange: ((Double) -> Void)?
 
@@ -609,17 +616,17 @@ struct CustomSlider: View {
             let height = CGFloat(dragging ? 9 : 5)
             let rangeSpan = range.upperBound - range.lowerBound
 
-            let progress = rangeSpan == .zero ? 0 : (value - range.lowerBound) / rangeSpan
-            let filledTrackWidth = min(max(progress, 0), 1) * width
+            let shown = progress ?? PlaybackProgress(
+                elapsed: value - range.lowerBound, at: .distantPast, rate: 0, length: rangeSpan
+            )
 
             ZStack(alignment: .leading) {
                 Rectangle()
                     .fill(.look(.track))
                     .frame(height: height)
 
-                Rectangle()
-                    .fill(color)
-                    .frame(width: filledTrackWidth, height: height)
+                ProgressFill(progress: shown, color: color)
+                    .frame(height: height)
             }
             .cornerRadius(height / 2)
             .frame(height: 10)
