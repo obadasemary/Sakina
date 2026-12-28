@@ -64,4 +64,32 @@ Measured the same way on the same Mac, from Release builds of 9ce6f6a5 and the c
 | Tools in the wide size | 0.9% | 28 MB | 10%, 200 MB |
 | Closed, after the wide size was open | 0.08% | 28 MB | 0.5%, 120 MB |
 
-Wide Home with a long title is close to its limit. The scrolling title is about a third of it. A display that refreshes 120 times a second can cost more, so measure this state on the running app too.
+**These Home numbers were too low.** On a real 120 Hz display the installed app was over the limit; see the next section.
+
+## 2026-12-28, the open notch on a 120 Hz display
+
+The trial build of 0.1.5 was measured on the built-in 120 Hz display, open on Home at 85%, with a song playing.
+
+| State, installed app, before the fix | CPU | Limit |
+|---|---|---|
+| Wide, long title and a focus session, 40 seconds | 35.5%, 327 MB at most | 10%, 200 MB |
+| Wide, short title, 12 seconds | 20.0% | 10% |
+| Normal size, long title, 10 seconds | 25.8% | 10% |
+| Wide, everything paused | 0.29% | 10% |
+
+SwiftUI laid out the whole notch 120 times a second. Two things did it, and each was enough alone: the scrolling title, and the progress bar, which ticked ten times a second. SwiftUI keeps drawing at the display's rate between timeline dates that are close together. Core Animation now moves both, and the texts tick once a second.
+
+How often the notch is laid out does not depend on where its window is, so it is the number to compare. Release builds, window off the screen:
+
+| Home, song playing | Before | After |
+|---|---|---|
+| Wide, long title | 120 a second | 2.1 |
+| Wide, short title | 120 a second | 2.1 |
+| Wide, lyrics | 120 a second | 2.1 |
+| Wide, paused | 1 a second | 1.0 |
+| Normal size, long title | 120 a second | 1.2 |
+| Normal size, short title | 120 a second | 1.0 |
+
+With `scripts/performance/measure.py` over 30 seconds, wide Home with a long title and a focus session went from 10.6% to 0.7%, and from 120 wake-ups a second to 4. Off screen CPU reads lower than on a display, so the installed app has to be measured again.
+
+Do not use `TimelineView` for something that ticks more than about twice a second, or for a second tick on a page that already has one. `SecondTicks` waits for the next second without that cost.

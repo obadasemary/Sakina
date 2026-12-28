@@ -58,25 +58,21 @@ private struct FocusTimerTime: View {
 }
 
 struct FocusTicks<Content: View>: View {
-    private static var redrawDelay: TimeInterval { 0.02 }
-
     let session: FocusSession?
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         if let session, session.isRunning {
-            TimelineView(.periodic(from: nextSecond(of: session), by: 1)) { _ in
-                content()
-            }
+            SecondTicks(id: session, untilNext: { untilNextSecond(of: session) }, content: content)
         } else {
             content()
         }
     }
 
-    private func nextSecond(of session: FocusSession) -> Date {
+    private func untilNextSecond(of session: FocusSession) -> TimeInterval {
         let now = FocusController.shared.now
         let wait = session.remaining(at: now) ?? -session.elapsed(at: now)
-        return .now.addingTimeInterval(wait - wait.rounded(.down) + Self.redrawDelay)
+        return wait - wait.rounded(.down)
     }
 }
 

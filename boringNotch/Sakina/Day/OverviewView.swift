@@ -252,13 +252,11 @@ private struct PrayerSection: View {
 }
 
 private struct PrayerCountdown: View {
-    private static let redrawDelay: TimeInterval = 0.02
-
     let time: Date
     let worship: WorshipServices
 
     var body: some View {
-        TimelineView(.periodic(from: nextSecond, by: 1)) { _ in
+        SecondTicks(id: time, untilNext: untilNextSecond) {
             Text(worship.timeText.countdown(time.timeIntervalSince(worship.currentDate())))
                 .fontWeight(.semibold)
                 .monospacedDigit()
@@ -267,9 +265,9 @@ private struct PrayerCountdown: View {
         }
     }
 
-    private var nextSecond: Date {
+    private func untilNextSecond() -> TimeInterval {
         let wait = time.timeIntervalSince(worship.currentDate())
-        return .now.addingTimeInterval(wait - wait.rounded(.down) + Self.redrawDelay)
+        return wait - wait.rounded(.down)
     }
 }
 
