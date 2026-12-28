@@ -41,7 +41,7 @@ git push origin vX.Y.Z
 
 Tags must be `vX.Y.Z`. Beta tags are refused, because the app has no beta channel and everyone would be offered the beta.
 
-The build number is chosen automatically. It starts at the number in `.github/build-number` and then goes one past the highest build in the feed. A trial does not change the feed, so the next build would get the same number. If someone installed a trial, raise the number in that file by one before the next trial or release, or their copy will not see it as an update. The versions in the Xcode project are for local builds only.
+The build number is chosen automatically. It starts at the number in `.github/build-number` and then goes one past the highest build in the feed. A trial does not change the feed, so the next build would get the same number. If someone installed a trial, set the number in that file to one more than that trial's build before the next trial or release, or their copy will not see it as an update. The versions in the Xcode project are for local builds only.
 
 If the build job fails, nothing has been published, so fix it and run it again. If the publish job fails, use "Re-run failed jobs", which continues with the same DMG and never removes a newer version from the feed. Do not re-run the build job after the release page exists, because the new DMG would not match the published one.
 
