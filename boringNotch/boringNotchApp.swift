@@ -125,6 +125,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func cleanupWindows(shouldInvert: Bool = false) {
         let shouldCleanupMulti = shouldInvert ? !Defaults[.showOnAllDisplays] : Defaults[.showOnAllDisplays]
         SystemMonitor.shared.stopAll()
+        WebcamManager.shared.stopSession()
         
         if shouldCleanupMulti {
             windows.values.forEach { window in
@@ -463,6 +464,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // Remove windows for screens that no longer exist
             for uuid in windows.keys where !currentScreenUUIDs.contains(uuid) {
                 if let window = windows[uuid] {
+                    WebcamManager.shared.stopSession()
                     window.close()
                     NotchSpaceManager.shared.notchSpace.windows.remove(window)
                     windows.removeValue(forKey: uuid)
