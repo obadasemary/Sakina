@@ -16,6 +16,7 @@ written when the phase before them is done, against the code as it is then.
 | 6 | Look: island styles, 11 clock styles, companion (`2026-12-24-sakina-phase6-look.md`) | 3, 12, 22 |
 | 7 | Lock screen: extend upstream's SkyLightWindow lock-screen support to radio, timer, headphones, charging | 13 |
 | 8 | Release 1.0 (`2026-12-24-sakina-phase8-release.md`): "adhan respects Focus" (after checking the INFocusStatusCenter entitlement), Arabic/English pass, performance budget, Homebrew cask, religious-content review by the user | — |
+| 9 | Arabic: README, release notes and right-to-left Settings in Sakina, and Arabic for Boring Notch as a separate PR and through its Crowdin (`2026-12-28-sakina-arabic.md`) | — |
 
 Feature 16 (files + AirDrop) already exists upstream.
 
