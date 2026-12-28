@@ -12,7 +12,9 @@ struct ScrollingStrip<Content: View>: NSViewRepresentable {
     }
 
     func updateNSView(_ view: ScrollingStripView, context: Context) {
-        view.show(hosted, motion: motion)
+        withTransaction(context.transaction) {
+            view.show(hosted, motion: motion)
+        }
     }
 
     private var hosted: AnyView {

@@ -11,12 +11,14 @@ struct ProgressFill: NSViewRepresentable {
     }
 
     func updateNSView(_ view: ProgressFillView, context: Context) {
-        view.show(progress, color: NSColor(color))
+        view.show(progress, color: NSColor(color), fades: context.transaction.animation != nil)
     }
 }
 
 final class ProgressFillView: NSView {
     private static let key = "progress"
+    private static let fadeKey = "fade"
+    private static let fadeTime: TimeInterval = 0.5
 
     private let fill = CALayer()
     private var progress: PlaybackProgress
@@ -28,16 +30,25 @@ final class ProgressFillView: NSView {
         fill.anchorPoint = CGPoint(x: 0, y: 0)
         fill.backgroundColor = color.cgColor
         layer?.addSublayer(fill)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(clockMoved), name: NSWorkspace.didWakeNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(clockMoved), name: .NSSystemClockDidChange, object: nil
+        )
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    func show(_ progress: PlaybackProgress, color: NSColor) {
+    func show(_ progress: PlaybackProgress, color: NSColor, fades: Bool) {
         let isNew = progress != self.progress
         self.progress = progress
         withoutActions {
-            fill.backgroundColor = color.cgColor
+            if fill.backgroundColor != color.cgColor {
+                if fades { fade() }
+                fill.backgroundColor = color.cgColor
+            }
             if isNew { move() }
         }
     }
@@ -56,6 +67,20 @@ final class ProgressFillView: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    @objc private func clockMoved() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            withoutActions(move)
+        }
+    }
+
+    private func fade() {
+        let animation = CABasicAnimation(keyPath: "backgroundColor")
+        animation.fromValue = (fill.presentation() ?? fill).backgroundColor
+        animation.duration = Self.fadeTime
+        fill.add(animation, forKey: Self.fadeKey)
+    }
 
     private func move() {
         let now = Date.now

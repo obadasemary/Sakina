@@ -524,6 +524,7 @@ struct MusicSliderView: View {
     var showsTimes = true
     var onValueChange: (Double) -> Void
 
+    @State private var progressBeforeSeek: PlaybackProgress?
 
     var body: some View {
         VStack {
@@ -534,7 +535,10 @@ struct MusicSliderView: View {
                 dragging: $dragging,
                 lastDragged: $lastDragged,
                 progress: isFollowing ? progress : nil,
-                onValueChange: onValueChange
+                onValueChange: {
+                    progressBeforeSeek = progress
+                    onValueChange($0)
+                }
             )
             .frame(height: 10, alignment: .center)
 
@@ -555,7 +559,7 @@ struct MusicSliderView: View {
     }
 
     private var isFollowing: Bool {
-        !dragging && progress.date.timeIntervalSince(lastDragged) > -1
+        !dragging && progress != progressBeforeSeek && progress.date.timeIntervalSince(lastDragged) > -1
     }
 
     private func followPlayback() {
