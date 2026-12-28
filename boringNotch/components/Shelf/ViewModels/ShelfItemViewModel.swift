@@ -934,13 +934,10 @@ final class ShelfItemViewModel: ObservableObject {
             accessoryView.addSubview(separatorLine)
             
             // MARK: Format-specific options (shown/hidden based on format selection)
-            let qualityRow = NSView(frame: NSRect(x: 0, y: 15, width: 380, height: 30))
-            qualityRow.wantsLayer = true
-            
             let qualityLabel = NSTextField(labelWithString: String(localized: "Compression:"))
-            qualityLabel.frame = NSRect(x: 0, y: 7, width: 100, height: 20)
+            qualityLabel.frame = NSRect(x: 0, y: 12, width: 100, height: 20)
             qualityLabel.font = .systemFont(ofSize: 12, weight: .medium)
-            qualityRow.addSubview(qualityLabel)
+            accessoryView.addSubview(qualityLabel)
             
             let qualitySlider = NSSlider(frame: NSRect(x: 120, y: 12, width: 200, height: 20))
             qualitySlider.minValue = 0.0
@@ -948,16 +945,15 @@ final class ShelfItemViewModel: ObservableObject {
             qualitySlider.doubleValue = 0.85
             accessoryView.addSubview(qualitySlider)
             
-            let qualityValueLabel = NSTextField(labelWithString: "85%")
-            qualityValueLabel.frame = NSRect(x: 325, y: 7, width: 55, height: 20)
+            let qualityValueLabel = NSTextField(labelWithString: "")
+            qualityValueLabel.frame = NSRect(x: 325, y: 12, width: 55, height: 20)
             qualityValueLabel.font = .systemFont(ofSize: 12)
-            qualityValueLabel.alignment = .left
             accessoryView.addSubview(qualityValueLabel)
             
             // Update quality label and hide/show compression row based on format
             let updateQualityLabel = {
-                let value = Int(qualitySlider.doubleValue * 100)
-                qualityValueLabel.stringValue = "\(value)%"
+                qualityValueLabel.stringValue = qualitySlider.doubleValue
+                    .formatted(.percent.precision(.fractionLength(0)).locale(CityCatalog.locale))
             }
             
             let updateCompressionVisibility = {
@@ -1012,6 +1008,12 @@ final class ShelfItemViewModel: ObservableObject {
             // Keep the handler alive using the `AssociatedObject` helper instead of a magic string key
             MenuActionTarget.sliderHandlerAssoc[accessoryView] = handler
             
+            if accessoryView.userInterfaceLayoutDirection == .rightToLeft {
+                for view in accessoryView.subviews {
+                    view.frame.origin.x = accessoryView.bounds.width - view.frame.maxX
+                }
+            }
+
             alert.accessoryView = accessoryView
             
             let response = alert.runModal()

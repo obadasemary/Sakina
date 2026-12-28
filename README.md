@@ -1,5 +1,7 @@
 # Sakina (سكينة)
 
+[العربية](README.ar.md)
+
 Sakina is a free, open-source macOS app that turns the MacBook notch into a calm, useful space, with prayer times and the adhan, adhkar and tasbeeh, Quran radio, timed tasks, focus timers, habits, an overview of the day, clipboard history, a system monitor, keep awake, one-tap shortcuts, music controls, calendar and reminders, a file shelf and system HUDs.
 
 Sakina is in early development. The latest version is [0.1.5](https://github.com/obadasemary/Sakina/releases/tag/v0.1.5).
@@ -208,7 +210,7 @@ The Tools tab has three pages: the clipboard, the system monitor, and shortcuts 
 
 Sakina is in English and Arabic.
 
-If Sakina is in Arabic but your Mac is not, the Settings window stays left to right. The notch itself is right to left.
+In Arabic, the notch and the Settings window are right to left, even if your Mac is in another language.
 
 ## Roadmap
 

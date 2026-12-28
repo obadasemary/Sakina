@@ -221,6 +221,7 @@ struct ContentView: View {
         .background(dragDetector)
         .preferredColorScheme(.dark)
         .environment(\.layoutDirection, CityCatalog.layoutDirection)
+        .environment(\.locale, CityCatalog.locale)
         .environmentObject(vm)
         .modifier(WorshipNotchState.Scope(notchState: vm.notchState, notch: ObjectIdentifier(vm), isWide: vm.isWide, tab: coordinator.currentView))
         .onChange(of: coordinator.currentView) { _, tab in

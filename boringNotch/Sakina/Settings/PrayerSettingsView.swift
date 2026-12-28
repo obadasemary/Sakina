@@ -129,8 +129,7 @@ struct PrayerSettingsView: View {
     }
 
     private func signed(_ value: Int) -> String {
-        let locale = PrayerTimeText(language: CityCatalog.language, region: .current, timeZone: .current).locale
-        return value.formatted(.number.sign(strategy: .always(includingZero: false)).locale(locale))
+        value.formatted(.number.sign(strategy: .always(includingZero: false)).locale(CityCatalog.locale))
     }
 
     private var cityLabel: String {

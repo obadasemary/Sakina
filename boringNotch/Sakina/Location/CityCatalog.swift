@@ -44,6 +44,10 @@ enum CityCatalog {
         Bundle.main.preferredLocalizations.first ?? "en"
     }
 
+    static var locale: Locale {
+        PrayerTimeText(language: language, region: .current, timeZone: .current).locale
+    }
+
     static var layoutDirection: LayoutDirection {
         Locale.Language(identifier: language).characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
     }
