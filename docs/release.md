@@ -30,7 +30,7 @@ gh secret set SPARKLE_PRIVATE_KEY --repo obadasemary/Sakina < ~/Desktop/sparkle.
 
 ## Each release
 
-1. Write `docs/releases/vX.Y.Z.md` and merge it to `main`. It becomes the release page and the text shown in the update window.
+1. Write `docs/releases/vX.Y.Z.md` and merge it to `main`. It becomes the release page and the text shown in the update window. Write the English first, then the heading `## العربية` and the same notes in Arabic, with the same number of points. Use Markdown only, and start every Arabic paragraph and point with an Arabic word, because the update window takes the direction from the first word. `python3 scripts/release/notes.py check docs/releases/vX.Y.Z.md` checks this, and the Release workflow stops without it. Versions up to 0.1.5 are in English only.
 2. Optional: run the Release workflow by hand with the version. It builds, signs and notarizes, and leaves the DMG on the run without publishing anything.
 3. Tag the commit on `main` and push the tag.
 

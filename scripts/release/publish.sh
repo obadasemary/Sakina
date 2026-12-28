@@ -17,6 +17,8 @@ done
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+python3 "$SCRIPTS/notes.py" page "$NOTES" > "$WORK/page.md"
+
 if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
   echo "Release $TAG already exists, finishing it"
   if ! gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -qx "Sakina.dmg"; then
@@ -32,7 +34,7 @@ else
     exit 1
   fi
   gh release create "$TAG" "$OUTPUT/Sakina.dmg" --repo "$REPO" --verify-tag \
-    --title "Sakina $VERSION" --notes-file "$NOTES"
+    --title "Sakina $VERSION" --notes-file "$WORK/page.md"
 fi
 
 curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 5 \

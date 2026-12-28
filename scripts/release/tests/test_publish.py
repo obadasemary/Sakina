@@ -16,7 +16,7 @@ case "$1 $2" in
   "release view")
     [[ -f "$STATE/release" ]] || exit 1
     if [[ "$*" == *assets* && -f "$STATE/asset" ]]; then echo Sakina.dmg; fi ;;
-  "release create") touch "$STATE/release"; cp "$4" "$STATE/asset" ;;
+  "release create") touch "$STATE/release"; cp "$4" "$STATE/asset"; cp "${@: -1}" "$STATE/page.md" ;;
   "release upload") cp "$4" "$STATE/asset" ;;
   "release download") mkdir -p "${@: -1}" && cp "$STATE/asset" "${@: -1}/Sakina.dmg" ;;
   "api --method") if [[ -f "$STATE/pages-down" ]]; then exit 1; fi
@@ -101,6 +101,15 @@ class PublishTests(unittest.TestCase):
         result = self.publish("0.1.0", feed(("0.1.0", 273)))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.live(), feed(("0.1.0", 273)))
+
+    def test_the_release_page_shows_the_arabic_right_to_left(self) -> None:
+        (self.state / "notes.md").write_text("English\n\n## العربية\n\nعربي\n", encoding="utf-8")
+        result = self.publish("0.1.0", feed(("0.1.0", 273)))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            (self.state / "page.md").read_text(encoding="utf-8"),
+            'English\n\n<div dir="rtl">\n\n## العربية\n\nعربي\n\n</div>\n',
+        )
 
     def test_nothing_is_published_when_the_feed_address_does_not_answer(self) -> None:
         for break_feed in (Path.unlink, lambda path: path.write_text("<html>Not here</html>")):

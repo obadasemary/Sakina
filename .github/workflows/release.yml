@@ -66,6 +66,7 @@ jobs:
             exit 1
           fi
           test -s "docs/releases/$TAG.md" || { echo "::error::Write docs/releases/$TAG.md first"; exit 1; }
+          python3 scripts/release/notes.py check "docs/releases/$TAG.md"
           git show origin/gh-pages:appcast.xml > "$RUNNER_TEMP/current-appcast.xml"
           BUILD_NUMBER="$(python3 scripts/release/feed.py next-build \
             "$RUNNER_TEMP/current-appcast.xml" "$(cat .github/build-number)" "$VERSION")"
