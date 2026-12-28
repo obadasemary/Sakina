@@ -26,7 +26,7 @@ final class WorshipNotchState {
                 }
                 .onChange(of: isWide) { toolsState.coverClipboard() }
                 .onChange(of: tab) {
-                    if isWide {
+                    if isWide || tab != .tools {
                         toolsState.coverClipboard()
                     }
                 }
