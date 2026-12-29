@@ -56,6 +56,16 @@ The copy offers 0.1.5, so nothing is left to do at a release. The job "Check the
 
 Do not delete that repository or the copy, because people who still have 0.1.4 or earlier would stop getting updates. Nothing else changes for them: Sparkle checks the signature of each download, not the address of the feed.
 
+## Updating Sparkle
+
+The workflow signs the feed with `generate_appcast` from the Sparkle release that the app uses, and that tool receives the private key. So `fetch_generate_appcast.sh` compares the download with the SHA-256 in `scripts/release/sparkle.sha256` and stops the run when they differ or when the file is for another version.
+
+1. Read Sparkle's release notes and [advisories](https://github.com/sparkle-project/Sparkle/security/advisories). Sakina is sandboxed and uses the installer service.
+2. Change the version in Xcode, so that `Package.resolved` changes too.
+3. Download `Sparkle-X.Y.Z.tar.xz` and `Sparkle-for-Swift-Package-Manager.zip` from the release. The zip must have the checksum in Sparkle's `Package.swift` at the commit in `Package.resolved`, and `bin/generate_appcast` must be the same file in both.
+4. Put the SHA-256 of the `.tar.xz` in `scripts/release/sparkle.sha256`. Until then the release script tests fail.
+5. Run a trial build and update to it from an installed copy. The installer that runs is the one in the old copy, so also update once from the new version.
+
 ## The Focus setting
 
 "During a macOS Focus" is in releases from 0.1.7. The adhan plays unless the user chooses "Show it without sound", and only that choice needs the Focus permission. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.
