@@ -99,7 +99,14 @@ struct QuietInMacFocusToggle: View {
             }
         }
         if isOn, focus == .notAllowed {
-            Button("Open System Settings", action: PrivacySettings.openFocus)
+            LabeledContent {
+                HStack {
+                    Button("Open System Settings", action: PrivacySettings.openFocus)
+                    Button("Restart Sakina", action: ApplicationRelauncher.restart)
+                }
+            } label: {
+                Text("After you allow it, restart Sakina.")
+            }
         }
     }
 

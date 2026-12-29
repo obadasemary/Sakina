@@ -1726,6 +1726,22 @@
         }
       }
     },
+    "After you allow it, restart Sakina." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد السماح لها، أعد تشغيل سكينة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After you allow it, restart Sakina."
+          }
+        }
+      }
+    },
     "After Dhuhr" : {
       "localizations" : {
         "ar" : {
