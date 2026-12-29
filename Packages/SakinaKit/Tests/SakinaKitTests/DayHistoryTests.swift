@@ -325,8 +325,9 @@ final class DayHistoryTests {
         try Data("not a database".utf8).write(to: broken)
 
         let (worship, planner) = stores()
-        #expect(worship.isSaving != isWorshipBroken)
-        #expect(planner.isSaving == isWorshipBroken)
+        #expect(worship.isSaving)
+        #expect(planner.isSaving)
+        #expect(DamagedFiles(beside: broken).unseen.count == 1)
         let day = DayHistory(yesterday, worship: worship, planner: planner)
         #expect(day.prayers == (isWorshipBroken ? [] : [.fajr]))
         #expect(day.tasks == (isWorshipBroken ? [report] : []))

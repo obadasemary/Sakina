@@ -8270,6 +8270,22 @@
         }
       }
     },
+    "Sakina kept the damaged file and started a new one. Nothing was deleted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احتفظت سكينة بالملف التالف وبدأت ملفًا جديدًا. لم يُحذف شيء."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakina kept the damaged file and started a new one. Nothing was deleted."
+          }
+        }
+      }
+    },
     "Sakina Settings" : {
       "localizations" : {
         "ar" : {
@@ -8376,6 +8392,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save"
+          }
+        }
+      }
+    },
+    "Saved data" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البيانات المحفوظة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved data"
           }
         }
       }
@@ -8524,6 +8556,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shelf"
+          }
+        }
+      }
+    },
+    "Shelf items" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عناصر الرف"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf items"
           }
         }
       }
@@ -8986,6 +9034,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Software updates"
+          }
+        }
+      }
+    },
+    "Some saved data couldn't be read" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت قراءة بعض البيانات المحفوظة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some saved data couldn't be read"
           }
         }
       }
@@ -9476,6 +9540,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasks aren't being saved right now."
+          }
+        }
+      }
+    },
+    "Tasks, habits and focus time" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المهام والعادات ووقت التركيز"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks, habits and focus time"
           }
         }
       }
@@ -10099,6 +10179,22 @@
         }
       }
     },
+    "Update Sakina to see your saved days. Until then, new entries aren't saved." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدِّث سكينة لترى أيامك المحفوظة. وحتى ذلك الحين لا يُحفظ ما تُدخله."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update Sakina to see your saved days. Until then, new entries aren't saved."
+          }
+        }
+      }
+    },
     "Use music visualizer spectrogram" : {
       "localizations" : {
         "ar" : {
@@ -10439,6 +10535,22 @@
         }
       }
     },
+    "Worship marks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "علامات العبادة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worship marks"
+          }
+        }
+      }
+    },
     "Yellow has its own color" : {
       "localizations" : {
         "ar" : {
@@ -10483,6 +10595,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You're All Set!"
+          }
+        }
+      }
+    },
+    "Your saved days are from a newer Sakina" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيامك المحفوظة من إصدار أحدث من سكينة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved days are from a newer Sakina"
           }
         }
       }

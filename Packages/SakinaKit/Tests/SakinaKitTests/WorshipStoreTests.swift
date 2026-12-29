@@ -236,27 +236,6 @@ final class WorshipStoreTests {
         store.customAdhkar(on: day).map(\.text).joined()
     }
 
-    @Test(arguments: [BrokenFile.notADatabase, .cutInHalf])
-    func aBrokenFileIsLeftUntouched(kind: BrokenFile) throws {
-        try breakFile(as: kind)
-        let neighbour = url.deletingLastPathComponent().appending(path: "Worship.store.backup")
-        try Data("kept".utf8).write(to: neighbour)
-        let before = try Data(contentsOf: url)
-        let namesBefore = try fileNames()
-
-        let store = WorshipStore(url: url)
-        #expect(!store.isSaving)
-        store.toggle(.fajr, on: today)
-        store.addExtra(name: "Charity", on: today)
-        #expect(store.summary(of: today).prayers == [.fajr])
-        #expect(store.extras(on: today).map(\.name) == ["Charity"])
-        #expect(!store.isSaving)
-
-        #expect(try Data(contentsOf: url) == before)
-        #expect(try Data(contentsOf: neighbour) == Data("kept".utf8))
-        #expect(try fileNames().isSuperset(of: namesBefore))
-    }
-
     @Test func aFileFromANewerVersionIsLeftUntouched() throws {
         try writeNewerFile()
         let before = try Data(contentsOf: url)
@@ -618,22 +597,6 @@ final class WorshipStoreTests {
         try Set(FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path))
     }
 
-    private func breakFile(as kind: BrokenFile) throws {
-        try makeFolder()
-        switch kind {
-        case .notADatabase:
-            try Data("not a database".utf8).write(to: url)
-        case .cutInHalf:
-            do {
-                let store = WorshipStore(url: url)
-                for day in 1...28 { store.toggle(.fajr, on: WorshipDay(id: "2027-01-\(day)")) }
-            }
-            try run("PRAGMA wal_checkpoint(TRUNCATE)")
-            let whole = try Data(contentsOf: url)
-            try whole.prefix(whole.count / 2).write(to: url)
-        }
-    }
-
     private func writeNewerFile() throws {
         try makeFolder()
         do {
@@ -701,10 +664,6 @@ final class WorshipStoreTests {
         sqlite3_busy_timeout(database, 10_000)
         try #require(sqlite3_exec(database, sql, nil, nil, nil) == SQLITE_OK)
     }
-}
-
-enum BrokenFile: Sendable {
-    case notADatabase, cutInHalf
 }
 
 private final class Flag: @unchecked Sendable {
