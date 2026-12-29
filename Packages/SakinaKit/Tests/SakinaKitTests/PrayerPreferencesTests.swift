@@ -9,6 +9,11 @@ struct PrayerPreferencesTests {
         try JSONDecoder().decode(PrayerPreferences.self, from: Data(json.utf8))
     }
 
+    @Test func onlyAMethodTheUserDidNotChooseIsAutomatic() {
+        #expect(PrayerPreferences().settings(forCountry: "GB").isAutomatic)
+        #expect(!PrayerPreferences(chosenPreset: .muslimWorldLeague).settings(forCountry: "GB").isAutomatic)
+    }
+
     @Test func methodFollowsTheCountry() {
         let preferences = PrayerPreferences()
         let presets = ["EG", "TR", "SA"].map { preferences.settings(forCountry: $0).preset }
@@ -32,17 +37,17 @@ struct PrayerPreferencesTests {
         preferences.offsetsMinutes = offsets
         #expect(
             preferences.settings(forCountry: "EG")
-                == PrayerSettings(preset: .egypt, hanafiAsr: true, offsetsMinutes: offsets)
+                == PrayerSettings(preset: .egypt, hanafiAsr: true, offsetsMinutes: offsets, isAutomatic: true)
         )
         #expect(
             preferences.settings(forCountry: "TR")
-                == PrayerSettings(preset: .turkey, hanafiAsr: true, offsetsMinutes: offsets)
+                == PrayerSettings(preset: .turkey, hanafiAsr: true, offsetsMinutes: offsets, isAutomatic: true)
         )
     }
 
     @Test func hijriAdjustmentReachesTheSettings() {
         let settings = PrayerPreferences().settings(forCountry: "SA", hijriDayOffset: -1)
-        #expect(settings == PrayerSettings(preset: .saudi, hijriDayOffset: -1))
+        #expect(settings == PrayerSettings(preset: .saudi, hijriDayOffset: -1, isAutomatic: true))
     }
 
     @Test func automaticMethodReturnsAfterAChoiceIsCleared() {

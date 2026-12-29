@@ -130,12 +130,12 @@ struct DiyanetSolverTests {
         }
     }
 
-    @Test func testPolarDayHasNoTimes() {
-        let tromso = PrayerLocation(
-            latitude: 69.6492, longitude: 18.9553,
-            timeZoneID: "Europe/Oslo", countryCode: "NO", displayName: "Tromso"
+    @Test func testPolarNightInTheSouthHasNoTimes() {
+        let south = PrayerLocation(
+            latitude: -69.6492, longitude: 18.9553,
+            timeZoneID: "Europe/Oslo", countryCode: nil, displayName: "South"
         )
-        let result = PrayerCalculator.times(on: midsummer, at: tromso, settings: PrayerSettings(preset: .turkey))
+        let result = PrayerCalculator.times(on: midsummer, at: south, settings: PrayerSettings(preset: .turkey))
         #expect(result.times.isEmpty)
     }
 

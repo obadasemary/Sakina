@@ -10,17 +10,20 @@ public struct PrayerSettings: Codable, Equatable, Sendable {
     public var hanafiAsr: Bool
     public var offsetsMinutes: [SakinaPrayer: Int]
     public var hijriDayOffset: Int
+    public var isAutomatic: Bool
 
     public init(
         preset: PrayerMethodPreset = .muslimWorldLeague,
         hanafiAsr: Bool = false,
         offsetsMinutes: [SakinaPrayer: Int] = [:],
-        hijriDayOffset: Int = 0
+        hijriDayOffset: Int = 0,
+        isAutomatic: Bool = false
     ) {
         self.preset = preset
         self.hanafiAsr = hanafiAsr
         self.offsetsMinutes = offsetsMinutes
         self.hijriDayOffset = hijriDayOffset
+        self.isAutomatic = isAutomatic
     }
 }
 
@@ -104,10 +107,18 @@ public enum PrayerCalculator {
             ? Twilight(midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude)
             : nil
 
-        if settings.preset == .turkey,
-            let times = DiyanetSolver(
-                midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude
-            ).times(parameters: parameters, offsetsMinutes: settings.offsetsMinutes, twilight: twilight) {
+        let north = solarDay.year.flatMap {
+            DiyanetYear(year: $0, latitude: location.latitude, longitude: location.longitude)
+        }?.day(DiyanetYear.index(of: midnight))
+        let diyanet = DiyanetSolver(midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude)
+
+        func diyanetTimes() -> [SakinaPrayer: Date]? {
+            diyanet.times(
+                parameters: parameters, offsetsMinutes: settings.offsetsMinutes, twilight: twilight, north: north
+            )
+        }
+
+        if settings.preset == .turkey, let times = diyanetTimes() {
             return DayPrayerTimes(day: day, times: times)
         }
 
@@ -119,25 +130,48 @@ public enum PrayerCalculator {
                 ? prayers.fajr
                 : PrayerTimes(coordinates: coordinates, date: solarDay, calculationParameters: fajrParameters)?.fajr
         else {
-            return DayPrayerTimes(day: day, times: [:])
+            return DayPrayerTimes(day: day, times: north == nil ? [:] : diyanetTimes() ?? [:])
         }
 
-        let fajr = twilight?.time(ofAngle: parameters.fajrAngle, .dawn).map {
-            minute(of: $0, adding: parameters.adjustments.fajr, rounding: fajrParameters.rounding)
-        } ?? estimatedFajr
-        let isha = parameters.ishaInterval > 0 ? prayers.isha
-            : twilight?.time(ofAngle: parameters.ishaAngle, .dusk).map {
-                minute(of: $0, adding: parameters.adjustments.isha, rounding: parameters.rounding)
-            } ?? prayers.isha
-
-        return DayPrayerTimes(day: day, times: [
-            .fajr: fajr,
+        var times: [SakinaPrayer: Date] = [
+            .fajr: estimatedFajr,
             .sunrise: prayers.sunrise,
             .dhuhr: prayers.dhuhr,
             .asr: prayers.asr,
             .maghrib: prayers.maghrib,
-            .isha: isha,
-        ])
+            .isha: prayers.isha,
+        ]
+        let hasIshaAngle = parameters.ishaInterval == 0
+        let trueFajr = twilight?.time(ofAngle: parameters.fajrAngle, .dawn)
+        let trueIsha = hasIshaAngle ? twilight?.time(ofAngle: parameters.ishaAngle, .dusk) : nil
+        if let trueFajr {
+            times[.fajr] = minute(of: trueFajr, adding: parameters.adjustments.fajr, rounding: fajrParameters.rounding)
+        }
+        if let trueIsha {
+            times[.isha] = minute(of: trueIsha, adding: parameters.adjustments.isha, rounding: parameters.rounding)
+        }
+
+        if let north {
+            func follow(_ prayer: SakinaPrayer, _ minute: Double) {
+                times[prayer] = diyanet.time(ofMinute: minute, adding: settings.offsetsMinutes[prayer, default: 0])
+            }
+            let needsFajr = settings.isAutomatic || (twilight != nil && trueFajr == nil)
+            let needsIsha = settings.isAutomatic || (twilight != nil && trueIsha == nil)
+            if needsFajr {
+                follow(.fajr, north.fajr)
+            }
+            if hasIshaAngle, needsIsha {
+                follow(.isha, north.isha)
+            }
+            if north.isNightHeld, needsFajr {
+                follow(.sunrise, north.sunrise)
+                follow(.maghrib, north.maghrib)
+                if !hasIshaAngle {
+                    follow(.isha, north.maghrib + Double(parameters.ishaInterval))
+                }
+            }
+        }
+        return DayPrayerTimes(day: day, times: times)
     }
 
     private static func midnightUTC(of solarDay: DateComponents) -> Date? {

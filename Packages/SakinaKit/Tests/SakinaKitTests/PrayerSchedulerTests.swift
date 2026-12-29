@@ -116,7 +116,7 @@ struct PrayerSchedulerTests {
     }
 
     @Test(arguments: [
-        (78.2232, 15.6267, "Arctic/Longyearbyen"),
+        (-77.8419, 166.6863, "Antarctica/McMurdo"),
         (30.0444, 31.2357, "Invalid/Zone"),
     ])
     func testNoTimesYieldsNothing(latitude: Double, longitude: Double, timeZoneID: String) throws {

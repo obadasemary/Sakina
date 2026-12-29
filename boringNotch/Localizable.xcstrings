@@ -5058,6 +5058,22 @@
         }
       }
     },
+    "In the far north, the automatic method follows Diyanet (Turkey) for Fajr and Isha, and for sunrise and Maghrib when the night is shorter than five hours. A method you choose yourself uses Diyanet's times only on days when the sun doesn't reach its angle. Other authorities, such as mosques in London, use other rules, so check what your mosque follows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في أقصى الشمال، تتبع الطريقة التلقائية ديانت (تركيا) في الفجر والعشاء، وفي الشروق والمغرب أيضًا عندما يقل الليل عن خمس ساعات. أما الطريقة التي تختارها بنفسك فلا تستخدم مواقيت ديانت إلا في الأيام التي لا تبلغ فيها الشمس زاويتها. وتتبع جهات أخرى قواعد مختلفة، مثل مساجد في لندن، فتأكد مما يتبعه مسجدك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the far north, the automatic method follows Diyanet (Turkey) for Fajr and Isha, and for sunrise and Maghrib when the night is shorter than five hours. A method you choose yourself uses Diyanet's times only on days when the sun doesn't reach its angle. Other authorities, such as mosques in London, use other rules, so check what your mosque follows."
+          }
+        }
+      }
+    },
     "Inline" : {
       "localizations" : {
         "ar" : {

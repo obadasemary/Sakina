@@ -23,22 +23,46 @@ struct DiyanetSolver {
     func times(
         parameters: CalculationParameters,
         offsetsMinutes: [SakinaPrayer: Int],
-        twilight: Twilight? = nil
+        twilight: Twilight? = nil,
+        north: DiyanetYear.Day? = nil
     ) -> [SakinaPrayer: Date]? {
-        guard let minutes = minutes(parameters: parameters, twilight: twilight) else { return nil }
+        let solved = north.map { minutes(parameters: parameters, north: $0) }
+            ?? minutes(parameters: parameters, twilight: twilight)
+        guard let minutes = solved else { return nil }
         return Dictionary(uniqueKeysWithValues: minutes.map { prayer, minute in
-            let adjustment = Self.methodAdjustments[prayer, default: 0] + offsetsMinutes[prayer, default: 0]
-            return (prayer, midnight.addingTimeInterval((minute.rounded() + Double(adjustment)) * 60))
+            (prayer, time(ofMinute: minute, adding: offsetsMinutes[prayer, default: 0]))
         })
     }
 
-    private func minutes(parameters: CalculationParameters, twilight: Twilight?) -> [SakinaPrayer: Double]? {
-        let shadowLength: Double = parameters.madhab == .hanafi ? 2 : 1
-        let asrAltitude = atan(1 / (shadowLength + tan(abs(latitude - declination))))
+    func time(ofMinute minute: Double, adding offset: Int) -> Date {
+        midnight.addingTimeInterval((minute.rounded() + Double(offset)) * 60)
+    }
 
+    private func minutes(parameters: CalculationParameters, north: DiyanetYear.Day) -> [SakinaPrayer: Double] {
+        let dhuhr = noon + Self.margin(.dhuhr)
+        let asr = minutesFromNoon(toAltitude: asrAltitude(parameters.madhab)).map { noon + $0 + Self.margin(.asr) }
+        return [
+            .fajr: north.fajr,
+            .sunrise: north.sunrise,
+            .dhuhr: dhuhr,
+            .asr: abs(latitude - declination) < .pi / 2 ? max(dhuhr, asr ?? dhuhr) : dhuhr,
+            .maghrib: north.maghrib,
+            .isha: north.isha,
+        ]
+    }
+
+    private static func margin(_ prayer: SakinaPrayer) -> Double {
+        Double(methodAdjustments[prayer, default: 0])
+    }
+
+    private func asrAltitude(_ madhab: Madhab) -> Double {
+        atan(1 / ((madhab == .hanafi ? 2 : 1) + tan(abs(latitude - declination))))
+    }
+
+    private func minutes(parameters: CalculationParameters, twilight: Twilight?) -> [SakinaPrayer: Double]? {
         guard
             let horizon = minutesFromNoon(toAltitude: -Self.horizonAngle.radians),
-            let asr = minutesFromNoon(toAltitude: asrAltitude)
+            let asr = minutesFromNoon(toAltitude: asrAltitude(parameters.madhab))
         else { return nil }
 
         func minute(ofAngle angle: Double, _ side: Twilight.Side) -> Double {
@@ -52,10 +76,10 @@ struct DiyanetSolver {
 
         return [
             .fajr: minute(ofAngle: parameters.fajrAngle, .dawn),
-            .sunrise: noon - horizon,
-            .dhuhr: noon,
-            .asr: noon + asr,
-            .maghrib: noon + horizon,
+            .sunrise: noon - horizon + Self.margin(.sunrise),
+            .dhuhr: noon + Self.margin(.dhuhr),
+            .asr: noon + asr + Self.margin(.asr),
+            .maghrib: noon + horizon + Self.margin(.maghrib),
             .isha: minute(ofAngle: parameters.ishaAngle, .dusk),
         ]
     }

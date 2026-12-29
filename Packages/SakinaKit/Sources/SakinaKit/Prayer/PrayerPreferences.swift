@@ -25,7 +25,8 @@ public struct PrayerPreferences: Codable, Equatable, Sendable {
             preset: chosenPreset ?? .forCountry(isoCode),
             hanafiAsr: hanafiAsr,
             offsetsMinutes: offsetsMinutes,
-            hijriDayOffset: hijriDayOffset
+            hijriDayOffset: hijriDayOffset,
+            isAutomatic: chosenPreset == nil
         )
     }
 }
