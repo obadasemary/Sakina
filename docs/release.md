@@ -40,6 +40,10 @@ git tag -a vX.Y.Z -m "Sakina X.Y.Z" origin/main
 git push origin vX.Y.Z
 ```
 
+4. When the build job is green, open the run on GitHub, choose "Review deployments", and approve `release`. Until then nothing is public. A trial never reaches this step.
+
+`main` accepts changes only through a pull request and cannot be force-pushed. A `v*` tag cannot be moved or deleted. Both rules are in the repository's settings, under Rules.
+
 Tags must be `vX.Y.Z`. Beta tags are refused, because the app has no beta channel and everyone would be offered the beta.
 
 The build number is chosen automatically. It starts at the number in `.github/build-number` and then goes one past the highest build in the feed. A trial does not change the feed, so the next build would get the same number. If someone installed a trial, set the number in that file to one more than that trial's build before the next trial or release, or their copy will not see it as an update. The versions in the Xcode project are for local builds only.
