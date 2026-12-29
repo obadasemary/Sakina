@@ -98,6 +98,7 @@ def small_plan():
         "REMOVED": (),
         "VOWELS": {},
         "SOURCES": {},
+        "PRINTED": {},
         "SURAH_NAMES": {},
     }
 
@@ -366,6 +367,13 @@ class Decisions(unittest.TestCase):
             with self.assertRaisesRegex(bc.ContentError, "once"):
                 bc.revowel(text, "الذِي", "الَّذِي")
 
+    def test_the_printed_text_changes_only_sukun_and_punctuation(self):
+        printed = "لَهُ الْحَمْدُ [ثلاثًا]، يُحْيِي"
+        self.assertEqual(nfc(bc.as_printed("لَهُ الحَمْدُ، يُحْيِي", printed)), nfc(printed))
+        for text in ("لَهُ الحَمْدِ، يُحْيِي", "لَهُ المَجْدُ، يُحْيِي", "لَهُ الحَمْدُ"):
+            with self.assertRaisesRegex(bc.ContentError, "more than sukun"):
+                bc.as_printed(text, printed)
+
     def test_a_decision_on_an_unknown_step_is_refused(self):
         with mock.patch.object(bc, "REMOVED", ("morning-99-none",)):
             with self.assertRaisesRegex(bc.ContentError, "unknown steps"):
@@ -438,14 +446,25 @@ class CommittedPage(unittest.TestCase):
         begin = self.page.index(start)
         return self.page[begin:self.page.index(end, begin)]
 
-    def test_the_general_approval_leaves_out_the_points_only_the_book_settles(self):
+    def test_the_printed_book_answered_the_points_the_general_approval_left_out(self):
         self.assertEqual([n for n, p in enumerate(bc.DECISIONS + bc.CHOICES, start=1) if p.question], [4, 5, 8])
         intro = self.part("<h1>", "<nav>")
         self.assertIn("إلا النقاط 4 و5 و8", intro)
         for number in range(1, 17):
             card = self.part(f'id="p{number}"', "</article>")
-            self.assertEqual("السؤال، وجوابه" in card, number in bc.OPEN_POINTS)
-            self.assertEqual("مفتوحة، تنتظر" in card, number in bc.OPEN_POINTS)
+            self.assertEqual("السؤال، وجوابه" in card, number in (4, 5, 8))
+            self.assertEqual("جواب الكتاب المطبوع" in card, number in (4, 5, 8))
+            self.assertIn("موافق على الاقتراح، ونُفّذ.", card)
+
+    def test_the_answers_of_the_printed_book_are_in_the_steps(self):
+        step = nfc(self.part('id="afterPrayer-2-la-mani"', "<dl"))
+        self.assertIn(nfc("قَدِيرٌ [ثلاثًا]، اللَّهُمَّ"), step)
+        for time in ("morning", "evening"):
+            facts = self.part(f'id="{time}-14-raditu"', "</dl>")
+            self.assertIn("أبو داود 4/ 318", facts)
+            self.assertNotIn("4/ 418", facts)
+        self.assertIn('id="morning-23-istighfar"', self.page)
+        self.assertNotIn("evening-20-istighfar", self.page)
 
     def test_every_step_without_a_second_copy_is_in_point_4(self):
         point = self.part('id="p4"', "</article>")
@@ -582,7 +601,7 @@ class WholeBuild(unittest.TestCase):
     def test_the_sets_have_the_planned_sizes(self):
         path = "Packages/SakinaKit/Sources/SakinaKit/Resources/adhkar.json"
         sets = json.loads(self.build("1")[path])["sets"]
-        self.assertEqual({k: len(v) for k, v in sets.items()}, {"morning": 25, "evening": 23, "afterPrayer": 14})
+        self.assertEqual({k: len(v) for k, v in sets.items()}, {"morning": 25, "evening": 22, "afterPrayer": 14})
 
 
 if __name__ == "__main__":

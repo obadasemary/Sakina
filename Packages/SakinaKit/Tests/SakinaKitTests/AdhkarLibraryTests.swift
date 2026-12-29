@@ -27,7 +27,7 @@ struct AdhkarLibraryTests {
         text.unicodeScalars.map(\.value)
     }
 
-    @Test(arguments: [(AdhkarSetID.morning, 25), (.evening, 23)])
+    @Test(arguments: [(AdhkarSetID.morning, 25), (.evening, 22)])
     func setsAreComplete(set: AdhkarSetID, steps: Int) {
         #expect(AdhkarLibrary.steps(in: set, after: nil).count == steps)
         #expect(AdhkarLibrary.steps(in: set, after: .dhuhr).count == steps)
@@ -55,8 +55,8 @@ struct AdhkarLibraryTests {
             let source = try #require(step.source, "\(step.id)")
             #expect(!source.ar.isEmpty && !source.en.isEmpty, "\(step.id)")
         }
-        #expect(Set(allSteps.map(\.id)).count == 62)
-        #expect(allSteps.count == 62)
+        #expect(Set(allSteps.map(\.id)).count == 61)
+        #expect(allSteps.count == 61)
     }
 
     @Test(arguments: ["morning-8-nimah", "evening-8-nimah"])
@@ -106,8 +106,26 @@ struct AdhkarLibraryTests {
 
     @Test func noTextKeepsEditorialBrackets() {
         for step in allSteps {
-            #expect(!step.text.contains { "(){}[]*\r".contains($0) }, "\(step.id)")
+            let text = step.id == "afterPrayer-2-la-mani"
+                ? step.text.replacingOccurrences(of: " [ثلاثًا]", with: "") : step.text
+            #expect(!text.contains { "(){}[]*\r".contains($0) }, "\(step.id)")
         }
+    }
+
+    @Test func theFirstPartOfLaManiIsMarkedToBeSaidThreeTimes() throws {
+        let step = try #require(allSteps.first { $0.id == "afterPrayer-2-la-mani" })
+        #expect(step.text.contains("قَدِيرٌ [ثلاثًا]، اللَّهُمَّ"))
+        #expect(step.count == 1)
+    }
+
+    @Test func theDailyHundredIstighfarIsInTheMorningOnly() {
+        #expect(allSteps.filter { $0.text == "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ" }.map(\.id) == ["morning-23-istighfar"])
+    }
+
+    @Test(arguments: ["morning-14-raditu", "evening-14-raditu"])
+    func theAbuDawudPageFollowsThePrintedBook(id: String) throws {
+        let source = try #require(allSteps.first { $0.id == id }?.source)
+        #expect(source.ar.contains("أبو داود 4/ 318"))
     }
 
     @Test func reminderPhrasesAreShortStepsFromTheSets() {
