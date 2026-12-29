@@ -99,6 +99,8 @@ def small_plan():
         "VOWELS": {},
         "SOURCES": {},
         "PRINTED": {},
+        "PRINTED_APPROVALS": (),
+        "PRINTED_LIMITS": (),
         "SURAH_NAMES": {},
     }
 
@@ -377,6 +379,14 @@ class Decisions(unittest.TestCase):
             with self.assertRaisesRegex(bc.ContentError, "more than sukun"):
                 bc.as_printed("لَهُ الحَمْدُ", wrong)
 
+    def test_the_printed_text_may_add_a_colon_and_nothing_else(self):
+        text = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ"
+        printed = "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ"
+        self.assertEqual(nfc(bc.as_printed(text, printed)), nfc(printed))
+        for mark in ("؛", ";", "-", "!", "؟", "«", "\u0670", "\u0640", " "):
+            with self.subTest(mark), self.assertRaisesRegex(bc.ContentError, "more than sukun"):
+                bc.as_printed(text, printed.replace(":", mark))
+
     def test_a_decision_on_an_unknown_step_is_refused(self):
         with mock.patch.object(bc, "REMOVED", ("morning-99-none",)):
             with self.assertRaisesRegex(bc.ContentError, "unknown steps"):
@@ -468,6 +478,29 @@ class CommittedPage(unittest.TestCase):
             self.assertNotIn("4/ 418", facts)
         self.assertIn('id="morning-23-istighfar"', self.page)
         self.assertNotIn("evening-20-istighfar", self.page)
+
+    def test_the_approved_morning_and_evening_points_are_on_the_page(self):
+        section = self.part('id="printed"', '<h2 id="changes"')
+        self.assertIn("29 ديسمبر 2026", section)
+        for page in ("ص 57 إلى 67", "ص 58", "ص 61", "ص 62", "ص 63", "ص 64", "ص 66"):
+            self.assertIn(page, section)
+        for word in (
+            "وَخَيْرَ", "عَلَيْهِ تَوَكَّلْتُ", "بَيْنِ", "السَّمَاءِ", "الْمُشْرِكِينَ", "بألف صغيرة",
+        ):
+            self.assertIn(nfc(word), nfc(section))
+        for number in (7, 10):
+            self.assertIn("قرار لاحق، 29 ديسمبر 2026", self.part(f'id="p{number}"', "</article>"))
+        for time in ("morning", "evening"):
+            self.assertIn(nfc("شَأْنِيَ كُلَّهُ"), nfc(self.part(f'id="{time}-15-ya-hayy"', "<dl")))
+            for step, source in (
+                ("5-bika", "البخاري في الأدب المفرد برقم 1199 والتّرمذي 5/ 466"),
+                ("9-afini", "والبخاري في الأدب المفرد برقم 701"),
+                ("11-afiyah", "أبو داود برقم 5074 وابن ماجه برقم 3871"),
+                ("12-alim-ghayb", "التّرمذي برقم 3392 وأبو داود برقم 5067"),
+                ("13-bismillah", "وابن ماجه برقم 3869 وأحمد برقم 446"),
+                ("19-tahlil-10", "أحمد برقم 8719 والنسائي في عمل اليوم والليلة برقم 24"),
+            ):
+                self.assertIn(source, self.part(f'id="{time}-{step}"', "</dl>"))
 
     def test_every_step_without_a_second_copy_is_in_point_4(self):
         point = self.part('id="p4"', "</article>")

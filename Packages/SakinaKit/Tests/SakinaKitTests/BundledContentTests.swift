@@ -5,7 +5,7 @@ import Testing
 
 struct BundledContentTests {
     @Test(arguments: [
-        ("adhkar", "26dc6c40520570260922a3cd7c2b628cb8940cdcbe892bd9bbe60014921b6452"),
+        ("adhkar", "110e2173082d7409b44c32f50edab09fbab668d457296fb7794b15b42babe118"),
         ("quran-pages", "68feca149095f2d4b68962a3f59e2a198acb47d0612968f178229f52cba0c297"),
         ("recitations", "3aebca4b2457fbd0dad351d93038347a7135d731aedc9e7e8daa2ca73b1e9ab3"),
         ("stations", "b9a4599f3fe8fd210c412df3967350426435a4b89a9052b9134b6f78c3d1582b"),
