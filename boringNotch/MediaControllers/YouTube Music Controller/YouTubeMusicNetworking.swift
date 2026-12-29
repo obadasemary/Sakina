@@ -135,13 +135,13 @@ actor YouTubeMusicWebSocketClient {
     private var task: URLSessionWebSocketTask?
     private let session: URLSession
     private let onMessage: @Sendable (Data) async -> Void
-    private let onDisconnect: @Sendable () async -> Void
+    private let onDisconnect: @Sendable (YouTubeMusicWebSocketClient) async -> Void
     
     var isConnected: Bool { task != nil }
     
     init(
         onMessage: @escaping @Sendable (Data) async -> Void,
-        onDisconnect: @escaping @Sendable () async -> Void,
+        onDisconnect: @escaping @Sendable (YouTubeMusicWebSocketClient) async -> Void,
         session: URLSession = .shared
     ) {
         self.onMessage = onMessage
@@ -190,7 +190,7 @@ actor YouTubeMusicWebSocketClient {
             }
         }
         task = nil
-        await onDisconnect()
+        await onDisconnect(self)
     }
 }
 

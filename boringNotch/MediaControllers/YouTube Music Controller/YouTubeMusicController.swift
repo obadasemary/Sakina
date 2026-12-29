@@ -49,8 +49,10 @@ final class YouTubeMusicController: MediaControllerProtocol {
     private let authManager: YouTubeMusicAuthManager
     private var webSocketClient: YouTubeMusicWebSocketClient?
     
-    private var updateTimer: Timer?
+    private var updateTask: Task<Void, Never>?
     private var appStateObserver: Task<Void, Never>?
+    private var reconnectTask: Task<Void, Never>?
+    private var isConnecting = false
     private var reconnectDelay: TimeInterval = 1.0
     
     // MARK: - Initialization
@@ -63,6 +65,16 @@ final class YouTubeMusicController: MediaControllerProtocol {
         
         Task {
             await initializeIfAppActive()
+        }
+    }
+
+    deinit {
+        appStateObserver?.cancel()
+        reconnectTask?.cancel()
+        updateTask?.cancel()
+        artworkFetchTask?.cancel()
+        if let webSocketClient {
+            Task { await webSocketClient.disconnect() }
         }
     }
     
@@ -168,48 +180,51 @@ final class YouTubeMusicController: MediaControllerProtocol {
         }
     }
     
+    @MainActor
     private func handleAppLaunched(_ notification: Notification) async {
         guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
               app.bundleIdentifier == configuration.bundleIdentifier else {
             return
         }
         
+        reconnectTask?.cancel()
+        reconnectDelay = configuration.reconnectDelay.lowerBound
         await initializeIfAppActive()
     }
     
+    @MainActor
     private func handleAppTerminated(_ notification: Notification) async {
         guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
               app.bundleIdentifier == configuration.bundleIdentifier else {
             return
         }
         
-        Task { @MainActor in
-            stopPeriodicUpdates()
-            appStateObserver?.cancel()
-        }
-        
-        Task {
-            await webSocketClient?.disconnect()
-            webSocketClient = nil
-        }
-        
+        reconnectTask?.cancel()
+        stopPeriodicUpdates()
+        let client = webSocketClient
+        webSocketClient = nil
         resetPlaybackState()
+        await client?.disconnect()
     }
     
+    @MainActor
     private func initializeIfAppActive() async {
-        guard isActive() else { return }
+        guard isActive(), !isConnecting, webSocketClient == nil else { return }
+        isConnecting = true
+        defer { isConnecting = false }
         
         do {
             let token = try await authManager.authenticate()
             await setupWebSocketIfPossible(token: token)
-            await startPeriodicUpdates()
+            startPeriodicUpdates()
             await updatePlaybackInfo()
         } catch {
             print("[YouTubeMusicController] Failed to initialize: \(error)")
-            await scheduleReconnect()
+            scheduleReconnect()
         }
     }
     
+    @MainActor
     private func setupWebSocketIfPossible(token: String) async {
         guard let wsURL = WebSocketURLBuilder.buildURL(from: configuration.baseURL) else {
             print("[YouTubeMusicController] Failed to build WebSocket URL")
@@ -218,21 +233,21 @@ final class YouTubeMusicController: MediaControllerProtocol {
         
         let client = YouTubeMusicWebSocketClient(
             onMessage: { [weak self] data in
+                await self?.stopPolling()
                 await self?.handleWebSocketMessage(data)
             },
-            onDisconnect: { [weak self] in
-                await self?.handleWebSocketDisconnect()
+            onDisconnect: { [weak self] client in
+                await self?.handleWebSocketDisconnect(of: client)
             }
         )
         
         do {
-            try await client.connect(to: wsURL, with: token)
             webSocketClient = client
-            stopPeriodicUpdates() // WebSocket will provide real-time updates
-            reconnectDelay = configuration.reconnectDelay.lowerBound
+            try await client.connect(to: wsURL, with: token)
         } catch {
             print("[YouTubeMusicController] WebSocket connection failed: \(error)")
-            await scheduleReconnect()
+            webSocketClient = nil
+            scheduleReconnect()
         }
     }
     
@@ -302,36 +317,54 @@ final class YouTubeMusicController: MediaControllerProtocol {
         }
     }
     
-    private func handleWebSocketDisconnect() async {
-        webSocketClient = nil
-        await startPeriodicUpdates() // Fallback to polling
-        await scheduleReconnect()
+    @MainActor
+    private func stopPolling() {
+        guard webSocketClient != nil else { return }
+        stopPeriodicUpdates() // WebSocket will provide real-time updates
+        reconnectDelay = configuration.reconnectDelay.lowerBound
     }
     
-    private func scheduleReconnect() async {
-        try? await Task.sleep(for: .seconds(reconnectDelay))
-        reconnectDelay = min(reconnectDelay * 2, configuration.reconnectDelay.upperBound)
-        
-        if isActive() {
+    @MainActor
+    private func handleWebSocketDisconnect(of client: YouTubeMusicWebSocketClient) {
+        guard webSocketClient === client else { return }
+        webSocketClient = nil
+        startPeriodicUpdates() // Fallback to polling
+        scheduleReconnect()
+    }
+    
+    @MainActor
+    private func scheduleReconnect() {
+        let delay = reconnectDelay
+        reconnectDelay = min(delay * 2, configuration.reconnectDelay.upperBound)
+        reconnectTask?.cancel()
+        reconnectTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled, let self else { return }
+            reconnectTask = nil
             await initializeIfAppActive()
         }
     }
     
-    private func startPeriodicUpdates() async {
+    @MainActor
+    private func startPeriodicUpdates() {
         guard isActive() && webSocketClient == nil else { return }
         
         stopPeriodicUpdates()
         
-        updateTimer = Timer.scheduledTimer(withTimeInterval: configuration.updateInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor in
+        let interval = configuration.updateInterval
+        updateTask = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(interval))
+                guard !Task.isCancelled else { return }
                 await self?.updatePlaybackInfo()
             }
         }
     }
     
+    @MainActor
     private func stopPeriodicUpdates() {
-        updateTimer?.invalidate()
-        updateTimer = nil
+        updateTask?.cancel()
+        updateTask = nil
     }
 
     func pollPlaybackState() async {

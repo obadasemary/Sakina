@@ -98,7 +98,7 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
         MRMediaRemoteSetRepeatModeFunction = unsafeBitCast(
             MRMediaRemoteSetRepeatModePointer, to: (@convention(c) (Int) -> Void).self)
 
-        Task { await setupNowPlayingObserver() }
+        startStream()
     }
 
     deinit {
@@ -179,21 +179,42 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
     }
     
     // MARK: - Setup Methods
-    private func setupNowPlayingObserver() async {
+    private func startStream() {
+        streamTask = Task { [weak self] in
+            var restarts = HelperRestarts()
+            while !Task.isCancelled {
+                guard let output = await self?.startHelper() else { return }
+                let start = ContinuousClock.now
+                await output.readJSONLines(as: NowPlayingUpdate.self) { [weak self] update in
+                    await self?.handleAdapterUpdate(update)
+                }
+                guard !Task.isCancelled else { return }
+                guard let pause = restarts.pause(afterRunning: .now - start) else {
+                    NSLog("The now playing helper keeps stopping, so it is not started again")
+                    return
+                }
+                NSLog("The now playing helper stopped and starts again in \(pause)")
+                try? await Task.sleep(for: pause)
+            }
+        }
+    }
+
+    private func startHelper() async -> JSONLinesPipeHandler? {
         let process = Process()
         guard
             let scriptURL = Bundle.main.url(forResource: "mediaremote-adapter", withExtension: "pl"),
             let frameworkPath = Bundle.main.privateFrameworksPath?.appending("/MediaRemoteAdapter.framework")
         else {
             assertionFailure("Could not find mediaremote-adapter.pl script or framework path")
-            return
+            return nil
         }
         
         process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
         process.arguments = [scriptURL.path, frameworkPath, "stream", "--micros", "--end-with-stdin"]
         
         let pipeHandler = JSONLinesPipeHandler()
-        process.standardOutput = await pipeHandler.getPipe()
+        let output = await pipeHandler.getPipe()
+        process.standardOutput = output
 
         let input = Pipe()
         let lifeline = input.fileHandleForWriting
@@ -201,20 +222,18 @@ final class NowPlayingController: ObservableObject, MediaControllerProtocol {
             NSLog("Failed to set close-on-exec on the now playing helper's input: \(String(cString: strerror(errno)))")
         }
         process.standardInput = input
+
+        try? helperLifeline?.close()
         helperLifeline = lifeline
-        
         self.process = process
 
         do {
             try process.run()
-            streamTask = Task { [weak self] in
-                await pipeHandler.readJSONLines(as: NowPlayingUpdate.self) { [weak self] update in
-                    await self?.handleAdapterUpdate(update)
-                }
-            }
         } catch {
-            assertionFailure("Failed to launch mediaremote-adapter.pl: \(error)")
+            NSLog("Failed to launch mediaremote-adapter.pl: \(error)")
+            try? output.fileHandleForWriting.close()
         }
+        return pipeHandler
     }
 
     // MARK: - Update Methods

@@ -87,14 +87,7 @@ struct MacFocusPicker: View {
                 Text("To hear it in one Focus only, add Sakina to that Focus's allowed apps in System Settings, Focus.")
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
-            guard isSettings(notification) else { return }
-            isWindowOpen = false
-        }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { notification in
-            guard isSettings(notification) else { return }
-            isWindowOpen = true
-        }
+        .trackingSettingsWindow($isWindowOpen)
         .task(id: quietsAdhan && isWindowOpen) {
             focus = nil
             guard quietsAdhan, isWindowOpen else { return }
@@ -114,10 +107,6 @@ struct MacFocusPicker: View {
                 Text("After you allow it, restart Sakina.")
             }
         }
-    }
-
-    private func isSettings(_ notification: Notification) -> Bool {
-        notification.object as? NSWindow === SettingsWindowController.shared.window
     }
 
     private var note: LocalizedStringKey {

@@ -360,8 +360,8 @@ final class QuranPlayer: MediaControllerProtocol {
         saveTask = Task { [weak self] in
             while true {
                 try? await Task.sleep(for: Self.savePause, tolerance: .seconds(3))
-                guard !Task.isCancelled else { return }
-                self?.savePlace()
+                guard !Task.isCancelled, let self else { return }
+                savePlace()
             }
         }
     }
