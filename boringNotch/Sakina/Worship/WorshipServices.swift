@@ -66,7 +66,7 @@ final class WorshipServices {
         NotificationCenter.default.observe(.NSSystemClockDidChange, for: self) { $0.update() }
         PrayerLocationProvider.onChange(for: self) { $0.update() }
         preferencesTask = Task { [weak self] in
-            for await _ in Defaults.updates(.prayerPreferences, initial: false) {
+            for await _ in Defaults.updates([.prayerPreferences, .hijriDayOffset], initial: false) {
                 self?.update()
             }
         }

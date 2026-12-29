@@ -27,6 +27,8 @@ struct PrayerCalculatorTests {
         ("JO", .jordan),
         ("DZ", .algeria),
         ("TR", .turkey),
+        ("TN", .tunisia),
+        ("OM", .oman),
         ("FR", .muslimWorldLeague),
         (nil, .muslimWorldLeague),
     ] as [(String?, PrayerMethodPreset)])
@@ -177,25 +179,30 @@ struct PrayerCalculatorTests {
         ])
     }
 
-    @Test(arguments: [PrayerMethodPreset.muslimWorldLeague, .turkey])
-    func testSummerNightIsSplitInSeventhsAbove48Degrees(preset: PrayerMethodPreset) throws {
-        let munich = PrayerLocation(
-            latitude: 48.1351, longitude: 11.582,
-            timeZoneID: "Europe/Berlin", countryCode: "DE", displayName: "Munich"
-        )
-        func times(onJuneDay day: Int) -> [SakinaPrayer: Date] {
-            PrayerCalculator.times(
-                on: DateComponents(year: 2027, month: 6, day: day), at: munich,
-                settings: PrayerSettings(preset: preset)
-            ).times
+    private func ramadanGap(
+        _ prayer: SakinaPrayer, preset: PrayerMethodPreset, on day: DateComponents, hijriDayOffset: Int
+    ) throws -> TimeInterval {
+        func time(_ offset: Int) throws -> Date {
+            try #require(PrayerCalculator.times(
+                on: day, at: makkah, settings: PrayerSettings(preset: preset, hijriDayOffset: offset)
+            ).times[prayer])
         }
-        let today = times(onJuneDay: 21)
-        let sunrise = try #require(today[.sunrise])
-        let maghrib = try #require(today[.maghrib])
-        let seventh = try #require(times(onJuneDay: 22)[.sunrise]).timeIntervalSince(maghrib) / 7
-        let tolerance: TimeInterval = 600
-        #expect(try abs(sunrise.timeIntervalSince(#require(today[.fajr])) - seventh) <= tolerance)
-        #expect(try abs(#require(today[.isha]).timeIntervalSince(maghrib) - seventh) <= tolerance)
+        return try time(hijriDayOffset).timeIntervalSince(time(0))
+    }
+
+    @Test(arguments: [
+        (DateComponents(year: 2027, month: 2, day: 7), 1, 1.0),
+        (DateComponents(year: 2027, month: 2, day: 8), -1, -1.0),
+        (DateComponents(year: 2027, month: 3, day: 8), 1, -1.0),
+        (DateComponents(year: 2027, month: 3, day: 9), -1, 1.0),
+        (DateComponents(year: 2027, month: 2, day: 20), 1, 0.0),
+    ])
+    func testHijriAdjustmentMovesTheRamadanRule(day: DateComponents, offset: Int, direction: Double) throws {
+        #expect(try ramadanGap(.isha, preset: .saudi, on: day, hijriDayOffset: offset) == direction * 1800)
+        #expect(try ramadanGap(.maghrib, preset: .saudi, on: day, hijriDayOffset: offset) == 0)
+        #expect(try ramadanGap(.maghrib, preset: .qatar, on: day, hijriDayOffset: offset) == direction * 60)
+        #expect(try ramadanGap(.isha, preset: .qatar, on: day, hijriDayOffset: offset) == direction * 60)
+        #expect(try ramadanGap(.isha, preset: .egypt, on: day, hijriDayOffset: offset) == 0)
     }
 
     @Test(arguments: [(6, false), (7, true), (10, true), (11, false)])

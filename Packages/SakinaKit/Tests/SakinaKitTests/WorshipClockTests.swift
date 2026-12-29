@@ -83,6 +83,27 @@ struct WorshipClockTests {
         #expect(try clock.times(at: time(.fajr, 15))?.day.day == 15)
     }
 
+    @Test func beforeFajrTheShownFajrIsTheComingOne() throws {
+        let now = try date("2027-01-15 00:30")
+        let shown = try #require(clock.shownTimes(at: now))
+        #expect(try shown[.fajr] == time(.fajr, 15))
+        #expect(try shown.filter { $0.key != .fajr } == #require(clock.times(at: now)).times.filter { $0.key != .fajr })
+        #expect(clock.day(at: now).id == "2027-01-14")
+        #expect(clock.openPrayers(at: now).contains(.fajr))
+    }
+
+    @Test(arguments: ["2027-01-14 23:59", "2027-01-15 05:22", "2027-01-15 13:00"])
+    func afterFajrTheShownTimesAreTheDaysOwn(now: String) throws {
+        #expect(try clock.shownTimes(at: date(now)) == clock.times(at: date(now))?.times)
+    }
+
+    @Test func theShownFajrFollowsTheClockChange() throws {
+        let night = try date("2027-10-29 01:30")
+        let shown = try #require(clock.shownTimes(at: night)?[.fajr])
+        #expect(shown == scheduler.next(after: night)?.time)
+        #expect(unlocated.shownTimes(at: night) == nil)
+    }
+
     @Test func opensTheRightSet() throws {
         let asr = try time(.asr, 15)
         #expect(try clock.openingSet(at: time(.fajr, 15)) == .morning)

@@ -49,6 +49,14 @@ public struct WorshipClock: Sendable {
         return today
     }
 
+    public func shownTimes(at now: Date) -> [SakinaPrayer: Date]? {
+        guard let scheduler, var shown = times(at: now)?.times else { return nil }
+        if let coming = scheduler.times(onDayOf: now).times[.fajr], now < coming {
+            shown[.fajr] = coming
+        }
+        return shown
+    }
+
     public func openPrayers(at now: Date) -> Set<SakinaPrayer> {
         Set(passedPrayers(at: now).keys)
     }

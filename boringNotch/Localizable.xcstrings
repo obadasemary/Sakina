@@ -6855,6 +6855,22 @@
         }
       }
     },
+    "Oman" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عُمان"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oman"
+          }
+        }
+      }
+    },
     "On battery" : {
       "localizations" : {
         "ar" : {
@@ -9618,6 +9634,22 @@
         }
       }
     },
+    "This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تضيف هذه الطريقة دقائق احتياط بعد الغروب، لذلك قد يتقدّم المغرب عدة دقائق عن موعده الرسمي في البلاد التي ليست لها طريقة خاصة. قارنه بالتقويم الرسمي في بلدك، وعدّل الدقائق هنا إذا لزم."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed."
+          }
+        }
+      }
+    },
     "This part can't be read right now." : {
       "localizations" : {
         "ar" : {
@@ -9854,6 +9886,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tools"
+          }
+        }
+      }
+    },
+    "Tunisia" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تونس"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunisia"
           }
         }
       }

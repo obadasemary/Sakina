@@ -1,7 +1,7 @@
 import Adhan
 
 public enum PrayerMethodPreset: String, CaseIterable, Codable, Sendable {
-    case egypt, saudi, kuwait, qatar, uae, jordan, algeria, turkey, muslimWorldLeague
+    case egypt, saudi, kuwait, qatar, uae, jordan, algeria, tunisia, oman, turkey, muslimWorldLeague
 
     public static func forCountry(_ isoCode: String?) -> PrayerMethodPreset {
         switch isoCode?.uppercased() {
@@ -12,6 +12,8 @@ public enum PrayerMethodPreset: String, CaseIterable, Codable, Sendable {
         case "AE": .uae
         case "JO": .jordan
         case "DZ": .algeria
+        case "TN": .tunisia
+        case "OM": .oman
         case "TR": .turkey
         default: .muslimWorldLeague
         }
@@ -39,6 +41,14 @@ public enum PrayerMethodPreset: String, CaseIterable, Codable, Sendable {
             Self.custom(fajrAngle: 18, ishaAngle: 17),
             by: PrayerAdjustments(maghrib: 3),
             rounding: .up
+        )
+        case .tunisia: Self.adjusted(
+            Self.custom(fajrAngle: 18, ishaAngle: 18),
+            by: PrayerAdjustments(fajr: -1, dhuhr: 7, maghrib: 3, isha: 1)
+        )
+        case .oman: Self.adjusted(
+            Self.custom(fajrAngle: 18, ishaAngle: 18),
+            by: PrayerAdjustments(dhuhr: 5, asr: 5, maghrib: 6, isha: 1)
         )
         case .turkey: CalculationMethod.turkey.params
         case .muslimWorldLeague: CalculationMethod.muslimWorldLeague.params

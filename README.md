@@ -23,19 +23,21 @@ Sakina can update itself. To look for a new version, choose "Check for Updates�
 - "During a macOS Focus" lets you choose: play the adhan, as at first, or show it in the notch without sound. Only the second choice makes macOS ask whether Sakina may see your Focus, and if Sakina cannot tell, the adhan plays. To hear it in one Focus only, such as Work, add Sakina to the allowed apps of that Focus in System Settings. A prayer you set to a silent alert or to nothing stays that way.
 - The adhan plays only while Sakina is open and your Mac is awake. If a prayer starts while the Mac is asleep, the notch shows it without sound when the Mac wakes. To open Sakina after a restart, turn on "Launch at login" in Settings.
 - Times are calculated on your Mac. Use your location, or choose a city from the list, which covers Arab League countries and Turkey. If you use your location, it is sent to Apple to look up the city name.
-- The calculation method follows your country, or you can choose one yourself: Egypt, Saudi Arabia, Kuwait, Qatar, the United Arab Emirates, Jordan, Algeria, Turkey or Muslim World League. You can also use the Hanafi Asr and adjust each prayer by up to 30 minutes.
+- The calculation method follows your country, or you can choose one yourself: Egypt, Saudi Arabia, Kuwait, Qatar, the United Arab Emirates, Jordan, Algeria, Tunisia, Oman, Turkey or Muslim World League. You can also use the Hanafi Asr and adjust each prayer by up to 30 minutes.
 
 ### Accuracy
 
-The times were compared with official timetables for selected cities in Egypt, Saudi Arabia, Qatar, the United Arab Emirates, Jordan, Algeria and Turkey. Known limits:
+The times were compared with official timetables for selected cities in Egypt, Saudi Arabia, Qatar, the United Arab Emirates, Jordan, Algeria, Tunisia, Oman and Turkey. Known limits:
 
 - Kuwait has not been checked against an official timetable.
 - Egypt was checked for Cairo and Aswan only, Qatar for Doha only, Jordan for Amman only, and Algeria for Algiers and Adrar only.
 - In Al Ain, sunrise can be shown 2 minutes late. Sakina calculates for the place where you are, while an official table can cover a whole region, so times away from the main cities can differ by several minutes. In Qatar the difference from the Doha table reaches 5 minutes in the far west.
 - In Dubai, Maghrib was 1 minute early on 4 of the 13 days compared.
 - In Saudi Arabia, 6 of the 6,570 days checked (18 cities, all of 2027) have a prayer shown 2 minutes early.
-- Countries without a method of their own use Muslim World League, which has not been checked against their official times.
-- Above about 48°N, summer Fajr and Isha are estimates.
+- Tunisia was checked for all of 2027 in Tunis only, where Asr can be 2 minutes off. The official Tunisian table has no sunrise. On the few days checked elsewhere, Maghrib was up to 3 minutes early and Fajr up to 5 minutes late around Le Kef, and Maghrib up to 2 minutes early around Tataouine.
+- Oman was checked for all of 2027 in Muscat only. Isha was 2 minutes late on 2 days, and Maghrib 1 minute early on 1 day.
+- Countries without a method of their own use Muslim World League, which has not been checked against their official times. It adds no safety minutes after sunset, so Maghrib there can be several minutes earlier than the official time. Compare it with your local timetable, and adjust the minutes in Settings if needed.
+- Far from the equator, from about 48° (a little less with some methods), there are days around midsummer when the sky never gets dark enough to mark Fajr or Isha. On those days only, the two are estimates: a share of the night taken from the method's angle, such as 18/60 of the night before sunrise for Fajr. This is one estimate among several, and your mosque may follow another. When these days begin and end, Fajr and Isha can each move by about an hour and a half from one day to the next. In the weeks around them both come close to the middle of the night: in London, Berlin, Oslo and Paris, Fajr was up to about two and a half hours before the Diyanet table, and Isha up to about two and a half hours after it.
 
 ## Worship
 

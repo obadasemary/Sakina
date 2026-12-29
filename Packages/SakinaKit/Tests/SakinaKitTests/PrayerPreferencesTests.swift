@@ -40,6 +40,11 @@ struct PrayerPreferencesTests {
         )
     }
 
+    @Test func hijriAdjustmentReachesTheSettings() {
+        let settings = PrayerPreferences().settings(forCountry: "SA", hijriDayOffset: -1)
+        #expect(settings == PrayerSettings(preset: .saudi, hijriDayOffset: -1))
+    }
+
     @Test func automaticMethodReturnsAfterAChoiceIsCleared() {
         var preferences = PrayerPreferences(chosenPreset: .kuwait)
         preferences.chosenPreset = nil

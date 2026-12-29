@@ -20,11 +20,12 @@ public struct PrayerPreferences: Codable, Equatable, Sendable {
         offsetsMinutes = try values.decode([SakinaPrayer: Int].self, forKey: .offsetsMinutes)
     }
 
-    public func settings(forCountry isoCode: String?) -> PrayerSettings {
+    public func settings(forCountry isoCode: String?, hijriDayOffset: Int = 0) -> PrayerSettings {
         PrayerSettings(
             preset: chosenPreset ?? .forCountry(isoCode),
             hanafiAsr: hanafiAsr,
-            offsetsMinutes: offsetsMinutes
+            offsetsMinutes: offsetsMinutes,
+            hijriDayOffset: hijriDayOffset
         )
     }
 }

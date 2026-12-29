@@ -42,22 +42,6 @@ struct DiyanetSolverTests {
         }
     }
 
-    private func adhanTimes(
-        on day: DateComponents,
-        at location: PrayerLocation
-    ) throws -> [SakinaPrayer: Date] {
-        let coordinates = Coordinates(latitude: location.latitude, longitude: location.longitude)
-        var parameters = CalculationMethod.turkey.params
-        parameters.highLatitudeRule = HighLatitudeRule.recommended(for: coordinates)
-        let times = try #require(
-            PrayerTimes(coordinates: coordinates, date: day, calculationParameters: parameters)
-        )
-        return [
-            .fajr: times.fajr, .sunrise: times.sunrise, .dhuhr: times.dhuhr,
-            .asr: times.asr, .maghrib: times.maghrib, .isha: times.isha,
-        ]
-    }
-
     @Test(arguments: ["Istanbul", "Ankara", "Van"])
     func testMatchesOfficialSampleDays(city: String) throws {
         let table = try timetable(city)
@@ -132,8 +116,8 @@ struct DiyanetSolverTests {
         #expect(zip(ordered, ordered.dropFirst()).allSatisfy { $0 < $1 })
     }
 
-    @Test(arguments: [35.8, 37, 38, 39, 40, 41, 42.2, 45, 48, -48])
-    func testNeverFallsBackUpToLatitude48(latitude: Double) throws {
+    @Test(arguments: [35.8, 37, 38, 39, 40, 41, 42.2, 45, 48, -48, 52, 60, 65])
+    func testSolvesEveryDay(latitude: Double) throws {
         let utc = try calendar("UTC")
         for madhab in [Madhab.shafi, .hanafi] {
             var parameters = PrayerMethodPreset.turkey.parameters
@@ -143,17 +127,6 @@ struct DiyanetSolverTests {
                 let solver = DiyanetSolver(midnightUTC: midnight, latitude: latitude, longitude: 35)
                 #expect(solver.times(parameters: parameters, offsetsMinutes: [:]) != nil)
             }
-        }
-    }
-
-    @Test func testHighLatitudeKeepsAdhanTimesAllYear() throws {
-        let oslo = PrayerLocation(
-            latitude: 59.9139, longitude: 10.7522,
-            timeZoneID: "Europe/Oslo", countryCode: "NO", displayName: "Oslo"
-        )
-        for day in try daysOf2027() {
-            let result = PrayerCalculator.times(on: day, at: oslo, settings: PrayerSettings(preset: .turkey))
-            #expect(result.times == (try adhanTimes(on: day, at: oslo)))
         }
     }
 

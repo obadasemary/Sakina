@@ -86,6 +86,12 @@ struct PrayerSettingsView: View {
             }
         } header: {
             Text("Calculation")
+        } footer: {
+            if (preferences.chosenPreset ?? automaticPreset) == .muslimWorldLeague {
+                Text("This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -181,6 +187,8 @@ extension PrayerMethodPreset {
         case .uae: String(localized: "United Arab Emirates")
         case .jordan: String(localized: "Jordan")
         case .algeria: String(localized: "Algeria")
+        case .tunisia: String(localized: "Tunisia")
+        case .oman: String(localized: "Oman")
         case .turkey: String(localized: "Diyanet (Turkey)")
         case .muslimWorldLeague: String(localized: "Muslim World League")
         }
