@@ -26,7 +26,8 @@ SPARKLE_BIN=build/dd/SourcePackages/artifacts/sparkle/Sparkle/bin
 gh secret set SPARKLE_PRIVATE_KEY --repo obadasemary/Sakina < ~/Desktop/sparkle.key
 ```
 
-6. Move `sakina.p12`, its password and `sparkle.key` to a password manager, then delete both files from the Desktop. If the Sparkle key is lost, installed copies may no longer accept updates.
+6. The sixth secret, `PROVISIONING_PROFILE_BASE64`, is for [the Focus setting](#the-focus-setting).
+7. Move `sakina.p12`, its password and `sparkle.key` to a password manager, then delete both files from the Desktop. If the Sparkle key is lost, installed copies may no longer accept updates.
 
 ## Each release
 
@@ -57,13 +58,14 @@ Do not delete that repository or the copy, because people who still have 0.1.4 o
 
 ## The Focus setting
 
-"Quiet the adhan during macOS Focus" is not in releases yet. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.
+"During a macOS Focus" is in releases from 0.1.7. The adhan plays unless the user chooses "Show it without sound", and only that choice needs the Focus permission. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.
 
-- A release tag builds without the entitlement and the profile, as before.
-- A trial can include them. Run the Release workflow by hand with `adhan_focus` turned on. It reads the profile from the secret `PROVISIONING_PROFILE_BASE64`, which was added on 2026-12-26. Xcode builds and signs the app as usual, then `add_focus.sh` puts the profile in and signs the app again with the entitlement. Xcode cannot do this itself, because it made the profile and refuses its own profiles when the signing is manual.
-- `verify.sh` stops the build when the two do not match. With the setting, the entitlement must be in the signature, and the profile must be for this app, this team and the certificate that signed it. Without the setting, neither may be there.
+- A release tag always includes the entitlement and the profile. The profile comes from the secret `PROVISIONING_PROFILE_BASE64`, which was added on 2026-12-26. If it is missing, or does not fit the app, the team or the certificate, `read_profile.sh` stops the run before the build, and nothing is published.
+- A trial includes them too, unless `adhan_focus` is turned off.
+- Xcode builds and signs the app as usual, then `add_focus.sh` puts the profile in and signs the app again with the entitlement. Xcode cannot do this itself, because it made the profile and refuses its own profiles when the signing is manual.
+- `verify.sh` checks the finished app again and stops the run when the two do not match. With the setting, the entitlement must be in the signature, and the profile must be for this app, this team and the certificate that signed it. Without the setting, neither may be there, and a release tag may not be built that way.
 
-macOS refuses to open an app whose entitlement and profile do not match, so open a trial build once before the setting goes into a release. The checks are in the [phase 8 plan](superpowers/plans/2026-12-24-sakina-phase8-release.md). After they pass, change `if: inputs.adhan_focus` in `release.yml` so tags include the profile too.
+macOS refuses to open an app whose entitlement and profile do not match. So after any change to the certificate, the profile or this signing, open a trial build once on a Mac before you push the tag.
 
 The profile lists the certificate that expires on 2028-01-23. When you renew the certificate, make a new Developer ID profile for `io.github.obadasemary.sakina` that lists it, then replace the secret:
 

@@ -10,9 +10,9 @@ on:
         description: 'Version for a trial build, such as 0.1.0. Nothing is published.'
         required: true
       adhan_focus:
-        description: 'Include the setting that quiets the adhan during macOS Focus. For trials only.'
+        description: 'Include the setting that quiets the adhan during macOS Focus, as releases do.'
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -110,18 +110,15 @@ jobs:
           }
 
       - name: Read the Focus profile
-        if: inputs.adhan_focus
         env:
           PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          TRIAL_WITH_FOCUS: ${{ inputs.adhan_focus }}
         run: |
           set -euo pipefail
-          [[ -n "$PROVISIONING_PROFILE_BASE64" ]] || {
-            echo "::error::The repository secret PROVISIONING_PROFILE_BASE64 is missing. See docs/release.md."
-            exit 1
-          }
-          PROFILE="$RUNNER_TEMP/Sakina.provisionprofile"
-          printf '%s' "$PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE"
-          echo "PROVISIONING_PROFILE=$PROFILE" >> "$GITHUB_ENV"
+          CERTIFICATE="$RUNNER_TEMP/signing-certificate.der"
+          security find-certificate -c "Developer ID Application" -p "$RUNNER_TEMP/release.keychain-db" \
+            | openssl x509 -outform der -out "$CERTIFICATE"
+          scripts/release/read_profile.sh "$RUNNER_TEMP/Sakina.provisionprofile" "$CERTIFICATE" >> "$GITHUB_ENV"
 
       - name: Build, sign and notarize
         env:

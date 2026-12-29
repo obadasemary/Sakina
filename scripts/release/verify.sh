@@ -25,6 +25,8 @@ expect() {
   [[ "$2" == "$3" ]] || fail "$1 is '$2', expected '$3'"
 }
 
+[[ "${GITHUB_EVENT_NAME:-}" != push || "$ADHAN_FOCUS" == yes ]] || fail "A release must include the Focus setting"
+
 expect "Bundle identifier" "$(plist_value CFBundleIdentifier)" "io.github.obadasemary.sakina"
 expect "Version" "$(plist_value CFBundleShortVersionString)" "$VERSION"
 expect "Build number" "$(plist_value CFBundleVersion)" "$BUILD_NUMBER"
