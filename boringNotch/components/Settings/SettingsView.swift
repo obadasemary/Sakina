@@ -10,6 +10,7 @@ import Defaults
 import EventKit
 import KeyboardShortcuts
 import LaunchAtLogin
+import SakinaKit
 import Sparkle
 import SwiftUI
 import SwiftUIIntrospect
@@ -1369,10 +1370,11 @@ struct Appearance: View {
                             }
 
                             Button {
+                                guard let address = ShortcutTiles.link(from: url) else { return }
                                 let visualizer: CustomVisualizer = .init(
                                     UUID: UUID(),
                                     name: name,
-                                    url: URL(string: url)!,
+                                    url: address,
                                     speed: speed
                                 )
 
@@ -1386,6 +1388,7 @@ struct Appearance: View {
                                     .frame(maxWidth: .infinity, alignment: .center)
                             }
                             .buttonStyle(BorderedProminentButtonStyle())
+                            .disabled(ShortcutTiles.link(from: url) == nil)
                         }
                     }
                     .textFieldStyle(RoundedBorderTextFieldStyle())

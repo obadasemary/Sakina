@@ -7,6 +7,7 @@
 
 import Foundation
 import AppKit
+import SakinaKit
 import UniformTypeIdentifiers
 
 enum TempFileType {
@@ -100,13 +101,8 @@ class TemporaryFileStorageService {
             let dirURL = tempDir.appendingPathComponent(uuid, isDirectory: true)
             let fileURL = dirURL.appendingPathComponent(filename)
             
-            let weblocContent = createWeblocContent(for: url)
-            guard let data = weblocContent.data(using: String.Encoding.utf8) else {
-                print("❌ Failed to create webloc data")
-                return nil
-            }
-            
             do {
+                let data = try WeblocFile.data(for: url)
                 try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
                 try data.write(to: fileURL)
                 return fileURL
@@ -165,7 +161,7 @@ class TemporaryFileStorageService {
                 let archiveURL = workingDir.appendingPathComponent(archiveName)
                 // Run zip from the parent directory so the folder is stored as top-level entry
                 let parent = src.deletingLastPathComponent()
-                let args = ["-r", "-q", archiveURL.path, baseName]
+                let args = ShelfArchive.arguments(for: baseName, isFolder: true, archive: archiveURL)
                 let ok = runZip(arguments: args, currentDirectory: parent)
                 if ok {
                     return archiveURL
@@ -178,7 +174,7 @@ class TemporaryFileStorageService {
                 let archiveURL = workingDir.appendingPathComponent(archiveName)
                 let parent = src.deletingLastPathComponent()
                 // -j to junk paths and store only the file
-                let args = ["-j", "-q", archiveURL.path, baseName]
+                let args = ShelfArchive.arguments(for: baseName, isFolder: false, archive: archiveURL)
                 let ok = runZip(arguments: args, currentDirectory: parent)
                 if ok {
                     return archiveURL
@@ -224,21 +220,5 @@ class TemporaryFileStorageService {
         } else {
             return nil
         }
-    }
-    
-    // MARK: - Content Creation Helpers
-    
-    
-    private func createWeblocContent(for url: URL) -> String {
-        return """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>URL</key>
-            <string>\(url.absoluteString)</string>
-        </dict>
-        </plist>
-        """
     }
 }
