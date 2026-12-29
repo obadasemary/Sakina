@@ -17,6 +17,7 @@ final class YouTubeMusicController: MediaControllerProtocol {
     )
 
     private var artworkFetchTask: Task<Void, Never>?
+    private var artworkURL: String?
     
     var playbackStatePublisher: AnyPublisher<PlaybackState, Never> {
         $playbackState.eraseToAnyPublisher()
@@ -205,21 +206,23 @@ final class YouTubeMusicController: MediaControllerProtocol {
         webSocketClient = nil
         resetPlaybackState()
         await client?.disconnect()
+        await initializeIfAppActive()
     }
     
     @MainActor
     private func initializeIfAppActive() async {
         guard isActive(), !isConnecting, webSocketClient == nil else { return }
         isConnecting = true
-        defer { isConnecting = false }
         
         do {
             let token = try await authManager.authenticate()
             await setupWebSocketIfPossible(token: token)
             startPeriodicUpdates()
+            isConnecting = false
             await updatePlaybackInfo()
         } catch {
             print("[YouTubeMusicController] Failed to initialize: \(error)")
+            isConnecting = false
             scheduleReconnect()
         }
     }
@@ -470,25 +473,25 @@ final class YouTubeMusicController: MediaControllerProtocol {
         if newState != playbackState {
             playbackState = newState
 
-            artworkFetchTask?.cancel()
-            artworkFetchTask = nil
-
-            if let artworkURL = response.imageSrc,
-               let url = URL(string: artworkURL) {
-                artworkFetchTask = Task {
-                    do {
-                        let data = try await ImageService.shared.fetchImageData(from: url)
-                        await MainActor.run { [weak self] in
-                            self?.playbackState.artwork = data
-
-                        }
-                    } catch { /* ignore */ }
+            if let source = response.imageSrc, source != artworkURL, let url = URL(string: source) {
+                artworkFetchTask?.cancel()
+                artworkURL = source
+                artworkFetchTask = Task { @MainActor [weak self] in
+                    let data = try? await ImageService.shared.fetchImageData(from: url)
+                    guard !Task.isCancelled, let self else { return }
+                    if let data {
+                        playbackState.artwork = data
+                    } else {
+                        artworkURL = nil
+                    }
                 }
             }
         }
     }
     
     private func resetPlaybackState() {
+        artworkFetchTask?.cancel()
+        artworkURL = nil
         playbackState = PlaybackState(
             bundleIdentifier: configuration.bundleIdentifier,
             isPlaying: false

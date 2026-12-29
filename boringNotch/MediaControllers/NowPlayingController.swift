@@ -378,7 +378,10 @@ actor JSONLinesPipeHandler {
     private func processLines<T: Decodable>(as type: T.Type, onLine: @escaping (T) async -> Void) async throws {
         while true {
             let data = try await readData()
-            guard !data.isEmpty else { break }
+            guard !data.isEmpty else {
+                try? fileHandle.close()
+                break
+            }
             
             for line in lines.append(data) {
                 await processJSONLine(line, as: type, onLine: onLine)
