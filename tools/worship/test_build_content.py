@@ -373,6 +373,9 @@ class Decisions(unittest.TestCase):
         for text in ("لَهُ الحَمْدِ، يُحْيِي", "لَهُ المَجْدُ، يُحْيِي", "لَهُ الحَمْدُ"):
             with self.assertRaisesRegex(bc.ContentError, "more than sukun"):
                 bc.as_printed(text, printed)
+        for wrong in ("لَهُ الْحَمْدُ 100", "لَهُ الْحَمْدُ (1)", "لَهُ الْحَمْدُ [ثلاثًا] [ثلاثًا] 3", "لَهُ الْحَمْدُٰ"):
+            with self.assertRaisesRegex(bc.ContentError, "more than sukun"):
+                bc.as_printed("لَهُ الحَمْدُ", wrong)
 
     def test_a_decision_on_an_unknown_step_is_refused(self):
         with mock.patch.object(bc, "REMOVED", ("morning-99-none",)):

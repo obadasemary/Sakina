@@ -696,10 +696,10 @@ def revowel(text: str, wrong: str, right: str) -> str:
 
 
 def as_printed(text: str, printed: str) -> str:
-    def words(value: str) -> list[list[tuple[str, frozenset[str]]]]:
-        return [letters_of(word) for word in WORD.findall(value)]
+    def without_sukun_and_punctuation(value: str) -> str:
+        return re.sub(f"[{SUKUN}،.]", "", shadda_first(value))
 
-    if words(text) != words(printed.replace(PRINTED_REPEAT, "")):
+    if without_sukun_and_punctuation(text) != without_sukun_and_punctuation(printed.replace(PRINTED_REPEAT, "")):
         raise ContentError(f"the printed text differs in more than sukun and punctuation: {printed}")
     return shadda_first(printed)
 
