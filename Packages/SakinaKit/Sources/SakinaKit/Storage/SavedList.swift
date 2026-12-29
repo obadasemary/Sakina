@@ -21,19 +21,19 @@ public final class SavedList<Item: Codable> {
 
     public func load() -> [Item] {
         guard FileManager.default.fileExists(atPath: url.path) else { return [] }
+        var items: [Item] = []
         do {
             let data = try Data(contentsOf: url)
             if let items = try? decoder.decode([Item].self, from: data) { return items }
-            let items = readableItems(in: data)
+            items = readableItems(in: data)
             try damagedFiles.setAside([url], as: name)
             log.error("\(self.name, privacy: .public) was damaged; \(items.count) items could be read")
             save(items)
-            return items
         } catch {
             isProtected = true
-            log.error("\(self.name, privacy: .public) cannot be read: \((error as NSError).code)")
-            return []
+            log.error("\(self.name, privacy: .public) cannot be read or set aside: \((error as NSError).code)")
         }
+        return items
     }
 
     public func save(_ items: [Item]) {

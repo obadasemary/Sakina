@@ -12,6 +12,16 @@ enum SQLiteFile {
         ["", "-wal", "-shm"].map { URL(filePath: url.path + $0) }
     }
 
+    static func isEmpty(_ url: URL) -> Bool {
+        do {
+            return try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int == 0
+        } catch CocoaError.fileReadNoSuchFile {
+            return true
+        } catch {
+            return false
+        }
+    }
+
     static func health(of url: URL) -> Health {
         var database: OpaquePointer?
         defer { sqlite3_close(database) }
@@ -37,7 +47,7 @@ enum SQLiteFile {
         let codes = problems.map { problem in
             problem.firstMatch(of: /error code[ =](\d+)/).flatMap { Int32($0.1) } ?? SQLITE_CORRUPT
         }
-        return codes.contains { health(code: $0) == .damaged } ? .damaged : .unknown
+        return codes.allSatisfy { health(code: $0) == .damaged } ? .damaged : .unknown
     }
 
     static func copy(_ source: URL, to target: URL) -> Bool {

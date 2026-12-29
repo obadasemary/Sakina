@@ -61,12 +61,13 @@ final class SavedListTests {
     }
 
     @Test func aFileThatCannotBeSetAsideIsNeverReplaced() throws {
-        try Data("not json".utf8).write(to: url)
+        let text = #"[{"name":"a"},{"title":"b"}]"#
+        try Data(text.utf8).write(to: url)
         try Data("a file".utf8).write(to: damagedFiles.folder)
         let list = list()
-        #expect(list.load() == [])
+        #expect(list.load() == [Entry(name: "a")])
         list.save([Entry(name: "new")])
-        #expect(try Data(contentsOf: url) == Data("not json".utf8))
+        #expect(try Data(contentsOf: url) == Data(text.utf8))
     }
 
     private func list() -> SavedList<Entry> {

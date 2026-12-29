@@ -24,10 +24,10 @@ struct DailyCopies {
         return files.filter(isCopy).sorted { $0.lastPathComponent < $1.lastPathComponent }
     }
 
-    func make(on date: Date) {
+    func make(on date: Date) -> URL? {
         let manager = FileManager.default
         let copy = folder.appending(path: "\(name) \(Self.day(of: date)).store")
-        guard !manager.fileExists(atPath: copy.path) else { return }
+        guard !manager.fileExists(atPath: copy.path) else { return nil }
         let draft = folder.appending(path: ".\(name)-\(UUID().uuidString)")
         defer {
             for file in SQLiteFile.companions(of: draft) + [URL(filePath: draft.path + "-journal")] {
@@ -38,14 +38,19 @@ struct DailyCopies {
             try manager.createDirectory(at: folder, withIntermediateDirectories: true)
             guard SQLiteFile.copy(source, to: draft) else {
                 Self.log.error("\(name, privacy: .public) could not be copied")
-                return
+                return nil
             }
             try manager.moveItem(at: draft, to: copy)
-            for old in all.filter({ $0.lastPathComponent != copy.lastPathComponent }).dropLast(Self.kept - 1) {
-                try manager.removeItem(at: old)
-            }
+            return copy
         } catch {
             Self.log.error("\(name, privacy: .public) copy failed: \((error as NSError).code)")
+            return nil
+        }
+    }
+
+    func removeOld(keeping new: URL) {
+        for old in all.filter({ $0.lastPathComponent != new.lastPathComponent }).dropLast(Self.kept - 1) {
+            try? FileManager.default.removeItem(at: old)
         }
     }
 

@@ -9,6 +9,10 @@ enum DamagedDataNotice {
         case planner = "Planner"
         case shelf = "Shelf"
 
+        init?(storeName: String) {
+            self.init(rawValue: String(storeName.prefix { $0 != "-" }))
+        }
+
         var title: LocalizedStringKey {
             switch self {
             case .worship: "Worship marks"
@@ -37,7 +41,7 @@ enum DamagedDataNotice {
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.contentView = NSHostingView(rootView: DamagedDataView(
-            sources: Set(notices.map(\.name)).sorted().compactMap(Source.init), isNewer: isNewer,
+            sources: Set(notices.map(\.name)).sorted().compactMap(Source.init(storeName:)), isNewer: isNewer,
             showInFinder: { NSWorkspace.shared.activateFileViewerSelecting(notices.map(\.folder)) },
             close: {
                 notices.forEach(files.markSeen)

@@ -113,12 +113,51 @@ final class DamagedStoreTests {
         ("*** in database main ***\nTree 7 page 47: btreeInitPage() returns error code 11", .damaged),
         ("*** in database main ***\nTree 7 page 47: btreeInitPage() returns error code 10", .unknown),
         ("*** in database main ***\nTree 7 page 47 cell 2: Rowid 9 out of order", .damaged),
+        ("*** in database main ***\nTree 3 page 47: unable to get the page. error code=266", .unknown),
+        ("Tree 3 page 47: unable to get the page. error code=266\nwrong # of entries in index i", .unknown),
         ("*** in database main ***\nPage 12: never used", .sound),
         ("*** in database main ***\nFreelist: size is 3 but should be 4", .sound),
         ("*** in database main ***\nPage 12: never used\nTree 3 page 3: free space corruption", .damaged),
     ])
     func aReportIsRead(report: String, health: SQLiteFile.Health) {
         #expect(SQLiteFile.health(report: report) == health)
+    }
+
+    @Test(arguments: [true, false])
+    func anEmptyOrMissingFileKeepsTheOldCopies(isMissing: Bool) throws {
+        try fillStore()
+        let copies = DailyCopies(of: url)
+        let names = copies.all.map(\.lastPathComponent)
+        #expect(!names.isEmpty)
+        for file in SQLiteFile.companions(of: url) { try? FileManager.default.removeItem(at: file) }
+        if !isMissing { try Data().write(to: url) }
+
+        let store = WorshipStore(url: url)
+        #expect(store.isSaving)
+        #expect(copies.all.isEmpty)
+        let notice = try #require(damagedFiles.unseen.first)
+        for name in names {
+            let saved = WorshipStore(url: notice.folder.appending(path: name))
+            #expect(saved.summary(of: today).prayers == [.fajr])
+        }
+    }
+
+    @Test func aFirstStartSetsNothingAside() {
+        #expect(WorshipStore(url: url).isSaving)
+        #expect(damagedFiles.unseen.isEmpty)
+    }
+
+    @Test func aFileThatCannotBeLoadedRemovesNoCopy() throws {
+        try fillStore()
+        let copies = DailyCopies(of: url)
+        for day in 0..<DailyCopies.kept { _ = copies.make(on: Date(timeIntervalSince1970: Double(day) * 86_400)) }
+        let good = copies.all
+        #expect(good.count == DailyCopies.kept + 1)
+        try FileManager.default.removeItem(at: try #require(good.last))
+        try runSQL("ALTER TABLE ZEXTRAWORSHIPRECORD RENAME TO ZHIDDEN", on: url)
+        #expect(!WorshipStore(url: url).isSaving)
+        #expect(copies.all == good.dropLast())
+        #expect(damagedFiles.unseen.isEmpty)
     }
 
     @Test func aNoticeWaitsUntilItIsSeen() throws {

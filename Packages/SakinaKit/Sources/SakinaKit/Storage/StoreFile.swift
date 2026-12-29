@@ -23,14 +23,17 @@ final class StoreFile {
         let schema = Schema(versionedSchema: version)
         copies = DailyCopies(of: url)
         isFromNewerSakina = Self.isFromNewerVersion(url, than: schema.version)
+        var newCopy: URL?
         do {
             guard !isFromNewerSakina else { throw CocoaError(.persistentStoreIncompatibleVersionHash) }
-            try Self.prepare(url, copies: copies)
+            newCopy = try Self.prepare(url, copies: copies)
             let container = try Self.container(for: schema, migrations: migrations, at: url)
             try load(ModelContext(container))
             self.container = container
             isOnDisk = true
+            if let newCopy { copies.removeOld(keeping: newCopy) }
         } catch {
+            if let newCopy { try? FileManager.default.removeItem(at: newCopy) }
             let reason = error as NSError
             Self.log.error("""
                 \(url.lastPathComponent, privacy: .public) was not opened: \
@@ -61,28 +64,38 @@ final class StoreFile {
         let day = DailyCopies.day(of: now)
         guard isOnDisk, copiedDay != day else { return }
         copiedDay = day
-        copies.make(on: now)
+        if let copy = copies.make(on: now) { copies.removeOld(keeping: copy) }
     }
 
     func noteUnreadable() {
         revision += 1
     }
 
-    private static func prepare(_ url: URL, copies: DailyCopies) throws {
+    private static func prepare(_ url: URL, copies: DailyCopies) throws -> URL? {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true
         )
-        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        guard !SQLiteFile.isEmpty(url) else {
+            if !copies.all.isEmpty || !SQLiteFile.isEmpty(SQLiteFile.companions(of: url)[1]) {
+                try setAside(url, copies: copies)
+            }
+            return nil
+        }
         switch SQLiteFile.health(of: url) {
         case .sound:
-            copies.make(on: .now)
+            return copies.make(on: .now)
         case .damaged:
-            let name = url.deletingPathExtension().lastPathComponent
-            try DamagedFiles(beside: url).setAside(copies.all + SQLiteFile.companions(of: url).reversed(), as: name)
-            log.error("\(name, privacy: .public) was damaged and set aside")
+            try setAside(url, copies: copies)
+            return nil
         case .unknown:
-            break
+            return nil
         }
+    }
+
+    private static func setAside(_ url: URL, copies: DailyCopies) throws {
+        let name = url.deletingPathExtension().lastPathComponent
+        try DamagedFiles(beside: url).setAside(copies.all + SQLiteFile.companions(of: url).reversed(), as: name)
+        log.error("\(name, privacy: .public) was damaged and set aside")
     }
 
     private static func container(

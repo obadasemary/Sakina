@@ -44,7 +44,7 @@ final class DailyCopiesTests {
         store.toggle(.fajr, on: today)
         for pages in 1...50 { store.setQuranPages(pages, on: today) }
         #expect(try FileManager.default.attributesOfItem(atPath: url.path + "-wal")[.size] as? Int ?? 0 > 0)
-        DailyCopies(of: url).make(on: start)
+        _ = DailyCopies(of: url).make(on: start)
         let copy = try #require(try copies().first { $0.lastPathComponent.contains(DailyCopies.day(of: start)) })
         #expect(WorshipStore(url: copy).summary(of: today).quranPages == 50)
         store.toggle(.asr, on: today)
@@ -71,7 +71,7 @@ final class DailyCopiesTests {
         let others = ["Planner 2020-01-01.store", "Worship notes.store"].map { copies.folder.appending(path: $0) }
         for other in others { try Data("kept".utf8).write(to: other) }
         let days = (0..<8).map { start.addingTimeInterval(Double($0) * 86_400) }
-        for day in days { copies.make(on: day) }
+        for day in days { copyAndRemoveOld(copies, on: day) }
         #expect(copies.all.map(\.lastPathComponent)
             == days.suffix(DailyCopies.kept).map { "Worship \(DailyCopies.day(of: $0)).store" })
         for other in others { #expect(FileManager.default.fileExists(atPath: other.path)) }
@@ -82,8 +82,8 @@ final class DailyCopiesTests {
     @Test func aClockSetBackStillKeepsTheNewCopy() throws {
         WorshipStore(url: url).toggle(.fajr, on: today)
         let copies = DailyCopies(of: url)
-        for day in 10..<18 { copies.make(on: start.addingTimeInterval(Double(day) * 86_400)) }
-        copies.make(on: start)
+        for day in 10..<18 { copyAndRemoveOld(copies, on: start.addingTimeInterval(Double(day) * 86_400)) }
+        copyAndRemoveOld(copies, on: start)
         #expect(copies.all.contains { $0.lastPathComponent == "Worship \(DailyCopies.day(of: start)).store" })
         #expect(copies.all.count == DailyCopies.kept)
     }
@@ -93,7 +93,7 @@ final class DailyCopiesTests {
         let copies = DailyCopies(of: url)
         let good = copies.all
         try Data("not a database".utf8).write(to: url)
-        copies.make(on: start)
+        _ = copies.make(on: start)
         #expect(copies.all == good)
         #expect(try FileManager.default.contentsOfDirectory(atPath: copies.folder.path).count == good.count)
     }
@@ -102,7 +102,7 @@ final class DailyCopiesTests {
         WorshipStore(url: url).toggle(.fajr, on: today)
         try runSQL("PRAGMA wal_checkpoint(TRUNCATE)", on: url)
         let copies = DailyCopies(of: url)
-        copies.make(on: start)
+        _ = copies.make(on: start)
         let names = copies.all.map(\.lastPathComponent)
         #expect(names.count == 2)
         try Data("not a database".utf8).write(to: url)
@@ -126,6 +126,10 @@ final class DailyCopiesTests {
         #expect(!store.isSaving)
         #expect(try copies().isEmpty)
         #expect(DamagedFiles(beside: url).unseen.isEmpty)
+    }
+
+    private func copyAndRemoveOld(_ copies: DailyCopies, on date: Date) {
+        if let copy = copies.make(on: date) { copies.removeOld(keeping: copy) }
     }
 
     private func copies() throws -> [URL] {
