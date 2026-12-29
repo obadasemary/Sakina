@@ -9,6 +9,15 @@ OUTPUT="$(cd "$3" && pwd)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Invalid version: $VERSION" >&2; exit 1; }
 [[ "$BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid build number: $BUILD_NUMBER" >&2; exit 1; }
 
+export ADHAN_FOCUS="${ADHAN_FOCUS:-no}"
+case "$ADHAN_FOCUS" in
+  yes)
+    [[ -n "${PROVISIONING_PROFILE:-}" ]] || { echo "ADHAN_FOCUS=yes needs PROVISIONING_PROFILE" >&2; exit 1; }
+    [[ -n "${SIGNING_IDENTITY:-}" ]] || { echo "ADHAN_FOCUS=yes needs SIGNING_IDENTITY" >&2; exit 1; } ;;
+  no) [[ -z "${PROVISIONING_PROFILE:-}" ]] || { echo "PROVISIONING_PROFILE needs ADHAN_FOCUS=yes" >&2; exit 1; } ;;
+  *) echo "ADHAN_FOCUS is '$ADHAN_FOCUS', expected yes or no" >&2; exit 1 ;;
+esac
+
 cd "$(dirname "$0")/../.."
 
 TEAM_ID="${TEAM_ID:-KM569NM77P}"
@@ -30,13 +39,6 @@ else
   PROVISIONING=(-allowProvisioningUpdates)
   STYLE=automatic
 fi
-
-ADHAN_FOCUS=no
-if [[ -n "$PROVISIONING_PROFILE" ]]; then
-  [[ -n "$SIGNING_IDENTITY" ]] || { echo "PROVISIONING_PROFILE needs SIGNING_IDENTITY" >&2; exit 1; }
-  ADHAN_FOCUS=yes
-fi
-export ADHAN_FOCUS
 
 xcodebuild archive \
   -project boringNotch.xcodeproj \

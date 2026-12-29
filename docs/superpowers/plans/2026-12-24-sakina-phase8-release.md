@@ -31,8 +31,8 @@ The signed release workflow and in-app updates are done (`docs/release.md`). Fou
 
 **Step 2, now that the trial has shown it works**
 1. Done on 2026-12-26, with the user's approval: `io.github.obadasemary.sakina` is registered on team `KM569NM77P` with Communication Notifications. Its profile, "Mac Team Direct Provisioning Profile: io.github.obadasemary.sakina", expires on 2044-12-20 and accepts the certificate the release workflow uses.
-2. Add the entitlement only when the build has the profile, so ad-hoc local builds still open. Release tags build without both until step 7 has passed, and the app shows the setting only when its own signature has the entitlement.
-3. The profile is stored as the sixth secret, `PROVISIONING_PROFILE_BASE64`. The first trial showed that Xcode refuses this profile when signing is manual, because Xcode made it. So Xcode signs as before, and `add_focus.sh` adds the profile and the entitlement and signs the app again. Only a trial with `adhan_focus` on does this. Then `verify.sh` checks that the profile matches the app, the team and the certificate.
+2. Add the entitlement only when the build has the profile, so ad-hoc local builds still open. Release tags include both from 0.1.7, and the app shows the setting only when its own signature has the entitlement.
+3. The profile is stored as the sixth secret, `PROVISIONING_PROFILE_BASE64`. The first trial showed that Xcode refuses this profile when signing is manual, because Xcode made it. So Xcode signs as before, and `add_focus.sh` adds the profile and the entitlement and signs the app again. From 0.1.7 every release tag does this, and a trial does unless `adhan_focus` is off. `read_profile.sh` stops a tag whose profile is missing or does not fit. Then `verify.sh` checks that the profile matches the app, the team and the certificate.
 4. Put the decision in SakinaKit, with tests: setting off, not allowed, unknown, Focus on, Focus off. Unknown means the adhan plays, so a prayer is never silenced by mistake.
 5. Read the status when the adhan is due, in `AdhanController.present`. During a Focus it becomes the silent alert that already exists: 30 seconds in the notch, no sound, and your music goes on. A Focus that starts during the adhan does not stop it.
 6. Show the setting in the adhan section, off by default. Ask for permission only when it is turned on, and say so if it was refused.
@@ -47,6 +47,20 @@ The signed release workflow and in-app updates are done (`docs/release.md`). Fou
 5. In System Settings, Focus, add Sakina to the allowed apps of Work, then turn on Work. The line must not say a Focus is on now.
 6. Turn off Sakina under Privacy & Security, Focus. The line says Sakina isn't allowed again.
 7. Once, with Do Not Disturb on, let a real prayer come: it shows in the notch without sound.
+
+**Result of step 7, 2026-12-29,** on the user's Mac with the notarized build 276:
+
+| Step | Result |
+|---|---|
+| 1. Opens with the entitlement and the profile | Yes |
+| 2. Don't Allow | The question shows our text, and the line says Sakina isn't allowed |
+| 3. Allow it later in System Settings | macOS offers "Quit & Reopen". The running app keeps saying it isn't allowed until it restarts |
+| 4. Do Not Disturb, Work, and no Focus | The line is right for all three |
+| 5. A Focus that allows Sakina | Not tested |
+| 6. Permission turned off again | Not reported |
+| 7. A real prayer during a Focus | Not tested |
+
+`INFocusStatusCenter` offers only `authorizationStatus`, which the app already reads every 2 seconds, and `requestAuthorization`. It sends no notification for a change. Whether asking again after a refusal reads the new answer was not tried. So from 0.1.7 the setting says to restart Sakina after allowing it, with a button that does it. The user approved publishing the setting in 0.1.7 with steps 5 and 7 open.
 
 **If the trial fails:** leave the setting out of 1.0 and say so in the README. No private APIs and no reading of system Focus files.
 

@@ -20,6 +20,7 @@ Sakina can update itself. To look for a new version, choose "Check for Updatesâ€
 
 - A Prayer tab in the notch shows today's times, a countdown to the next prayer and the Hijri date.
 - At prayer time the notch shows an alert and plays the adhan, pausing your music while it plays. Each prayer can use the adhan, a silent alert or nothing, and the adhan has its own volume.
+- "Quiet the adhan during macOS Focus" shows the adhan in the notch without sound while a Focus is on, unless that Focus allows Sakina. It is off until you turn it on in Settings, and macOS then asks whether Sakina may see your Focus. If Sakina cannot tell, the adhan plays.
 - The adhan plays only while Sakina is open and your Mac is awake. If a prayer starts while the Mac is asleep, the notch shows it without sound when the Mac wakes. To open Sakina after a restart, turn on "Launch at login" in Settings.
 - Times are calculated on your Mac. Use your location, or choose a city from the list, which covers Arab League countries and Turkey. If you use your location, it is sent to Apple to look up the city name.
 - The calculation method follows your country, or you can choose one yourself: Egypt, Saudi Arabia, Kuwait, Qatar, the United Arab Emirates, Jordan, Algeria, Turkey or Muslim World League. You can also use the Hanafi Asr and adjust each prayer by up to 30 minutes.
