@@ -27,7 +27,7 @@ struct VerseTimelineTests {
 
     @Test(arguments: [
         (0.0, .surahName), (0.3, .basmalah), (8.0, .basmalah), (8.85, .verse(1)),
-        (22.0, .verse(1)), (23.88, .verse(2)), (9999, .verse(30)),
+        (22.0, .verse(1)), (23.88, .verse(2)), (646.29, .verse(30)), (9999, .surahName),
     ] as [(Double, VerseTimeline.Line)])
     func lineAt(time: Double, line: VerseTimeline.Line) throws {
         #expect(try mulk().line(at: time) == line)
@@ -82,10 +82,19 @@ struct VerseTimelineTests {
         #expect(mulk.nextChange(after: 0) == 0.297)
         #expect(mulk.nextChange(after: 10) == 23.88)
         #expect(mulk.nextChange(after: 23.88) == 45.89)
-        #expect(mulk.nextChange(after: 646.29) == nil)
         #expect(mulk.startOfNextVerse(at: 10) == 23.88)
         #expect(mulk.startOfNextVerse(at: 646.29) == nil)
         #expect(repeated.nextChange(after: 10) == 20)
+    }
+
+    @Test func theSurahNameComesBackAfterTheLastVerse() {
+        #expect(repeated.line(at: 50) == .verse(2))
+        #expect(repeated.line(at: 51.4) == .verse(2))
+        #expect(repeated.nextChange(after: 45) == 51.5)
+        #expect(repeated.line(at: 51.5) == .surahName)
+        #expect(repeated.nextChange(after: 51.5) == nil)
+        #expect(repeated.startOfPreviousVerse(at: 55) == 40)
+        #expect(VerseTimeline(entries: []).nextChange(after: 0) == nil)
     }
 
     @Test func previousGoesToTheStartOfThisVerseFirst() throws {
