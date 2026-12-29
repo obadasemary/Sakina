@@ -13,6 +13,7 @@ struct MusicSlotConfigurationView: View {
     @Default(.musicControlSlots) private var musicControlSlots
     @ObservedObject private var musicManager = MusicManager.shared
     @State private var draggedSlot: MusicControlButton?
+    @State private var shownControl = MusicControlButton.pickerOptions.first
 
     private let fixedSlotCount: Int = 5
 
@@ -159,8 +160,10 @@ struct MusicSlotConfigurationView: View {
                             }
                         }
                     }
+                    .scrollTargetLayout()
                     .padding(.vertical, 4)
                 }
+                .scrollPosition(id: $shownControl, anchor: .center)
                 .scrollIndicators(.visible)
             }
         }

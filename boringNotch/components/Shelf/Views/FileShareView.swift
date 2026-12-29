@@ -80,6 +80,7 @@ struct FileShareView: View {
                 Text(selectedProvider.title)
                     .font(.system(.headline, design: .rounded))
                     .foregroundStyle(.look(.ink).opacity(0.8))
+                    .multilineTextAlignment(.center)
 
             }
             .padding(18)

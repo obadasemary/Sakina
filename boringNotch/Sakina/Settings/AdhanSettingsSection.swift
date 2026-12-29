@@ -29,7 +29,6 @@ struct AdhanSettingsSection: View {
                         .monospacedDigit()
                         .frame(width: 44, alignment: .trailing)
                 }
-                .environment(\.layoutDirection, .leftToRight)
             }
             Picker("Adhan voice", selection: $voice) {
                 ForEach(AdhanVoice.allCases, id: \.self) { voice in
