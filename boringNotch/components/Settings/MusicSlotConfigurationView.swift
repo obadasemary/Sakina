@@ -70,6 +70,7 @@ struct MusicSlotConfigurationView: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(slot.label)
+                    .accessibilityAddTraits(.isImage)
                     .accessibilityValue(WorshipServices.shared.timeText.progress(index + 1, of: fixedSlotCount))
                     .accessibilityActions { slotActions(for: slot, at: index) }
                 }

@@ -1,3 +1,4 @@
+import SakinaKit
 import SwiftUI
 
 extension String {
@@ -16,6 +17,19 @@ extension AccessibilityAdjustmentDirection {
         case .increment: 1
         case .decrement: -1
         @unknown default: 0
+        }
+    }
+}
+
+extension View {
+    func spokenAsSlider(
+        _ label: Text, value: Double, in range: ClosedRange<Double>, spoken: String,
+        step: Double, change: @escaping (Double) -> Void
+    ) -> some View {
+        accessibilityRepresentation {
+            Slider(value: Binding(get: { SliderStep.value(value, movedBy: 0, in: range) }, set: change), in: range) { label }
+                .accessibilityValue(spoken)
+                .accessibilityAdjustableAction { change(SliderStep.value(value, movedBy: $0.sign * step, in: range)) }
         }
     }
 }

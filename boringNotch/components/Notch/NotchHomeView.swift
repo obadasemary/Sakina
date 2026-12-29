@@ -453,10 +453,10 @@ struct VolumeControlView: View {
                     }
                 )
                 .frame(width: 48, height: 8)
-                .accessibilityElement()
-                .accessibilityLabel("Volume")
-                .accessibilityValue(spokenVolume)
-                .accessibilityAdjustableAction(adjustVolume)
+                .spokenAsSlider(
+                    Text("Volume"), value: volumeSliderValue, in: 0...1, spoken: spokenVolume,
+                    step: SliderStep.fraction, change: setVolume
+                )
                 .transition(NotchMotion.transition(.scale.combined(with: .opacity)))
             }
         }
@@ -491,11 +491,9 @@ struct VolumeControlView: View {
         WorshipServices.shared.timeText.percent(Int((volumeSliderValue * 100).rounded()))
     }
 
-    private func adjustVolume(_ direction: AccessibilityAdjustmentDirection) {
-        volumeSliderValue = SliderStep.value(
-            volumeSliderValue, movedBy: direction.sign * SliderStep.fraction, in: 0...1
-        )
-        MusicManager.shared.setVolume(to: volumeSliderValue)
+    private func setVolume(_ volume: Double) {
+        volumeSliderValue = volume
+        MusicManager.shared.setVolume(to: volume)
     }
 
     private var volumeIcon: String {
@@ -596,10 +594,11 @@ struct MusicSliderView: View {
             }
         }
         .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Playback position")
-        .accessibilityValue(String(localized: "\(timeString(from: sliderValue)) of \(timeString(from: duration))"))
-        .accessibilityAdjustableAction(adjust)
+        .spokenAsSlider(
+            Text("Playback position"), value: sliderValue, in: 0...max(duration, 1),
+            spoken: String(localized: "\(timeString(from: sliderValue)) of \(timeString(from: duration))"),
+            step: SliderStep.seek(length: duration), change: jump
+        )
         .onChange(of: progress, initial: true) { followPlayback() }
         .task(id: progress) { await followSeconds() }
     }
@@ -609,11 +608,10 @@ struct MusicSliderView: View {
         onValueChange(place)
     }
 
-    private func adjust(_ direction: AccessibilityAdjustmentDirection) {
-        let step = SliderStep.seek(length: duration)
-        guard step > 0 else { return }
-        sliderValue = SliderStep.value(sliderValue, movedBy: direction.sign * step, in: 0...duration)
-        seek(to: sliderValue)
+    private func jump(to place: Double) {
+        guard duration > 0 else { return }
+        sliderValue = place
+        seek(to: place)
         lastDragged = Date()
     }
 

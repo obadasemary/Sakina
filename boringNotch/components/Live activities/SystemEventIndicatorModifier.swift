@@ -152,10 +152,11 @@ struct DraggableProgressBar: View {
             .frame(height: Defaults[.inlineHUD] ? isDragging ? 8 : 5 : isDragging ? 9 : 6)
         }
         .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement()
-        .accessibilityLabel(label)
-        .accessibilityValue(WorshipServices.shared.timeText.percent(Int((value * 100).rounded())))
-        .accessibilityAdjustableAction { update(to: value + $0.sign * SliderStep.fraction) }
+        .spokenAsSlider(
+            Text(label), value: value, in: 0...1,
+            spoken: WorshipServices.shared.timeText.percent(Int((value * 100).rounded())),
+            step: SliderStep.fraction, change: { update(to: $0) }
+        )
     }
     
     private func updateValue(gesture: DragGesture.Value, in geometry: GeometryProxy) {
