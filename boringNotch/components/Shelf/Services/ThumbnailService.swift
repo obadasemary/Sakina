@@ -13,16 +13,23 @@ import UniformTypeIdentifiers
 actor ThumbnailService {
     static let shared = ThumbnailService()
 
-    private var cache: [String: NSImage] = [:]
+    private let cache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 200
+        cache.totalCostLimit = 32 * 1024 * 1024
+        return cache
+    }()
+    private var sizes: Set<String> = []
     private var pendingRequests: [String: Task<NSImage?, Never>] = [:]
     private let thumbnailGenerator = QLThumbnailGenerator.shared
 
     private init() {}
     
     func thumbnail(for url: URL, size: CGSize) async -> NSImage? {
-        let cacheKey = "\(url.path)_\(size.width)x\(size.height)"
+        let sizeKey = "\(size.width)x\(size.height)"
+        let cacheKey = Self.key(url, sizeKey)
         
-        if let cached = cache[cacheKey] {
+        if let cached = cache.object(forKey: cacheKey as NSString) {
             return cached
         }
         
@@ -33,7 +40,8 @@ actor ThumbnailService {
         let task = Task<NSImage?, Never> {
             let thumbnail = await generateQuickLookThumbnail(for: url, size: size)
             if let thumbnail = thumbnail {
-                cache[cacheKey] = thumbnail
+                sizes.insert(sizeKey)
+                cache.setObject(thumbnail, forKey: cacheKey as NSString, cost: thumbnail.bitmapBytes)
             }
             pendingRequests[cacheKey] = nil
             return thumbnail
@@ -44,14 +52,18 @@ actor ThumbnailService {
     }
     
     func clearCache() {
-        cache.removeAll()
+        cache.removeAllObjects()
     }
     
     func clearCache(for url: URL) {
-        cache = cache.filter { !$0.key.starts(with: url.path) }
+        for size in sizes { cache.removeObject(forKey: Self.key(url, size) as NSString) }
     }
     
     // MARK: - Private Methods
+
+    private static func key(_ url: URL, _ size: String) -> String {
+        "\(url.path)_\(size)"
+    }
     
     private func generateQuickLookThumbnail(for url: URL, size: CGSize) async -> NSImage? {
         let scale = await MainActor.run { NSScreen.main?.backingScaleFactor ?? 2.0 }
@@ -84,6 +96,12 @@ actor ThumbnailService {
 }
 
 // MARK: - Extensions
+
+private extension NSImage {
+    var bitmapBytes: Int {
+        representations.reduce(0) { $0 + $1.pixelsWide * $1.pixelsHigh * 4 }
+    }
+}
 
 extension QLThumbnailRepresentation {
     var nsImage: NSImage {

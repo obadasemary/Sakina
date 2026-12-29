@@ -520,6 +520,7 @@ struct HUD: View {
     @Default(.hudReplacement) var hudReplacement
     @ObservedObject var coordinator = BoringViewCoordinator.shared
     @State private var accessibilityAuthorized = false
+    @State private var isWindowOpen = true
     
     var body: some View {
         Form {
@@ -629,8 +630,13 @@ struct HUD: View {
         .task {
             accessibilityAuthorized = await XPCHelperClient.shared.isAccessibilityAuthorized()
         }
-        .onAppear {
-            XPCHelperClient.shared.startMonitoringAccessibilityAuthorization()
+        .trackingSettingsWindow($isWindowOpen)
+        .onChange(of: isWindowOpen, initial: true) {
+            if isWindowOpen {
+                XPCHelperClient.shared.startMonitoringAccessibilityAuthorization()
+            } else {
+                XPCHelperClient.shared.stopMonitoringAccessibilityAuthorization()
+            }
         }
         .onDisappear {
             XPCHelperClient.shared.stopMonitoringAccessibilityAuthorization()

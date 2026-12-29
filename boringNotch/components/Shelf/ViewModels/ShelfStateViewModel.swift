@@ -44,8 +44,14 @@ final class ShelfStateViewModel: ObservableObject {
     }
 
     func remove(_ item: ShelfItem) {
+        clearThumbnail(of: item)
         item.cleanupStoredData()
         items.removeAll { $0.id == item.id }
+    }
+
+    private func clearThumbnail(of item: ShelfItem) {
+        guard let url = item.fileURL else { return }
+        Task { await ThumbnailService.shared.clearCache(for: url) }
     }
 
     func updateBookmark(for item: ShelfItem, bookmark: Data) {
@@ -100,6 +106,7 @@ final class ShelfStateViewModel: ObservableObject {
                     if await bookmark.validate() {
                         keep.append(item)
                     } else {
+                        clearThumbnail(of: item)
                         item.cleanupStoredData()
                     }
                 default:

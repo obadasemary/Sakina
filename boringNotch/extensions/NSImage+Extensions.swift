@@ -14,7 +14,23 @@ import CoreGraphics
 import CoreImage.CIFilterBuiltins
 
 extension NSImage {
-
+    func bitmap(side: Int) -> NSBitmapImageRep? {
+        guard let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ), let context = NSGraphicsContext(bitmapImageRep: bitmap) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = context
+        context.imageInterpolation = .high
+        let scale = CGFloat(side) / max(size.width, size.height, 1)
+        let drawn = NSSize(width: size.width * scale, height: size.height * scale)
+        draw(in: NSRect(
+            x: (CGFloat(side) - drawn.width) / 2, y: (CGFloat(side) - drawn.height) / 2,
+            width: drawn.width, height: drawn.height
+        ))
+        return bitmap
+    }
     
     func averageColor(completion: @escaping (NSColor?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async {
@@ -25,8 +41,8 @@ extension NSImage {
                 return
             }
             
-            let width = cgImage.width
-            let height = cgImage.height
+            let width = min(cgImage.width, 40)
+            let height = min(cgImage.height, 40)
             let totalPixels = width * height
             
             guard let context = CGContext(data: nil,
@@ -42,6 +58,7 @@ extension NSImage {
                 return
             }
             
+            context.interpolationQuality = .medium
             context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
             
             guard let data = context.data else {
