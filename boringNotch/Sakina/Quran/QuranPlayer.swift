@@ -143,7 +143,7 @@ final class QuranPlayer: MediaControllerProtocol {
     private func previous() {
         switch item {
         case .station(let id): chooseStation(-1, from: id)
-        case .surah: move(to: timeline?.startOfPreviousVerse(at: playedPlace) ?? 0)
+        case .surah: (timeline?.startOfPreviousVerse(at: playedPlace)).map(move)
         case nil: break
         }
     }
@@ -309,6 +309,9 @@ final class QuranPlayer: MediaControllerProtocol {
     private func started(_ attempt: Int) {
         guard isCurrent(attempt) else { return }
         if !hasStarted {
+            if let item, !item.isLive, QuranPlaces.isPastTheEnd(session.place, startedAt: engine.place) {
+                return startOver(item)
+            }
             hasStarted = true
             startPlace = engine.place
         }

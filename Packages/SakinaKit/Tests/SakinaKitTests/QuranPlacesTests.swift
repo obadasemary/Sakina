@@ -105,4 +105,13 @@ struct QuranPlacesTests {
         let place = QuranPlaces.seekTarget(for: seek.place, from: seek.current, length: seek.length)
         #expect(abs(place - seek.expected) < 0.001)
     }
+
+    @Test func aPlaceTheRecordingDoesNotReachIsPastItsEnd() {
+        #expect(QuranPlaces.isPastTheEnd(1400, startedAt: 1249.18))
+        #expect(!QuranPlaces.isPastTheEnd(1240, startedAt: 1240))
+        #expect(!QuranPlaces.isPastTheEnd(1240, startedAt: 1239.4))
+        #expect(!QuranPlaces.isPastTheEnd(1240, startedAt: 1240.8))
+        #expect(!QuranPlaces.isPastTheEnd(0, startedAt: 0))
+        #expect(!QuranPlaces.isPastTheEnd(1400, startedAt: .nan))
+    }
 }

@@ -21,6 +21,10 @@ public struct QuranPlaces: Equatable, Codable, Sendable {
         return min(max(place, 0), max(end, min(current, length)))
     }
 
+    public static func isPastTheEnd(_ place: TimeInterval, startedAt start: TimeInterval) -> Bool {
+        place - start > 1
+    }
+
     public subscript(item: QuranItem) -> Place? {
         Self.key(of: item).flatMap { places[$0] }
     }
