@@ -89,6 +89,7 @@ class BuildTests(unittest.TestCase):
             self.timing["surahs"][str(surah)] = {
                 "word_timings": {
                     "duration_ms": count * 1000,
+                    "audio": {"bytes": 1_000_000 + surah},
                     "alignment": {"text_source": {"edition": "hafs"}},
                 },
                 "ayah_timings": {"ayahs": [[n, (n - 1) * 1000, n * 1000] for n in range(1, count + 1)]},
@@ -187,6 +188,31 @@ class BuildTests(unittest.TestCase):
         self.assertIsNone(timing[66])
         self.assertEqual(timing[67][0], [1, 0, 1000])
         self.assertIn("بعد الآية 4 تأتي الآية 2", files[bc.REVIEW_PATH])
+
+    def test_the_size_of_every_file_comes_from_the_timings(self):
+        reciter = json.loads(self.build()[f"{bc.RESOURCES}/recitations.json"])[0]
+        self.assertEqual(reciter["sizes"], [1_000_000 + surah for surah in range(1, 115)])
+
+    def test_a_surah_without_a_size_stops_the_build(self):
+        self.timing["surahs"]["50"]["word_timings"]["audio"]["bytes"] = None
+        self.fails("surah 50")
+
+    def test_a_last_entry_that_is_not_recitation_is_left_out(self):
+        count = self.counts[65]
+        entries = self.timing["surahs"]["66"]["ayah_timings"]["ayahs"]
+        recited = copy.deepcopy(entries)
+        announcement = [count, count * 1000, count * 1000 + 500]
+        entries.append(announcement)
+        config = self.config()
+        config["reciters"][0]["notRecited"] = {"66": announcement}
+        path = f"{bc.RESOURCES}/timing-some-reciter-r1.json"
+        self.assertEqual(json.loads(self.build()[path])[65], [*recited, announcement])
+        self.assertEqual(json.loads(self.build(config)[path])[65], recited)
+
+    def test_a_last_entry_other_than_the_one_to_leave_out_stops_the_build(self):
+        config = self.config()
+        config["reciters"][0]["notRecited"] = {"66": [12, 0, 1]}
+        self.fails("surah 66", config)
 
     def test_a_surah_rejected_without_a_jump_back_stops_the_build(self):
         del self.timing["surahs"]["67"]["ayah_timings"]["ayahs"][3]

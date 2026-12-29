@@ -16,6 +16,18 @@ public struct VerseTimeline: Equatable, Sendable {
         self.init(entries: entries)
     }
 
+    public init?(reciter: Reciter.ID, surah: Int, audioSize: Int?, audioLength: TimeInterval?) {
+        guard let audioSize else {
+            guard let audioLength else { return nil }
+            self.init(reciter: reciter, surah: surah, audioLength: audioLength)
+            return
+        }
+        guard let entries = Recitations.timing(reciter: reciter, surah: surah),
+              Recitations.reciters.first(where: { $0.id == reciter })?.isSize(audioSize, ofSurah: surah) == true
+        else { return nil }
+        self.init(entries: entries)
+    }
+
     public init(entries: [TimedVerse]) {
         self.entries = entries
         stops = entries.indices

@@ -573,9 +573,10 @@ Terms:    "All rights are available to everyone, and we allow any visitor or
           developer to copy any material or use any link on the websites"
           https://www.mp3quran.net/eng/privacy, checked on 25 December 2026
 Changes:  converted to smaller JSON files; only the verse numbers and times, the
-          lengths, names and addresses of 25 reciters are included, and the
-          times of surahs that do not follow the text are left out. The audio
-          is not included.
+          lengths, file sizes, names and addresses of 25 reciters are
+          included. The times of surahs that do not follow the text are left
+          out, and so is one entry that times a studio announcement. The
+          audio is not included.
 
 -----------------------------------------------------------------------------
                 SIL Open Font License, Version 1.1

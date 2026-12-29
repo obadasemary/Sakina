@@ -40,9 +40,14 @@ TEXT_PATH = f"{RESOURCES}/quran-simple.txt"
 TEXT_SHA256 = "f3268cfe7a400add8a8024fe23368d66f58cc8baa51773fe94e323625c66344b"
 PAGES_PATH = f"{RESOURCES}/quran-pages.json"
 REVIEW_PATH = "docs/content-review/2026-12-quran.html"
-APPROVED_PAGE_SHA256 = "93159898948556c514633b35cda331eb99248815850044af71134e7671b5fa75"
+APPROVED_PAGE_SHA256 = "a0c211dd1e3edd0affd159933a8b29da56f40a78b964de9e6c51ef41cbb5257d"
 WAITING = ("لن يصدر التطبيق قبل موافقتك.", "المطلوب منك: اسمع")
-APPROVED = ("وافقتَ على محتوى هذه الصفحة يوم 25 ديسمبر 2026.", "للمراجعة: اسمع")
+APPROVED = (
+    "وافقتَ على محتوى هذه الصفحة يوم 25 ديسمبر 2026. وتغيّر بعدها يوم 29 ديسمبر أمران لم تراجعهما: "
+    "سورة النمل لخالد الجليل صارت بلا آيات لأن المصدر غيّر تسجيلها، "
+    "وحُذف آخر وقت في سورة التحريم لفارس عباد لأنه إعلان الاستوديو لا تلاوة.",
+    "للمراجعة: اسمع",
+)
 
 SURAH_COUNT = 114
 LONGEST_OVERRUN = 1000
@@ -66,6 +71,7 @@ class Reciter:
     aliases: list[str]
     audio: str
     lengths: list[int]
+    sizes: list[int]
     timings: list[list[list[int]] | None]
     problems: dict[int, tuple]
     recitation: int
@@ -171,7 +177,8 @@ def read_reciter(
     if (file["release"], file["recitation_id"]) != (RELEASE, recitation["id"]):
         raise ContentError(f"{code} has the timings of another release or recitation")
 
-    lengths, timings, problems = [], [], {}
+    not_recited = {int(surah): last for surah, last in entry.get("notRecited", {}).items()}
+    lengths, sizes, timings, problems = [], [], [], {}
     for surah in range(1, SURAH_COUNT + 1):
         times = file["surahs"].get(str(surah))
         length = times and times["word_timings"]["duration_ms"]
@@ -179,7 +186,14 @@ def read_reciter(
             raise ContentError(f"{code} has no length for surah {surah}")
         if times["word_timings"]["alignment"]["text_source"]["edition"] != "hafs":
             raise ContentError(f"{code} is not timed on the Hafs text in surah {surah}")
+        size = times["word_timings"]["audio"]["bytes"]
+        if not size:
+            raise ContentError(f"{code} has no file size for surah {surah}")
         entries = times["ayah_timings"]["ayahs"]
+        if surah in not_recited:
+            if entries[-1] != not_recited[surah]:
+                raise ContentError(f"{code} does not end surah {surah} with the entry to leave out")
+            entries = entries[:-1]
         problem = timing_problem(entries, counts[surah - 1], length)
         if problem:
             if not goes_back(entries):
@@ -191,6 +205,7 @@ def read_reciter(
         if problem:
             problems[surah] = problem
         lengths.append(length)
+        sizes.append(size)
         timings.append(None if problem else entries)
 
     radio = entry["radio"]
@@ -206,6 +221,7 @@ def read_reciter(
         aliases=aliases,
         audio=https(recitation["audio"]["base"]),
         lengths=lengths,
+        sizes=sizes,
         timings=timings,
         problems=problems,
         recitation=recitation["id"],
@@ -245,6 +261,7 @@ def recitations_json(reciters: list[Reciter]) -> str:
             "aliases": reciter.aliases,
             "audio": reciter.audio,
             "lengths": reciter.lengths,
+            "sizes": reciter.sizes,
             "withoutVerses": list(reciter.problems),
         }
         for reciter in reciters

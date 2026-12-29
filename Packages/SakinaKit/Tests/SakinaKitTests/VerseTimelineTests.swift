@@ -144,6 +144,26 @@ struct VerseTimelineTests {
         #expect(timeline(length - 1.5) == nil)
     }
 
+    @Test func theSizeOfTheFileDecidesWhateverItsLengthIs() throws {
+        let reciter = try #require(Recitations.reciters.first { $0.id == husary })
+        let size = reciter.sizes[66]
+        let length = reciter.length(ofSurah: 67)
+        func timeline(size: Int?, length: TimeInterval?) -> VerseTimeline? {
+            VerseTimeline(reciter: husary, surah: 67, audioSize: size, audioLength: length)
+        }
+        #expect(try timeline(size: size, length: length + 16.4) == mulk())
+        #expect(try timeline(size: size, length: nil) == mulk())
+        #expect(timeline(size: size + 1, length: length) == nil)
+        #expect(try timeline(size: nil, length: length + 0.9) == mulk())
+        #expect(timeline(size: nil, length: length + 1.5) == nil)
+        #expect(timeline(size: nil, length: nil) == nil)
+    }
+
+    @Test func aReplacedRecordingHasNoTimelineEvenWithTheOldSize() throws {
+        let jalil = try #require(Recitations.reciters.first { $0.id == "khalid-jalil/r1" })
+        #expect(VerseTimeline(reciter: jalil.id, surah: 27, audioSize: jalil.sizes[26], audioLength: 1683) == nil)
+    }
+
     @Test func withoutVersesThereIsNoTimeline() {
         #expect(VerseTimeline(reciter: "ahmad-ajmi/r1", surah: 67, audioLength: 476.9) == nil)
         #expect(VerseTimeline(reciter: "nobody/r1", surah: 67, audioLength: 673.1) == nil)
