@@ -895,9 +895,10 @@ struct About: View {
 
                 Section {
                     Link("Based on Boring Notch", destination: URL(string: "https://github.com/TheBoredTeam/boring.notch")!)
-                    Link("GPL-3.0 License", destination: URL(string: "https://www.gnu.org/licenses/gpl-3.0.html")!)
+                    Button("GPL-3.0 License", action: LicenseFile.gpl.open)
+                        .buttonStyle(.link)
                     Link("Quran text from the Tanzil Project", destination: URL(string: "https://tanzil.net")!)
-                    Button("Credits and third-party licenses", action: ThirdPartyLicenses.open)
+                    Button("Credits and third-party licenses", action: LicenseFile.thirdParty.open)
                         .buttonStyle(.link)
                 }
 
