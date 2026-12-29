@@ -3,6 +3,46 @@
     <channel>
         <title>Sakina</title>
         <item>
+            <title>0.1.6</title>
+            <pubDate>Tue, 29 Dec 2026 10:38:36 +0000</pubDate>
+            <sparkle:version>282</sparkle:version>
+            <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[This version finishes the Arabic side of Sakina, and fixes two small things in both languages.
+
+- Settings: with Sakina in Arabic, the Settings window is right to left, even when your Mac is in another language. So is the Convert Image dialog.
+- Calendar: with Sakina in Arabic, the calendar in the notch opens on today. Before, it opened on last week.
+- Digits: with Sakina in Arabic, the battery, song times, the calendar and Settings write their digits in one style. Before, some were Arabic and some were not.
+
+Fixed in both languages:
+
+- The day numbers in the notch's calendar follow the calendar chosen on your Mac.
+- The Convert Image dialog shows its "Compression:" label. Before, the slider had no name.
+
+These changes were checked in pictures of the windows, not yet on a real screen. Scrolling the days of the calendar with a trackpad in Arabic has not been tried yet.
+
+Requires macOS 14 or later. Radio and surahs need an internet connection.
+
+## العربية
+
+يُكمل هذا الإصدار الجانب العربي من سكينة، ويصلح أمرين صغيرين في اللغتين.
+
+- الإعدادات: عندما تكون سكينة بالعربية، تظهر نافذة الإعدادات من اليمين إلى اليسار، حتى لو كان جهازك بلغة أخرى. وكذلك نافذة «تحويل الصورة».
+- التقويم: عندما تكون سكينة بالعربية، يفتح التقويم في النوتش على اليوم. كان يفتح من قبل على الأسبوع الماضي.
+- الأرقام: عندما تكون سكينة بالعربية، تُكتب أرقام البطارية ومدة الأغاني والتقويم والإعدادات بشكل واحد. كان بعضها من قبل بالأرقام العربية وبعضها بغيرها.
+
+إصلاحات في اللغتين:
+
+- أرقام الأيام في تقويم النوتش تتبع التقويم المختار على جهازك.
+- تعرض نافذة «تحويل الصورة» عنوان «جودة الضغط:». كان شريط الضغط من قبل بلا اسم.
+
+فُحصت هذه التغييرات في صور للنوافذ، ولم تُجرَّب بعد على شاشة حقيقية. ولم يُجرَّب بعد تمرير أيام التقويم بلوحة التعقب بالعربية.
+
+تحتاج سكينة إلى macOS 14 أو أحدث. وتحتاج الإذاعات والسور إلى اتصال بالإنترنت.
+]]></description>
+            <enclosure url="https://github.com/obadasemary/Sakina/releases/download/v0.1.6/Sakina.dmg" length="23273162" type="application/octet-stream" sparkle:edSignature="evKLbRVyCOpNdn4GDTpDsD9UoIfe5vqaIpN/LQcUT4B46OH6MU9lsMAx0coCAp28z3MYxRDKjHckB3vzQAJ/Bg=="/>
+        </item>
+        <item>
             <title>0.1.5</title>
             <pubDate>Mon, 28 Dec 2026 20:14:46 +0000</pubDate>
             <sparkle:version>280</sparkle:version>
@@ -53,37 +93,6 @@ Dragging with a trackpad and using the bar with VoiceOver have not been tried on
 Requires macOS 14 or later. Radio and surahs need an internet connection.
 ]]></description>
             <enclosure url="https://github.com/obadasemary/sakina/releases/download/v0.1.4/Sakina.dmg" length="22909762" type="application/octet-stream" sparkle:edSignature="PXGxVEzNPV2U8vt5Hfu/LoG3mev1gTvSkoNwM5X1vzt8XRtGI7lm5fPWJuOGFc9RKpc0W7Ne9CHgsWwZi5yeDA=="/>
-        </item>
-        <item>
-            <title>0.1.3</title>
-            <pubDate>Sun, 27 Dec 2026 10:00:16 +0000</pubDate>
-            <sparkle:version>276</sparkle:version>
-            <sparkle:shortVersionString>0.1.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Sakina now has a Tools tab, new looks for the notch, clocks on Home, a small companion and an optional lock screen display. Every screen is now in English and Arabic.
-
-- Tools: clipboard history for up to 20 texts, links and images, link cleaning that takes tracking parts out of links you copy, a system monitor, keep awake, and up to 8 tiles for shortcuts, apps and web links. Clipboard history and link cleaning are off until you turn them on. The history stays in memory and is gone when you quit Sakina. It leaves out copies that their app marks as private, as password apps usually do. It also tries to leave out card numbers and secret keys, but it can miss some, and no app can recognise every password.
-- Look: four styles for the open notch (Night, Morning, Glass and Sky), a color that can follow the time of day, and a line that shows where the day is between Fajr and Isha.
-- Clocks: 11 clocks for Home. Some need your city.
-- Companion: a small lantern, crescent, star or palm in the closed notch. It brightens in the last ten minutes before each prayer.
-- Alerts: one page in Settings for them, with new ones for low battery and for headphones that connect.
-- Lock screen: what is playing, a focus timer, headphones, charging and a prayer whose time has come. It can show an album cover, but never the name of a song or a task. It is off until you turn it on. It is new and has not been tried on a real lock screen yet, so it may not show on your Mac.
-- The open player uses less of the processor and less memory with long titles.
-
-What changes without you choosing it:
-
-- The companion shows in the closed notch, and the old face is gone. You can turn the companion off on the Look page.
-- Home shows a clock if you did not use the calendar, and asks for your city if it does not have one. If you use the calendar, it stays, with a small button that switches to the clock. The clock hides while the mirror is open, and you can turn it off on the Look page.
-- If Sakina knows your city, a thin line for the day runs along the bottom of the open notch, and icons and the countdown follow the time of day instead of staying gold. Both are on the Look page, if you want to change them back.
-- Night stays the style, with slightly softer white text. Today's number in the calendar can be black instead of white, to stay readable on your accent color.
-- The low battery and headphones alerts are on. The notch no longer says when the battery is full, unless you turn that on. If you had turned power notifications off, the battery alerts stay off.
-- The 14 other languages are gone, because Sakina's own screens were never translated into them. Sakina now uses Arabic or English, whichever comes first in your Mac's language list, and English if neither is there.
-
-If Sakina is in Arabic but your Mac is not, the Settings window still runs from left to right.
-
-Requires macOS 14 or later. Radio and surahs need an internet connection.
-]]></description>
-            <enclosure url="https://github.com/obadasemary/sakina/releases/download/v0.1.3/Sakina.dmg" length="22828040" type="application/octet-stream" sparkle:edSignature="lLeDz/gBeAGWD/8p/LezA4o16cslWHYumkweCkCOX5scK1i+x6sN3pqsnV50cVsRRomgtI/l4FAL1Jh2zxcyCw=="/>
         </item>
     </channel>
 </rss>
