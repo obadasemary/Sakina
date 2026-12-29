@@ -26,8 +26,8 @@ struct DailyCopies {
 
     func make(on date: Date) -> URL? {
         let manager = FileManager.default
-        let copy = folder.appending(path: "\(name) \(Self.day(of: date)).store")
-        guard !manager.fileExists(atPath: copy.path) else { return nil }
+        guard !hasCopy(from: date) else { return nil }
+        let copy = place(for: date)
         let draft = folder.appending(path: ".\(name)-\(UUID().uuidString)")
         defer {
             for file in SQLiteFile.companions(of: draft) + [URL(filePath: draft.path + "-journal")] {
@@ -52,6 +52,14 @@ struct DailyCopies {
         for old in all.filter({ $0.lastPathComponent != new.lastPathComponent }).dropLast(Self.kept - 1) {
             try? FileManager.default.removeItem(at: old)
         }
+    }
+
+    func hasCopy(from date: Date) -> Bool {
+        FileManager.default.fileExists(atPath: place(for: date).path)
+    }
+
+    private func place(for date: Date) -> URL {
+        folder.appending(path: "\(name) \(Self.day(of: date)).store")
     }
 
     private func isCopy(_ file: URL) -> Bool {

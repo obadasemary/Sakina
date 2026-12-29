@@ -51,6 +51,18 @@ final class DailyCopiesTests {
         #expect(store.isSaving)
     }
 
+    @Test func aCopyThatFailedIsTriedAgainAtTheNextSave() throws {
+        let folder = DailyCopies(of: url).folder
+        let store = WorshipStore(url: url)
+        try Data("a file".utf8).write(to: folder)
+        store.toggle(.fajr, on: today)
+        #expect(store.isSaving)
+        #expect(try copies().isEmpty)
+        try FileManager.default.removeItem(at: folder)
+        store.toggle(.dhuhr, on: today)
+        #expect(try copies().count == 1)
+    }
+
     @Test func openingASoundFileCopiesItOnceADay() throws {
         WorshipStore(url: url).toggle(.fajr, on: today)
         try FileManager.default.removeItem(at: DailyCopies(of: url).folder)

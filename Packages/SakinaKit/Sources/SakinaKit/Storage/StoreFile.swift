@@ -63,8 +63,8 @@ final class StoreFile {
         let now = Date.now
         let day = DailyCopies.day(of: now)
         guard isOnDisk, copiedDay != day else { return }
-        copiedDay = day
         if let copy = copies.make(on: now) { copies.removeOld(keeping: copy) }
+        if copies.hasCopy(from: now) { copiedDay = day }
     }
 
     func noteUnreadable() {
