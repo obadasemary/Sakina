@@ -56,6 +56,7 @@ public final class PlannerStore {
         habitEntries = habits
     }
 
+    public var isFromNewerSakina: Bool { file.isFromNewerSakina }
     public var revision: Int { file.revision }
 
     public var isSaving: Bool {

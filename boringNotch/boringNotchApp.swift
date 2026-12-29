@@ -414,6 +414,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        DamagedDataNotice.showIfNeeded()
+
         previousScreens = NSScreen.screens
     }
 
