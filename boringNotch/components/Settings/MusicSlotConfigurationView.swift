@@ -162,6 +162,7 @@ struct MusicSlotConfigurationView: View {
                     .padding(.vertical, 4)
                 }
                 .scrollIndicators(.visible)
+                .opened(at: MusicControlButton.pickerOptions[0])
             }
         }
     }
@@ -354,5 +355,13 @@ struct MusicSlotConfigurationView: View {
         }
         slots[index] = value
         musicControlSlots = slots
+    }
+}
+
+private extension View {
+    func opened(at first: MusicControlButton) -> some View {
+        ScrollViewReader { list in
+            onAppear { list.scrollTo(first, anchor: .leading) }
+        }
     }
 }

@@ -55,7 +55,6 @@ struct WideNotchSettingsSection: View {
                     .monospacedDigit()
                     .frame(width: 44, alignment: .trailing)
             }
-            .environment(\.layoutDirection, .leftToRight)
         }
     }
 
