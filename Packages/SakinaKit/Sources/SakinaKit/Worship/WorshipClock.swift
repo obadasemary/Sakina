@@ -42,7 +42,7 @@ public struct WorshipClock: Sendable {
 
     public func times(at now: Date) -> DayPrayerTimes? {
         guard let scheduler else { return nil }
-        let today = scheduler.times(onDayOf: now)
+        let today = scheduler.startedDay(at: now)
         if let fajr = today.times[.fajr], now < fajr {
             return scheduler.times(onDayOf: now, addingDays: -1)
         }
