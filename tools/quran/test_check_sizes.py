@@ -68,7 +68,9 @@ class CheckTests(unittest.TestCase):
             return 1000 + int(address[-7:-4]), address.replace("example.org", "cdn.example.org")
 
         self.assertTrue(self.check(server, reciter())[0])
-        self.assertEqual(sum("//example.org" in address for address in asked), 1)
+        first = "https://example.org/a/r1/001.mp3"
+        others = [f"https://cdn.example.org/a/r1/{surah:03d}.mp3" for surah in range(2, 115)]
+        self.assertEqual(sorted(asked), sorted([first, *others]))
 
 
 if __name__ == "__main__":
