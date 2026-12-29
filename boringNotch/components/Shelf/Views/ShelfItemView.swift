@@ -65,6 +65,12 @@ struct ShelfItemView: View {
                     .padding(.horizontal, 5)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(item.displayName)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { ShelfActionService.open(item) }
+        .accessibilityAction(.showMenu, viewModel.showMenu)
+        .accessibilityAction(named: isSelected ? "Deselect" : "Select") { selection.toggle(item) }
         .onChange(of: viewModel.isDropTargeted) { _, targeted in
             vm.dragDetectorTargeting = targeted
             // Debounce drop target state changes
@@ -183,6 +189,7 @@ private struct DraggableClickHandler<Content: View>: NSViewRepresentable {
         let view = DraggableClickView()
         view.item = item
         view.viewModel = viewModel
+        viewModel.menuAnchor = view
         view.dragPreviewImage = cachedPreviewImage ?? renderDragPreview()
         view.onRightClick = onRightClick
         view.onClick = onClick

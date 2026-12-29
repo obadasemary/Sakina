@@ -68,6 +68,11 @@ struct MusicSlotConfigurationView: View {
                                 }
                         }
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(slot.label)
+                    .accessibilityAddTraits(.isImage)
+                    .accessibilityValue(WorshipServices.shared.timeText.progress(index + 1, of: fixedSlotCount))
+                    .accessibilityActions { slotActions(for: slot, at: index) }
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
@@ -98,6 +103,28 @@ struct MusicSlotConfigurationView: View {
                     .lineLimit(2)
                     .frame(width: 72)
             }
+            .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func slotActions(for slot: MusicControlButton, at index: Int) -> some View {
+        if slot != .none {
+            if index > 0 {
+                Button("Move left") { processDropString("slot:\(index)", toIndex: index - 1) }
+            }
+            if index < fixedSlotCount - 1 {
+                Button("Move right") { processDropString("slot:\(index)", toIndex: index + 1) }
+            }
+            Button("Clear slot") { updateSlot(.none, at: index) }
+        }
+    }
+
+    private func add(_ control: MusicControlButton) {
+        if let idx = musicControlSlots.firstIndex(of: .none) {
+            updateSlot(control, at: idx)
+        } else {
+            withAnimation { updateSlot(control, at: 0) }
         }
     }
 
@@ -142,13 +169,7 @@ struct MusicSlotConfigurationView: View {
                                 .onDrag {
                                     return NSItemProvider(object: NSString(string: "control:\(control.rawValue)"))
                                 }
-                                .onTapGesture {
-                                    if let idx = musicControlSlots.firstIndex(of: .none) {
-                                        updateSlot(control, at: idx)
-                                    } else {
-                                        withAnimation { updateSlot(control, at: 0) }
-                                    }
-                                }
+                                .onTapGesture { add(control) }
 
                                 Text(control.label)
                                     .font(.caption2)
@@ -157,6 +178,10 @@ struct MusicSlotConfigurationView: View {
                                     .multilineTextAlignment(.center)
                                     .lineLimit(2)
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(control.label)
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { add(control) }
                         }
                     }
                     .padding(.vertical, 4)

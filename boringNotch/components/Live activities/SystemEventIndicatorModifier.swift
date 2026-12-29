@@ -12,61 +12,58 @@ import Defaults
 struct SystemEventIndicatorModifier: View {
     @EnvironmentObject var vm: BoringViewModel
     @Binding var eventType: SneakContentType
-    @Binding var value: CGFloat {
-        didSet {
-            DispatchQueue.main.async {
-                self.sendEventBack(value)
-                self.vm.objectWillChange.send()
-            }
-        }
-    }
+    @Binding var value: CGFloat
     @Binding var icon: String
     let showSlider: Bool = false
     var sendEventBack: (CGFloat) -> Void
     
     var body: some View {
         HStack(spacing: 14) {
-            switch (eventType) {
-                case .volume:
-                    if icon.isEmpty {
-                        Image(systemName: SpeakerSymbol(value))
+            Group {
+                switch (eventType) {
+                    case .volume:
+                        if icon.isEmpty {
+                            Image(systemName: SpeakerSymbol(value))
+                                .contentTransition(.interpolate)
+                                .symbolVariant(value > 0 ? .none : .slash)
+                                .frame(width: 20, height: 15, alignment: .leading)
+                        } else {
+                            Image(systemName: icon)
+                                .contentTransition(.interpolate)
+                                .opacity(value.isZero ? 0.6 : 1)
+                                .scaleEffect(value.isZero ? 0.85 : 1)
+                                .frame(width: 20, height: 15, alignment: .leading)
+                        }
+                    case .brightness:
+                        Image(systemName: "sun.max.fill")
+                            .contentTransition(.symbolEffect)
+                            .frame(width: 20, height: 15)
+                            .foregroundStyle(.white)
+                    case .backlight:
+                        Image(systemName: value > 0.5 ? "light.max" : "light.min")
                             .contentTransition(.interpolate)
+                            .frame(width: 20, height: 15)
+                            .foregroundStyle(.white)
+                    case .mic:
+                        Image(systemName: "mic")
                             .symbolVariant(value > 0 ? .none : .slash)
-                            .frame(width: 20, height: 15, alignment: .leading)
-                    } else {
-                        Image(systemName: icon)
                             .contentTransition(.interpolate)
-                            .opacity(value.isZero ? 0.6 : 1)
-                            .scaleEffect(value.isZero ? 0.85 : 1)
-                            .frame(width: 20, height: 15, alignment: .leading)
-                    }
-                case .brightness:
-                    Image(systemName: "sun.max.fill")
-                        .contentTransition(.symbolEffect)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white)
-                case .backlight:
-                    Image(systemName: value > 0.5 ? "light.max" : "light.min")
-                        .contentTransition(.interpolate)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white)
-                case .mic:
-                    Image(systemName: "mic")
-                        .symbolVariant(value > 0 ? .none : .slash)
-                        .contentTransition(.interpolate)
-                        .frame(width: 20, height: 15)
-                        .foregroundStyle(.white)
-                default:
-                    EmptyView()
+                            .frame(width: 20, height: 15)
+                            .foregroundStyle(.white)
+                    default:
+                        EmptyView()
+                }
             }
+            .accessibilityHidden(eventType != .mic)
             if (eventType != .mic) {
-                DraggableProgressBar(value: $value)
+                DraggableProgressBar(label: eventType.hudTitle, value: $value, onChange: sendEventBack)
                 if Defaults[.showClosedNotchHUDPercentage] {
                     Text("\(Int(value * 100))%")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.white)
                         .monospacedDigit()
                         .frame(width: 35, alignment: .trailing)
+                        .accessibilityHidden(true)
                 }
             } else {
                 Text("Mic \(value > 0 ? "unmuted" : "muted")")
@@ -99,6 +96,7 @@ struct SystemEventIndicatorModifier: View {
 struct DraggableProgressBar: View {
     @Environment(\.look) private var look
     @EnvironmentObject var vm: BoringViewModel
+    let label: String
     @Binding var value: CGFloat
     var onChange: ((CGFloat) -> Void)? = nil
     
@@ -154,12 +152,18 @@ struct DraggableProgressBar: View {
             .frame(height: Defaults[.inlineHUD] ? isDragging ? 8 : 5 : isDragging ? 9 : 6)
         }
         .environment(\.layoutDirection, .leftToRight)
+        .spokenAsSlider(
+            Text(label), value: value, in: 0...1,
+            spoken: WorshipServices.shared.timeText.percent(Int((value * 100).rounded())),
+            step: SliderStep.fraction, change: { update(to: $0) }
+        )
     }
     
     private func updateValue(gesture: DragGesture.Value, in geometry: GeometryProxy) {
-        let dragPosition = gesture.location.x
-        let newValue = dragPosition / geometry.size.width
-        
+        update(to: gesture.location.x / geometry.size.width)
+    }
+
+    private func update(to newValue: CGFloat) {
         value = max(0, min(newValue, 1))
         onChange?(value)
     }

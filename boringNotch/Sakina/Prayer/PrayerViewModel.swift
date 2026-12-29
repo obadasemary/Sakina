@@ -39,6 +39,7 @@ final class PrayerViewModel {
 
     private(set) var state = State.needsCity
     private(set) var countdown = ""
+    private(set) var spokenCountdown = ""
 
     @ObservationIgnored private let services: WorshipServices
     @ObservationIgnored private var inputs: Inputs?
@@ -75,7 +76,9 @@ final class PrayerViewModel {
             rebuild(for: newInputs, at: now)
         }
         if case .ready(let day) = state, let text = newInputs.configuration?.timeText {
-            countdown = text.countdown(day.next.time.timeIntervalSince(now))
+            let left = day.next.time.timeIntervalSince(now)
+            countdown = text.countdown(left)
+            spokenCountdown = String(localized: "\(text.spokenTimeLeft(left)) left")
         }
     }
 

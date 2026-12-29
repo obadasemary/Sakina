@@ -77,6 +77,10 @@ public struct PrayerTimeText: Sendable {
             .formatted(.units(allowed: [.hours, .minutes], width: .wide).locale(locale))
     }
 
+    public func spokenTimeLeft(_ interval: TimeInterval) -> String {
+        length(minutes: Int(max(0, interval / 60).rounded(.up)))
+    }
+
     public func age(_ interval: TimeInterval) -> String? {
         let units: [TimeInterval] = [86400, Self.secondsPerHour, 60]
         guard let unit = units.first(where: { interval >= $0 }) else { return nil }

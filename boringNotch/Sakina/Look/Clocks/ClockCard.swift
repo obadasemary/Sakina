@@ -40,12 +40,16 @@ struct ClockCard: View {
     }
 
     private func spoken(_ clock: ClockContext) -> String {
-        let time = "\(clock.timeWithPeriod), \(clock.weekday), \(clock.hijri)"
+        let time = [clock.timeWithPeriod, clock.weekday, clock.hijri]
         if style == .makkah {
-            return "\(clock.makkahName) \(clock.makkahTimeWithPeriod), \(clock.placeName) \(time)"
+            return .spokenList([
+                "\(clock.makkahName) \(clock.makkahTimeWithPeriod)", "\(clock.placeName) \(time[0])",
+            ] + time.dropFirst())
         }
-        guard style == .untilPrayer, let title = clock.untilTitle, let left = clock.minutesLeft else { return time }
-        return "\(title), \(clock.prayerText.length(minutes: left)), \(time)"
+        guard style == .untilPrayer, let title = clock.untilTitle, let left = clock.minutesLeft else {
+            return .spokenList(time)
+        }
+        return .spokenList([title, clock.prayerText.length(minutes: left)] + time)
     }
 
     @ViewBuilder

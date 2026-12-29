@@ -207,11 +207,17 @@ private struct TaskRow: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityLabel("Edit \(task.name)")
+            .accessibilityValue(spokenTime)
         }
         .lineLimit(1)
         .padding(.trailing, 10)
         .frame(height: 21)
         .currentOutline(isRunning, cornerRadius: 9)
         .lookSurface(isRunning ? .current : nil, in: RoundedRectangle(cornerRadius: 9))
+    }
+
+    private var spokenTime: String {
+        .spokenList([time, timeLeft.map { String(localized: "Now · \($0) left") }].compactMap { $0 })
     }
 }

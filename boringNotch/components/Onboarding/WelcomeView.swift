@@ -23,6 +23,7 @@ struct WelcomeView: View {
                 VStack(spacing: 8) {
                     Image("logo2")
                         .resizable()
+                        .accessibilityHidden(true)
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 100, height: 100)
                         .padding(.bottom, 8)

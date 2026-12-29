@@ -61,11 +61,17 @@ struct MarqueeText: View {
     }
 
     var body: some View {
-        if reduceMotion {
-            stillText
-        } else {
-            scrollingText
+        Group {
+            if reduceMotion {
+                stillText
+            } else {
+                scrollingText
+            }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityAddTraits(.isStaticText)
+        .accessibilityHidden(text.isEmpty)
     }
 
     private var stillText: some View {

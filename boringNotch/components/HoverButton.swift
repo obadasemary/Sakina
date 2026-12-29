@@ -9,6 +9,8 @@ import SwiftUI
 
 struct HoverButton: View {
     var icon: String
+    var label: String
+    var value = ""
     var iconColor = LookStyle.Role.ink
     var scale: Image.Scale = .medium
     var action: () -> Void
@@ -37,6 +39,8 @@ struct HoverButton: View {
                 }
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
         .onHover { hovering in
             withAnimation(.smooth(duration: 0.3)) {
                 isHovering = hovering

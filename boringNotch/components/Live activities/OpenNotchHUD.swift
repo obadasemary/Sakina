@@ -45,10 +45,11 @@ struct OpenNotchHUD: View {
             .font(.system(size: 14, weight: .medium))
             .foregroundStyle(.look(.ink))
             .frame(width: 20, alignment: .center)
+            .accessibilityHidden(type != .mic)
             
             // Slider or Status Text
             if type != .mic {
-                DraggableProgressBar(value: $value, onChange: { newVal in
+                DraggableProgressBar(label: type.hudTitle, value: $value, onChange: { newVal in
                      updateSystemValue(newVal)
                 })
                 .frame(width: showPercentage ? 65 : 108) // Fixed width for consistency
@@ -66,6 +67,7 @@ struct OpenNotchHUD: View {
                     .foregroundStyle(.look(.secondary))
                     .monospacedDigit()
                     .frame(width: 35, alignment: .trailing)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 10)
@@ -92,6 +94,8 @@ struct OpenNotchHUD: View {
             VolumeManager.shared.setAbsolute(Float32(newVal))
         case .brightness:
             BrightnessManager.shared.setAbsolute(value: Float32(newVal))
+        case .backlight:
+            KeyboardBacklightManager.shared.setAbsolute(value: Float32(newVal))
         default:
             break
         }

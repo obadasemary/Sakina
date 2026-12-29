@@ -102,6 +102,8 @@ struct WheelPicker: View {
             .lookSurface(isSelected ? .selected : nil, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityValue(isToday ? String(localized: "Today") : "")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .id(id)
     }
 
@@ -252,6 +254,7 @@ struct EmptyEventsView: View {
     var body: some View {
         VStack {
             Image(systemName: "calendar.badge.checkmark")
+                .accessibilityHidden(true)
                 .font(.title)
                 .foregroundStyle(.look(.secondary))
             Text(Calendar.current.isDateInToday(selectedDate) ? "No events today" : "No events")

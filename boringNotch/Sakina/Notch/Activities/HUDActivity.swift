@@ -52,6 +52,7 @@ private struct HUDRow: View {
                 switch coordinator.sneakPeek.type {
                 case .volume: VolumeManager.shared.setAbsolute(Float32(value))
                 case .brightness: BrightnessManager.shared.setAbsolute(value: Float32(value))
+                case .backlight: KeyboardBacklightManager.shared.setAbsolute(value: Float32(value))
                 default: break
                 }
             }

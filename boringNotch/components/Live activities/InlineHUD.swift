@@ -54,7 +54,7 @@ struct InlineHUD: View {
                 .foregroundStyle(.white)
                 .symbolVariant(.fill)
                 
-                Text(Type2Name(type))
+                Text(type.hudTitle)
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .lineLimit(1)
@@ -62,6 +62,7 @@ struct InlineHUD: View {
                     .contentTransition(.numericText())
             }
             .frame(width: 100 - (hoverAnimation ? 0 : 12) + gestureProgress / 2, height: vm.notchSize.height - (hoverAnimation ? 0 : 12), alignment: .leading)
+            .accessibilityHidden(type != .mic)
             
             Rectangle()
                 .fill(.black)
@@ -78,11 +79,13 @@ struct InlineHUD: View {
                         .contentTransition(.interpolate)
                 } else {
                         HStack {
-                        DraggableProgressBar(value: $value, onChange: { v in
+                        DraggableProgressBar(label: type.hudTitle, value: $value, onChange: { v in
                             if type == .volume {
                                 VolumeManager.shared.setAbsolute(Float32(v))
                             } else if type == .brightness {
                                 BrightnessManager.shared.setAbsolute(value: Float32(v))
+                            } else if type == .backlight {
+                                KeyboardBacklightManager.shared.setAbsolute(value: Float32(v))
                             }
                         })
                         if (type == .volume && value.isZero) {
@@ -95,6 +98,7 @@ struct InlineHUD: View {
                                 .multilineTextAlignment(.trailing)
                         } else if Defaults[.showClosedNotchHUDPercentage] {
                             Text("\(Int(value * 100))%")
+                                .accessibilityHidden(true)
                                 .font(.caption)
                                 .fontWeight(.medium)
                                 .foregroundStyle(.gray)
@@ -136,19 +140,16 @@ struct InlineHUD: View {
                 return "sun.min"
         }
     }
-    
-    func Type2Name(_ type: SneakContentType) -> String {
-        switch(type) {
-            case .volume:
-                return String(localized: "hud.volume", defaultValue: "Volume")
-            case .brightness:
-                return String(localized: "hud.brightness", defaultValue: "Brightness")
-            case .backlight:
-                return String(localized: "hud.backlight", defaultValue: "Backlight")
-            case .mic:
-                return String(localized: "hud.mic", defaultValue: "Mic")
-            default:
-                return ""
+}
+
+extension SneakContentType {
+    var hudTitle: String {
+        switch self {
+        case .volume: String(localized: "hud.volume", defaultValue: "Volume")
+        case .brightness: String(localized: "hud.brightness", defaultValue: "Brightness")
+        case .backlight: String(localized: "hud.backlight", defaultValue: "Backlight")
+        case .mic: String(localized: "hud.mic", defaultValue: "Mic")
+        default: ""
         }
     }
 }

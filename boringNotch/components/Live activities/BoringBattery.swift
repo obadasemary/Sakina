@@ -212,6 +212,8 @@ struct BoringBatteryView: View {
             }
         }
         .buttonStyle(ScaleButtonStyle())
+        .accessibilityLabel("Battery")
+        .accessibilityValue(spokenStatus)
         .popover(
             isPresented: $showPopupMenu,
             arrowEdge: .bottom) {
@@ -243,6 +245,19 @@ struct BoringBatteryView: View {
             hideTask?.cancel()
             hideTask = nil
         }
+    }
+
+    private var spokenStatus: String {
+        var parts = [WorshipServices.shared.timeText.percent(Int(levelBattery))]
+        if isCharging {
+            parts.append(String(localized: "Charging"))
+        } else if isPluggedIn {
+            parts.append(String(localized: "Plugged In"))
+        }
+        if isInLowPowerMode {
+            parts.append(String(localized: "Low Power Mode"))
+        }
+        return .spokenList(parts)
     }
 
     private func scheduleHideIfNeeded() {
