@@ -595,7 +595,7 @@ struct MusicSliderView: View {
         }
         .environment(\.layoutDirection, .leftToRight)
         .spokenAsSlider(
-            Text("Playback position"), value: sliderValue, in: 0...max(duration, 1),
+            Text("Playback position"), value: sliderValue, in: 0...(duration > 0 ? duration : 1),
             spoken: String(localized: "\(timeString(from: sliderValue)) of \(timeString(from: duration))"),
             step: SliderStep.seek(length: duration), change: jump
         )
