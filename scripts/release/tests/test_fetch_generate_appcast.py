@@ -87,10 +87,19 @@ class FetchGenerateAppcastTests(unittest.TestCase):
         self.assertFalse((self.folder / "requests").exists())
         self.assertFalse(self.output.exists())
 
+    def test_reads_a_checksum_file_without_a_last_newline(self) -> None:
+        self.checksum.write_text(self.checksum.read_text().rstrip("\n"))
+        result = self.fetch()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_refuses_an_empty_checksum(self) -> None:
-        self.pin("")
-        self.assertNotEqual(self.fetch().returncode, 0)
-        self.assertFalse(self.output.exists())
+        for content in ("", "  Sparkle-9.8.7.tar.xz\n"):
+            with self.subTest(content=content):
+                self.checksum.write_text(content)
+                result = self.fetch()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("no checksum", result.stderr)
+                self.assertFalse(self.output.exists())
 
 
 class SparkleVersionTests(unittest.TestCase):

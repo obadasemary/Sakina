@@ -16,7 +16,7 @@ PY
 )"
 ARCHIVE="Sparkle-$VERSION.tar.xz"
 
-read -r SHA256 NAME < "$CHECKSUM"
+read -r SHA256 NAME < "$CHECKSUM" || true
 if [[ "$NAME" != "$ARCHIVE" || ! "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
   echo "The app uses Sparkle $VERSION, but $(basename "$CHECKSUM") has no checksum for $ARCHIVE. See docs/release.md." >&2
   exit 1
