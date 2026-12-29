@@ -57,10 +57,12 @@ The signed release workflow and in-app updates are done (`docs/release.md`). Fou
 | 3. Allow it later in System Settings | macOS offers "Quit & Reopen". The running app keeps saying it isn't allowed until it restarts |
 | 4. Do Not Disturb, Work, and no Focus | The line is right for all three |
 | 5. A Focus that allows Sakina | Not tested |
-| 6. Permission turned off again | Not reported |
+| 6. Permission turned off again | After a restart the line says Sakina isn't allowed |
 | 7. A real prayer during a Focus | Not tested |
 
 `INFocusStatusCenter` offers only `authorizationStatus`, which the app already reads every 2 seconds, and `requestAuthorization`. It sends no notification for a change. Whether asking again after a refusal reads the new answer was not tried. So from 0.1.7 the setting says to restart Sakina after allowing it, with a button that does it. The user approved publishing the setting in 0.1.7 with steps 5 and 7 open.
+
+**Changed on 2026-12-29, at the user's word:** the user decides, so the switch became a choice, "During a macOS Focus". "Play the adhan" is the default. It plays during every Focus and asks for no permission. "Show it without sound" is what the switch did. macOS says only whether a Focus is on, not which one, so Sakina has no list of its own. To hear the adhan in one Focus only, the user adds Sakina to the allowed apps of that Focus. The steps above name the old switch.
 
 **If the trial fails:** leave the setting out of 1.0 and say so in the README. No private APIs and no reading of system Focus files.
 

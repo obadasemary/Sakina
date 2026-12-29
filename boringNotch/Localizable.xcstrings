@@ -3809,6 +3809,22 @@
         }
       }
     },
+    "During a macOS Focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء وضع التركيز"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During a macOS Focus"
+          }
+        }
+      }
+    },
     "Each prayer has its own setting." : {
       "localizations" : {
         "ar" : {
@@ -6364,6 +6380,22 @@
         }
       }
     },
+    "No Focus is quieting Sakina now, so the adhan plays." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد الآن وضع تركيز يكتم سكينة، لذلك يُسمع الأذان."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Focus is quieting Sakina now, so the adhan plays."
+          }
+        }
+      }
+    },
     "No focus or habits on this day." : {
       "localizations" : {
         "ar" : {
@@ -7263,6 +7295,22 @@
         }
       }
     },
+    "Play the adhan" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل الأذان"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play the adhan"
+          }
+        }
+      }
+    },
     "Play/Pause" : {
       "localizations" : {
         "ar" : {
@@ -7608,22 +7656,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quick Share Service"
-          }
-        }
-      }
-    },
-    "Quiet the adhan during macOS Focus" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "كتم صوت الأذان أثناء وضع التركيز"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quiet the adhan during macOS Focus"
           }
         }
       }
@@ -8628,6 +8660,22 @@
         }
       }
     },
+    "Show it without sound" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهاره بلا صوت"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show it without sound"
+          }
+        }
+      }
+    },
     "Show menu bar icon" : {
       "localizations" : {
         "ar" : {
@@ -9480,6 +9528,22 @@
         }
       }
     },
+    "The adhan plays even while a Focus is on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُسمع الأذان حتى أثناء وضع التركيز."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The adhan plays even while a Focus is on."
+          }
+        }
+      }
+    },
     "The adhan plays only while Sakina is open and your Mac is awake." : {
       "localizations" : {
         "ar" : {
@@ -9492,22 +9556,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The adhan plays only while Sakina is open and your Mac is awake."
-          }
-        }
-      }
-    },
-    "The adhan shows in the notch without sound, unless that Focus allows Sakina." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يظهر الأذان في النوتش بلا صوت، إلا إذا كان وضع التركيز يسمح لسكينة."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The adhan shows in the notch without sound, unless that Focus allows Sakina."
           }
         }
       }
@@ -9726,6 +9774,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To"
+          }
+        }
+      }
+    },
+    "To hear it in one Focus only, add Sakina to that Focus's allowed apps in System Settings, Focus." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لسماعه في وضع تركيز واحد فقط، أضف سكينة إلى التطبيقات المسموح بها في ذلك الوضع، من «التركيز» في إعدادات النظام."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To hear it in one Focus only, add Sakina to that Focus's allowed apps in System Settings, Focus."
           }
         }
       }

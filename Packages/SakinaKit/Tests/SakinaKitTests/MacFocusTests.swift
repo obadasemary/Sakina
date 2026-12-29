@@ -28,9 +28,11 @@ struct MacFocusTests {
         #expect(PrayerAlert.adhan(Self.maghrib).quieted(isOn: isOn, during: focus) == shown)
     }
 
-    @Test(arguments: [PrayerAlert.silent(maghrib), .lateNotice(maghrib)])
-    func leavesAlertsWithoutSoundAsTheyAre(alert: PrayerAlert) {
-        #expect(alert.quieted(isOn: true, during: .on) == alert)
+    @Test(arguments: [PrayerAlert.silent(maghrib), .lateNotice(maghrib)], [true, false])
+    func leavesAlertsWithoutSoundAsTheyAre(alert: PrayerAlert, isOn: Bool) {
+        for focus in [MacFocus.on, .off, .unknown, .notAllowed] {
+            #expect(alert.quieted(isOn: isOn, during: focus) == alert)
+        }
     }
 
     @Test func readsTheFocusOnlyForAnAdhanWithTheSettingOn() {

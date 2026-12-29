@@ -58,7 +58,7 @@ Do not delete that repository or the copy, because people who still have 0.1.4 o
 
 ## The Focus setting
 
-"Quiet the adhan during macOS Focus" is in releases from 0.1.7. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.
+"During a macOS Focus" is in releases from 0.1.7. The adhan plays unless the user chooses "Show it without sound", and only that choice needs the Focus permission. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.
 
 - A release tag always includes the entitlement and the profile. The profile comes from the secret `PROVISIONING_PROFILE_BASE64`, which was added on 2026-12-26. If it is missing, or does not fit the app, the team or the certificate, `read_profile.sh` stops the run before the build, and nothing is published.
 - A trial includes them too, unless `adhan_focus` is turned off.

@@ -16,7 +16,7 @@ struct AdhanSettingsSection: View {
                 PrayerAlertModePicker(prayer: prayer)
             }
             if MacFocusStatus.isAvailable {
-                QuietInMacFocusToggle()
+                MacFocusPicker()
             }
             LabeledContent("Volume") {
                 HStack(spacing: 8) {
@@ -65,8 +65,8 @@ struct AdhanSettingsSection: View {
     }
 }
 
-struct QuietInMacFocusToggle: View {
-    @Default(.quietsAdhanInMacFocus) private var isOn
+struct MacFocusPicker: View {
+    @Default(.quietsAdhanInMacFocus) private var quietsAdhan
     @State private var focus: MacFocus?
     @State private var isWindowOpen = true
 
@@ -77,9 +77,15 @@ struct QuietInMacFocusToggle: View {
     }
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            Text("Quiet the adhan during macOS Focus")
+        Picker(selection: $quietsAdhan) {
+            Text("Play the adhan").tag(false)
+            Text("Show it without sound").tag(true)
+        } label: {
+            Text("During a macOS Focus")
             Text(note)
+            if quietsAdhan {
+                Text("To hear it in one Focus only, add Sakina to that Focus's allowed apps in System Settings, Focus.")
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)) { notification in
             guard isSettings(notification) else { return }
@@ -89,16 +95,16 @@ struct QuietInMacFocusToggle: View {
             guard isSettings(notification) else { return }
             isWindowOpen = true
         }
-        .task(id: isOn && isWindowOpen) {
+        .task(id: quietsAdhan && isWindowOpen) {
             focus = nil
-            guard isOn, isWindowOpen else { return }
+            guard quietsAdhan, isWindowOpen else { return }
             await MacFocusStatus.askForPermission()
             while !Task.isCancelled {
                 focus = readFocus()
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        if isOn, focus == .notAllowed {
+        if quietsAdhan, focus == .notAllowed {
             LabeledContent {
                 HStack {
                     Button("Open System Settings", action: PrivacySettings.openFocus)
@@ -115,14 +121,12 @@ struct QuietInMacFocusToggle: View {
     }
 
     private var note: LocalizedStringKey {
-        guard isOn else {
-            return "The adhan shows in the notch without sound, unless that Focus allows Sakina."
-        }
+        guard quietsAdhan else { return "The adhan plays even while a Focus is on." }
         return switch focus {
         case .on: "A Focus is on now, so the adhan shows in the notch without sound."
         case .notAllowed: "Sakina isn't allowed to see your Focus, so the adhan plays."
         case .unknown, nil: "Sakina can't tell whether a Focus is on, so the adhan plays."
-        case .off: "The adhan shows in the notch without sound, unless that Focus allows Sakina."
+        case .off: "No Focus is quieting Sakina now, so the adhan plays."
         }
     }
 }
