@@ -141,14 +141,14 @@ struct WorshipClockTests {
     }
 
     @Test func withoutFajrTheDayChangesAtMidnight() throws {
-        let south = PrayerScheduler(
+        let north = PrayerScheduler(
             location: PrayerLocation(
-                latitude: -80, longitude: 31.2357,
-                timeZoneID: "Africa/Cairo", countryCode: nil, displayName: "South"
+                latitude: 80, longitude: 31.2357,
+                timeZoneID: "Africa/Cairo", countryCode: nil, displayName: "North"
             ),
             settings: PrayerSettings(preset: .egypt)
         )
-        let clock = WorshipClock(scheduler: south, timeZone: zone)
+        let clock = WorshipClock(scheduler: north, timeZone: zone)
         let now = try date("2027-06-15 00:30")
         #expect(clock.times(at: now)?.times.isEmpty == true)
         #expect(clock.day(at: now).id == "2027-06-15")

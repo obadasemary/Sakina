@@ -8,7 +8,7 @@ struct PrayerSettingsView: View {
     @Default(.hijriDayOffset) private var hijriDayOffset
     @State private var isPickingCity = false
 
-    private static let farNorth = 44.4
+    private static let longTwilightLatitude = 48.0
 
     private let provider = PrayerLocationProvider.shared
     private let adjustablePrayers: [SakinaPrayer] = [.fajr, .dhuhr, .asr, .maghrib, .isha]
@@ -71,7 +71,7 @@ struct PrayerSettingsView: View {
     private var calculationSection: some View {
         Section {
             Picker("Method", selection: $preferences.chosenPreset) {
-                Text("Automatic (\(automaticPreset.title))").tag(nil as PrayerMethodPreset?)
+                Text("Automatic (\(automaticTitle))").tag(nil as PrayerMethodPreset?)
                 ForEach(PrayerMethodPreset.allCases, id: \.self) { preset in
                     Text(preset.title).tag(preset as PrayerMethodPreset?)
                 }
@@ -90,11 +90,15 @@ struct PrayerSettingsView: View {
             Text("Calculation")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if (preferences.chosenPreset ?? automaticPreset) == .muslimWorldLeague {
-                    Text("This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed.")
-                }
-                if let latitude = provider.location?.latitude, latitude >= Self.farNorth {
-                    Text("In the far north, the automatic method follows Diyanet (Turkey) for Fajr and Isha, and for sunrise and Maghrib when the night is shorter than five hours. A method you choose yourself uses Diyanet's times only on days when the sun doesn't reach its angle. Other authorities, such as mosques in London, use other rules, so check what your mosque follows.")
+                if followsLondon {
+                    Text("In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows.")
+                } else {
+                    if chosenOrAutomatic == .muslimWorldLeague {
+                        Text("This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed.")
+                    }
+                    if chosenOrAutomatic != .turkey, hasLongTwilight {
+                        Text("Around midsummer, so far from the equator, there are days when the sky never gets dark enough to mark Fajr or Isha. On those days the two are estimates, and mosques near you may use other times. Compare them with your local timetable and adjust the minutes here if needed.")
+                    }
                 }
             }
             .font(.caption)
@@ -131,6 +135,26 @@ struct PrayerSettingsView: View {
 
     private var automaticPreset: PrayerMethodPreset {
         .forCountry(provider.location?.countryCode)
+    }
+
+    private var chosenOrAutomatic: PrayerMethodPreset {
+        preferences.chosenPreset ?? automaticPreset
+    }
+
+    private var isInLondon: Bool {
+        provider.location.map(LondonTimetable.covers) ?? false
+    }
+
+    private var followsLondon: Bool {
+        preferences.chosenPreset == nil && isInLondon
+    }
+
+    private var hasLongTwilight: Bool {
+        abs(provider.location?.latitude ?? 0) >= Self.longTwilightLatitude
+    }
+
+    private var automaticTitle: String {
+        isInLondon ? String(localized: "London Unified Prayer Timetable") : automaticPreset.title
     }
 
     private func offset(for prayer: SakinaPrayer) -> Binding<Int> {

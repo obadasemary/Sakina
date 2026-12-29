@@ -2018,6 +2018,22 @@
         }
       }
     },
+    "Around midsummer, so far from the equator, there are days when the sky never gets dark enough to mark Fajr or Isha. On those days the two are estimates, and mosques near you may use other times. Compare them with your local timetable and adjust the minutes here if needed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الأماكن البعيدة هكذا عن خط الاستواء، تمر أيام حول منتصف الصيف لا تُظلم فيها السماء بما يكفي لتحديد الفجر أو العشاء. في هذه الأيام يكون الوقتان تقديريين، وقد تعتمد المساجد القريبة منك مواقيت أخرى. قارنهما بالتقويم المحلي وعدّل الدقائق هنا إذا لزم."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Around midsummer, so far from the equator, there are days when the sky never gets dark enough to mark Fajr or Isha. On those days the two are estimates, and mosques near you may use other times. Compare them with your local timetable and adjust the minutes here if needed."
+          }
+        }
+      }
+    },
     "Asr" : {
       "localizations" : {
         "ar" : {
@@ -5058,18 +5074,18 @@
         }
       }
     },
-    "In the far north, the automatic method follows Diyanet (Turkey) for Fajr and Isha, and for sunrise and Maghrib when the night is shorter than five hours. A method you choose yourself uses Diyanet's times only on days when the sun doesn't reach its angle. Other authorities, such as mosques in London, use other rules, so check what your mosque follows." : {
+    "In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في أقصى الشمال، تتبع الطريقة التلقائية ديانت (تركيا) في الفجر والعشاء، وفي الشروق والمغرب أيضًا عندما يقل الليل عن خمس ساعات. أما الطريقة التي تختارها بنفسك فلا تستخدم مواقيت ديانت إلا في الأيام التي لا تبلغ فيها الشمس زاويتها. وتتبع جهات أخرى قواعد مختلفة، مثل مساجد في لندن، فتأكد مما يتبعه مسجدك."
+            "value" : "في لندن، تتبع الطريقة التلقائية جدول لندن الموحّد لمواقيت الصلاة، الذي تتشارك فيه مساجد منها مسجد شرق لندن ومسجد لندن المركزي. وتعتمد مساجد أخرى في لندن مواقيت مختلفة، فتأكد مما يتبعه مسجدك."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the far north, the automatic method follows Diyanet (Turkey) for Fajr and Isha, and for sunrise and Maghrib when the night is shorter than five hours. A method you choose yourself uses Diyanet's times only on days when the sun doesn't reach its angle. Other authorities, such as mosques in London, use other rules, so check what your mosque follows."
+            "value" : "In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows."
           }
         }
       }
@@ -5406,6 +5422,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lock screen"
+          }
+        }
+      }
+    },
+    "London Unified Prayer Timetable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جدول لندن الموحّد لمواقيت الصلاة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "London Unified Prayer Timetable"
           }
         }
       }

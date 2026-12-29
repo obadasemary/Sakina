@@ -65,16 +65,16 @@ struct HighLatitudeTests {
         }
     }
 
-    @Test(arguments: cities, [automatic, diyanet])
-    func fajrFollowsTheOfficialTableAllYear(city: String, settings: PrayerSettings) throws {
-        for row in try minutesFromOfficial(.fajr, in: timetable(city), settings) {
+    @Test(arguments: cities)
+    func chosenDiyanetFajrFollowsItsTableAllYear(city: String) throws {
+        for row in try minutesFromOfficial(.fajr, in: timetable(city), Self.diyanet) {
             #expect((-2...1).contains(row.minutes), "\(city) \(row.date) \(row.minutes)")
         }
     }
 
-    @Test(arguments: cities, [automatic, diyanet])
-    func ishaFollowsTheOfficialTableAllYear(city: String, settings: PrayerSettings) throws {
-        for row in try minutesFromOfficial(.isha, in: timetable(city), settings) {
+    @Test(arguments: cities)
+    func chosenDiyanetIshaFollowsItsTableAllYear(city: String) throws {
+        for row in try minutesFromOfficial(.isha, in: timetable(city), Self.diyanet) {
             #expect((-1...1).contains(row.minutes), "\(city) \(row.date) \(row.minutes)")
         }
     }
@@ -86,44 +86,22 @@ struct HighLatitudeTests {
         }
     }
 
-    @Test(arguments: ["Belgrade", "Paris", "London", "Berlin", "Stockholm"])
-    func onlyFajrAndIshaFollowDiyanetWhereTheNightIsLongEnough(city: String) throws {
+    @Test(arguments: ["Paris", "London", "Berlin", "Oslo"])
+    func fajrIsNeverLateAndIshaNeverEarlyWithoutAnAuthority(city: String) throws {
+        for row in try minutesFromOfficial(.fajr, in: timetable(city), PrayerSettings()) {
+            #expect(row.minutes <= 1, "\(city) \(row.date)")
+        }
+        for row in try minutesFromOfficial(.isha, in: timetable(city), PrayerSettings()) {
+            #expect(row.minutes >= -1, "\(city) \(row.date)")
+        }
+    }
+
+    @Test(arguments: cities.filter { $0 != "London" })
+    func automaticFollowsNoAuthorityOutsideLondon(city: String) throws {
         let location = try timetable(city).location
         for month in 1...12 {
-            let automatic = times(month, 21, at: location, Self.automatic)
-            let chosen = times(month, 21, at: location)
-            for prayer in [SakinaPrayer.sunrise, .dhuhr, .asr, .maghrib] {
-                #expect(automatic[prayer] == chosen[prayer], "\(month) \(prayer)")
-            }
+            #expect(times(month, 21, at: location, Self.automatic) == times(month, 21, at: location))
         }
-    }
-
-    @Test(arguments: ["Anchorage", "Trondheim", "Reykjavik", "Tromso"], [SakinaPrayer.sunrise, .maghrib])
-    func theFiveHourNightIsDiyanets(city: String, prayer: SakinaPrayer) throws {
-        for row in try minutesFromOfficial(prayer, in: timetable(city), Self.automatic)
-        where ["2027-06-11", "2027-06-21"].contains(row.date) {
-            #expect(abs(row.minutes) <= 1, "\(city) \(row.date) \(row.minutes)")
-        }
-    }
-
-    @Test(arguments: [43.5, -47.5, -54.8])
-    func automaticIsUnchangedWhereDiyanetHasNoEstimate(latitude: Double) {
-        for month in 1...12 {
-            for day in [1, 11, 21] {
-                let location = place(latitude: latitude)
-                #expect(times(month, day, at: location, Self.automatic) == times(month, day, at: location))
-            }
-        }
-    }
-
-    @Test func aChosenMethodTakesDiyanetsTimeOnlyWithoutItsOwnAngle() throws {
-        let paris = try timetable("Paris").location
-        let egypt = PrayerSettings(preset: .egypt)
-        let without = times(6, 4, at: paris, egypt)
-        #expect(without[.fajr] == times(6, 4, at: paris, Self.automatic)[.fajr])
-        #expect(times(6, 4, at: paris)[.fajr] != times(6, 4, at: paris, Self.automatic)[.fajr])
-        let shifted = PrayerSettings(preset: .egypt, offsetsMinutes: [.fajr: -3])
-        #expect(times(6, 4, at: paris, shifted)[.fajr] == without[.fajr]?.addingTimeInterval(-180))
     }
 
     private struct Edge: CustomTestStringConvertible {
@@ -183,11 +161,6 @@ struct HighLatitudeTests {
         #expect(abs(ours.timeIntervalSince(expected)) <= 180, "\(formatter.string(from: ours))")
 
         let estimated = times(edge.estimated.0, edge.estimated.1, at: location)
-        guard location.latitude < 0 else {
-            let diyanet = times(edge.estimated.0, edge.estimated.1, at: location, Self.automatic)
-            #expect(estimated[edge.prayer] == diyanet[edge.prayer])
-            return
-        }
         let sunrise = try #require(estimated[.sunrise])
         let maghrib = try #require(estimated[.maghrib])
         let night = 86400 - maghrib.timeIntervalSince(sunrise)
@@ -240,16 +213,15 @@ struct HighLatitudeTests {
         }
     }
 
-    @Test(arguments: [automatic, diyanet])
-    func thePolarDayAndNightHaveDiyanetsTimes(settings: PrayerSettings) throws {
+    @Test func thePolarDayAndNightHaveTimesWithDiyanet() throws {
         let tromso = try timetable("Tromso").location
         for (month, day) in [(6, 21), (12, 21)] {
-            let today = times(month, day, at: tromso, settings)
+            let today = times(month, day, at: tromso, Self.diyanet)
             let ordered = try SakinaPrayer.allCases.map { try #require(today[$0]) }
             #expect(zip(ordered, ordered.dropFirst()).allSatisfy { $0 <= $1 }, "\(month)")
         }
         for prayer in SakinaPrayer.allCases {
-            for row in try minutesFromOfficial(prayer, in: timetable("Tromso"), settings)
+            for row in try minutesFromOfficial(prayer, in: timetable("Tromso"), Self.diyanet)
             where ["2027-06-21", "2027-12-21"].contains(row.date) {
                 #expect(abs(row.minutes) <= 2, "\(prayer) \(row.date) \(row.minutes)")
             }
