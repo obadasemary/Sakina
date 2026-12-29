@@ -20,6 +20,12 @@ struct PrayerConfiguration: Equatable {
         TimeZone(identifier: location.timeZoneID) ?? .current
     }
 
+    var methodTitle: String {
+        LondonTimetable.isFollowed(at: location, settings: settings)
+            ? String(localized: "London Unified Prayer Timetable")
+            : settings.preset.title
+    }
+
     var scheduler: PrayerScheduler {
         PrayerScheduler(location: location, settings: settings)
     }

@@ -110,7 +110,7 @@ final class PrayerViewModel {
                 dayOffset: inputs.hijriDayOffset
             ),
             city: CityCatalog.name(for: configuration.location),
-            method: configuration.settings.preset.title,
+            method: configuration.methodTitle,
             next: next,
             nextTime: text.time(next.time),
             rows: SakinaPrayer.allCases.map { prayer in

@@ -72,8 +72,18 @@ struct LondonTimetableTests {
         let birmingham = Self.place(52.4862, -1.8904)
         #expect(times(2027, 6, 21, at: birmingham) == times(2027, 6, 21, at: birmingham, settings: PrayerSettings()))
         #expect(times(2027, 6, 21, settings: PrayerSettings()) != times(2027, 6, 21))
-        let elsewhere = Self.place(51.5176, -0.0655, country: nil)
-        #expect(times(2027, 6, 21, at: elsewhere) == times(2027, 6, 21, settings: PrayerSettings()))
+    }
+
+    @Test func londonIsKnownBeforeItsCountryIs() {
+        let unnamed = Self.place(51.5176, -0.0655, country: nil)
+        #expect(times(2027, 6, 21, at: unnamed) == times(2027, 6, 21))
+    }
+
+    @Test func onlyTheAutomaticMethodInLondonIsNamedAfterItsTimetable() {
+        let automatic = PrayerSettings(isAutomatic: true)
+        #expect(LondonTimetable.isFollowed(at: Self.whitechapel, settings: automatic))
+        #expect(!LondonTimetable.isFollowed(at: Self.whitechapel, settings: PrayerSettings()))
+        #expect(!LondonTimetable.isFollowed(at: Self.place(52.4862, -1.8904), settings: automatic))
     }
 
     @Test func theUsersMinutesAreAdded() throws {

@@ -141,12 +141,9 @@ struct PrayerSettingsView: View {
         preferences.chosenPreset ?? automaticPreset
     }
 
-    private var isInLondon: Bool {
-        provider.location.map(LondonTimetable.covers) ?? false
-    }
-
     private var followsLondon: Bool {
-        preferences.chosenPreset == nil && isInLondon
+        guard let location = provider.location else { return false }
+        return LondonTimetable.isFollowed(at: location, settings: preferences.settings(forCountry: location.countryCode))
     }
 
     private var hasLongTwilight: Bool {
@@ -154,7 +151,10 @@ struct PrayerSettingsView: View {
     }
 
     private var automaticTitle: String {
-        isInLondon ? String(localized: "London Unified Prayer Timetable") : automaticPreset.title
+        guard let location = provider.location else { return automaticPreset.title }
+        return PrayerConfiguration(
+            location: location, settings: PrayerPreferences().settings(forCountry: location.countryCode)
+        ).methodTitle
     }
 
     private func offset(for prayer: SakinaPrayer) -> Binding<Int> {

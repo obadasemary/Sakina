@@ -6,7 +6,6 @@ struct DiyanetYear {
         let sunrise: Double
         let maghrib: Double
         let isha: Double
-        let isNightHeld: Bool
     }
 
     private enum Side: Int {
@@ -94,11 +93,6 @@ struct DiyanetYear {
 
     func day(_ day: Int) -> Day? {
         let night = night(on: day)
-        let sun = sun(on: day)
-        let horizon = minutesFromNoon(toAngle: Self.horizonAngle, sun)
-        let isNightHeld = horizon.map {
-            night.sunrise > sun.noon - $0 - Self.horizonMargin || night.maghrib < sun.noon + $0 + Self.horizonMargin
-        } ?? (sun.declination > 0)
 
         let fajr: Double?
         let isha: Double?
@@ -115,9 +109,7 @@ struct DiyanetYear {
                 : trueIsha(on: day)
         }
         guard let fajr, let isha else { return nil }
-        return Day(
-            fajr: fajr, sunrise: night.sunrise, maghrib: night.maghrib, isha: isha, isNightHeld: isNightHeld
-        )
+        return Day(fajr: fajr, sunrise: night.sunrise, maghrib: night.maghrib, isha: isha)
     }
 
     private func firstDawn(from start: Int, by step: Int) -> Int? {

@@ -34,7 +34,7 @@ struct DiyanetSolver {
         })
     }
 
-    func time(ofMinute minute: Double, adding offset: Int) -> Date {
+    private func time(ofMinute minute: Double, adding offset: Int) -> Date {
         midnight.addingTimeInterval((minute.rounded() + Double(offset)) * 60)
     }
 

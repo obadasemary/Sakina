@@ -86,7 +86,7 @@ public enum PrayerCalculator {
         at location: PrayerLocation,
         settings: PrayerSettings
     ) -> DayPrayerTimes {
-        if settings.isAutomatic, LondonTimetable.covers(location),
+        if LondonTimetable.isFollowed(at: location, settings: settings),
             let london = LondonTimetable.times(on: day, hanafiAsr: settings.hanafiAsr) {
             return DayPrayerTimes(day: day, times: london.reduce(into: [:]) { times, entry in
                 let offset = settings.offsetsMinutes[entry.key, default: 0]
