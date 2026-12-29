@@ -64,6 +64,21 @@ The signed release workflow and in-app updates are done (`docs/release.md`). Fou
 
 **Changed on 2026-12-29, at the user's word:** the user decides, so the switch became a choice, "During a macOS Focus". "Play the adhan" is the default. It plays during every Focus and asks for no permission. "Show it without sound" is what the switch did. macOS says only whether a Focus is on, not which one, so Sakina has no list of its own. To hear the adhan in one Focus only, the user adds Sakina to the allowed apps of that Focus. The steps above name the old switch.
 
+**Result of the choice, 2026-12-29,** on the user's Mac with the notarized trial build 285. The published 0.1.7 is build 286, with the same entitlements and profile:
+
+| Check | Result |
+|---|---|
+| "Play the adhan" | The default. It asks for no permission |
+| "Show it without sound" | It asks for the Focus permission |
+| Permission refused | The hint shows, and both of its buttons work |
+| Restart Sakina | The same copy of the app opened again |
+| A prayer during Work, "Play the adhan" | The sound started at the exact minute |
+| A prayer during Work, "Show it without sound" | No sound |
+| The silent alert in the notch | Not seen, because the screen was locked |
+| A Focus that allows Sakina | Not tested |
+
+For the two prayer checks, Isha was moved by a few minutes with "Adjust minutes" and the screen was locked.
+
 **If the trial fails:** leave the setting out of 1.0 and say so in the README. No private APIs and no reading of system Focus files.
 
 **Risk:** a wrong profile makes the released app fail to open. Before publishing, open the signed build once on the user's Mac. When the certificate is renewed, before 2028-01-23, make a new profile that lists the new certificate and replace the secret.
