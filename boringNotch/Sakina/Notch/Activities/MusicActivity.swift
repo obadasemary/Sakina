@@ -91,6 +91,7 @@ private struct MusicSpectrum: View {
     @ObservedObject private var coordinator = BoringViewCoordinator.shared
     @ObservedObject private var music = MusicManager.shared
     @Default(.useMusicVisualizer) private var usesVisualizer
+    @Default(.selectedVisualizer) private var animation
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let albumArt: Namespace.ID
     let gestureProgress: CGFloat
@@ -112,7 +113,10 @@ private struct MusicSpectrum: View {
     }
 
     @ViewBuilder private var bars: some View {
-        if usesVisualizer {
+        if !usesVisualizer, let animation {
+            LottieView(url: animation.url, speed: animation.speed, loopMode: .loop)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
             Rectangle()
                 .fill(Defaults[.coloredSpectrogram] ? Color(nsColor: music.avgColor).gradient : Color.gray.gradient)
                 .frame(width: 50, alignment: .center)
@@ -121,9 +125,6 @@ private struct MusicSpectrum: View {
                     AudioSpectrumView(isPlaying: $music.isPlaying)
                         .frame(width: 16, height: 12)
                 }
-        } else {
-            LottieAnimationContainer()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
