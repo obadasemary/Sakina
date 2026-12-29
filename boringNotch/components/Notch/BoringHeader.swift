@@ -68,6 +68,8 @@ struct BoringHeader: View {
                                     }
                             }
                             .buttonStyle(PlainButtonStyle())
+                            .accessibilityLabel("Mirror")
+                            .accessibilityValue(String.spoken(isOn: vm.showsMirror))
                             .transition(NotchMotion.transition(.opacity, isReduced: reduceMotion))
                         }
                         if Defaults[.settingsIconInNotch] {

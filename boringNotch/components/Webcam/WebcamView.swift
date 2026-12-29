@@ -48,6 +48,11 @@ struct CameraPreviewView: View {
             .onTapGesture {
                 handleCameraTap()
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Mirror")
+            .accessibilityValue(spokenState)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction(.default, handleCameraTap)
             .onDisappear {
                 webcamManager.stopSession()
             }
@@ -55,6 +60,11 @@ struct CameraPreviewView: View {
         .aspectRatio(1, contentMode: .fit)
     }
     
+    private var spokenState: String {
+        webcamManager.authorizationStatus == .denied
+            ? String(localized: "Access Denied") : .spoken(isOn: webcamManager.isSessionRunning)
+    }
+
     private func handleCameraTap() {
         if isRequestingAuthorization {
             return // Prevent multiple authorization requests

@@ -24,6 +24,7 @@ final class ShelfItemViewModel: ObservableObject {
     private static var copiedURLs: [URL] = []
 
     private let selection = ShelfSelectionModel.shared
+    weak var menuAnchor: NSView?
 
     init(item: ShelfItem) {
         self.item = item
@@ -115,6 +116,15 @@ final class ShelfItemViewModel: ObservableObject {
         presentContextMenu(event: event, in: view)
     }
 
+    func showMenu() {
+        RunLoop.main.perform {
+            MainActor.assumeIsolated {
+                guard let view = self.menuAnchor, view.window != nil else { return }
+                self.presentContextMenu(event: nil, in: view)
+            }
+        }
+    }
+
     func handleDoubleClick() {
     let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
         for it in selected { ShelfActionService.open(it) }
@@ -200,7 +210,7 @@ final class ShelfItemViewModel: ObservableObject {
         if !selection.isSelected(item.id) { selection.selectSingle(item) }
     }
 
-    func presentContextMenu(event: NSEvent, in view: NSView) {
+    func presentContextMenu(event: NSEvent?, in view: NSView) {
         ensureContextMenuSelection()
         let menu = NSMenu()
 
@@ -381,7 +391,11 @@ final class ShelfItemViewModel: ObservableObject {
         
         menu.retainActionTarget(actionTarget)
         
-        NSMenu.popUpContextMenu(menu, with: event, for: view)
+        if let event {
+            NSMenu.popUpContextMenu(menu, with: event, for: view)
+        } else {
+            menu.popUp(positioning: nil, at: NSPoint(x: view.bounds.midX, y: view.bounds.midY), in: view)
+        }
     }
 
     private func isDirectory(_ url: URL) -> Bool {

@@ -133,6 +133,12 @@ struct PrayerTimeTextTests {
         #expect(date("en", 1_777_032_000) == "Friday 24 April")
     }
 
+    @Test func speaksTheTimeLeftRoundedUpToTheMinute() {
+        #expect([2041, 2100, 6130, 1, -5].map(text("en", "en_US").spokenTimeLeft)
+            == ["35 minutes", "35 minutes", "1 hour, 43 minutes", "1 minute", "0 minutes"])
+        #expect(text("ar", "ar_EG").spokenTimeLeft(2041) == "٣٥ دقيقة")
+    }
+
     @Test func countsDown() {
         #expect(text("en", "en_US").countdown(6130) == "01:42:10")
         #expect(text("en", "en_US").countdown(0.4) == "00:00:01")

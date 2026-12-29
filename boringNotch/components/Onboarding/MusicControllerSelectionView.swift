@@ -42,11 +42,9 @@ struct MusicControllerSelectionView: View {
                     ForEach(availableMediaControllers) { controller in
                         ControllerOptionView(
                             controller: controller,
-                            isSelected: self.selectedMediaController == controller
+                            isSelected: self.selectedMediaController == controller,
+                            select: { self.selectedMediaController = controller }
                         )
-                        .onTapGesture {
-                            self.selectedMediaController = controller
-                        }
                     }
                 }
                 .padding()
@@ -79,6 +77,7 @@ struct MusicControllerSelectionView: View {
 struct ControllerOptionView: View {
     let controller: MediaControllerType
     let isSelected: Bool
+    let select: () -> Void
 
     var body: some View {
         HStack(spacing: 16) {
@@ -86,13 +85,20 @@ struct ControllerOptionView: View {
                 .font(.title2)
                 .foregroundColor(isSelected ? .effectiveAccent : .secondary.opacity(0.5))
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
+                .accessibilityLabel(controller.rawValue)
+                .accessibilityValue(controller.description)
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityRemoveTraits(.isImage)
+                .accessibilityAction(.default, select)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(controller.rawValue)
                     .font(.headline)
                     .fontWeight(.semibold)
+                    .accessibilityHidden(true)
 
                 Text(controller.description)
+                    .accessibilityHidden(true)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                 
@@ -115,6 +121,7 @@ struct ControllerOptionView: View {
                 .stroke(isSelected ? Color.effectiveAccent : Color.secondary.opacity(0.3), lineWidth: 1.5)
         )
         .contentShape(Rectangle())
+        .onTapGesture(perform: select)
     }
 }
 

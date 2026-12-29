@@ -72,6 +72,7 @@ struct PrayerTabView: View {
             }
             Spacer()
             Text(model.countdown)
+                .accessibilityLabel(model.spokenCountdown)
                 .font(.system(size: 20, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(.look(.accent))

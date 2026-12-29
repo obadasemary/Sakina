@@ -40,6 +40,7 @@ struct AlbumArtView: View {
         ZStack(alignment: .bottomTrailing) {
             if Defaults[.lightingEffect] {
                 albumArtBackground
+                    .accessibilityHidden(true)
             }
             albumArtButton
         }
@@ -78,6 +79,7 @@ struct AlbumArtView: View {
                 }
             }
             .buttonStyle(PlainButtonStyle())
+            .accessibilityLabel(musicManager.quranPlayer == nil ? "Open the music app" : "Open the Quran page")
             .scaleEffect(musicManager.isPlaying ? 1 : 0.85)
             
             albumArtDarkOverlay
@@ -272,28 +274,33 @@ struct MusicControlsView: View {
     private func slotView(for slot: MusicControlButton) -> some View {
         switch slot {
         case .shuffle:
-            HoverButton(icon: "shuffle", iconColor: musicManager.isShuffled ? .visible(.alertRed) : .ink, scale: .medium) {
+            HoverButton(
+                icon: "shuffle", label: slot.label, value: .spoken(isOn: musicManager.isShuffled),
+                iconColor: musicManager.isShuffled ? .visible(.alertRed) : .ink, scale: .medium
+            ) {
                 MusicManager.shared.toggleShuffle()
             }
             .dimmed(quranPlayer != nil)
         case .previous:
-            HoverButton(icon: "backward.fill", scale: .medium) {
+            HoverButton(icon: "backward.fill", label: slot.label, scale: .medium) {
                 MusicManager.shared.previousTrack()
             }
             .dimmed(quranPlayer?.canGoBack == false)
         case .playPause:
-            HoverButton(icon: playPauseIcon, scale: .large) {
+            HoverButton(icon: playPauseIcon, label: playPauseLabel, scale: .large) {
                 MusicManager.shared.togglePlay()
             }
         case .next:
             PlaceFollower(player: quranPlayer, jump: musicManager.positionJump) {
-                HoverButton(icon: "forward.fill", scale: .medium) {
+                HoverButton(icon: "forward.fill", label: slot.label, scale: .medium) {
                     MusicManager.shared.nextTrack()
                 }
                 .dimmed(quranPlayer?.canGoForward == false)
             }
         case .repeatMode:
-            HoverButton(icon: repeatIcon, iconColor: repeatIconColor, scale: .medium) {
+            HoverButton(
+                icon: repeatIcon, label: slot.label, value: repeatValue, iconColor: repeatIconColor, scale: .medium
+            ) {
                 MusicManager.shared.toggleRepeat()
             }
             .dimmed(quranPlayer != nil)
@@ -302,12 +309,12 @@ struct MusicControlsView: View {
         case .favorite:
             FavoriteControlButton()
         case .goBackward:
-            HoverButton(icon: "gobackward.15", scale: .medium) {
+            HoverButton(icon: "gobackward.15", label: String(localized: "Back 15 seconds"), scale: .medium) {
                 MusicManager.shared.skip(seconds: -15)
             }
             .dimmed(quranPlayer?.canSeek == false)
         case .goForward:
-            HoverButton(icon: "goforward.15", scale: .medium) {
+            HoverButton(icon: "goforward.15", label: String(localized: "Forward 15 seconds"), scale: .medium) {
                 MusicManager.shared.skip(seconds: 15)
             }
             .dimmed(quranPlayer?.canSeek == false)
@@ -321,6 +328,22 @@ struct MusicControlsView: View {
     private var playPauseIcon: String {
         if musicManager.isConnecting || musicManager.isLive && musicManager.isPlaying { return "stop.fill" }
         return musicManager.isPlaying ? "pause.fill" : "play.fill"
+    }
+
+    private var playPauseLabel: String {
+        switch playPauseIcon {
+        case "stop.fill": String(localized: "Stop")
+        case "pause.fill": String(localized: "Pause")
+        default: String(localized: "Play")
+        }
+    }
+
+    private var repeatValue: String {
+        switch musicManager.repeatMode {
+        case .off: .spoken(isOn: false)
+        case .all: String(localized: "repeat.all", defaultValue: "All")
+        case .one: String(localized: "repeat.one", defaultValue: "One song")
+        }
     }
 
     private var repeatIcon: String {
@@ -348,7 +371,10 @@ struct FavoriteControlButton: View {
     @ObservedObject var musicManager = MusicManager.shared
 
     var body: some View {
-        HoverButton(icon: iconName, iconColor: iconColor, scale: .medium) {
+        HoverButton(
+            icon: iconName, label: MusicControlButton.favorite.label,
+            value: .spoken(isOn: musicManager.isFavoriteTrack), iconColor: iconColor, scale: .medium
+        ) {
             MusicManager.shared.toggleFavoriteTrack()
         }
         .disabled(!musicManager.canFavoriteTrack)
@@ -404,6 +430,8 @@ struct VolumeControlView: View {
             }
             .buttonStyle(PlainButtonStyle())
             .disabled(!musicManager.volumeControlSupported)
+            .accessibilityLabel("Volume")
+            .accessibilityValue(spokenVolume)
             .frame(width: 24)
 
             if showVolumeSlider && musicManager.volumeControlSupported {
@@ -425,6 +453,10 @@ struct VolumeControlView: View {
                     }
                 )
                 .frame(width: 48, height: 8)
+                .accessibilityElement()
+                .accessibilityLabel("Volume")
+                .accessibilityValue(spokenVolume)
+                .accessibilityAdjustableAction(adjustVolume)
                 .transition(NotchMotion.transition(.scale.combined(with: .opacity)))
             }
         }
@@ -455,6 +487,17 @@ struct VolumeControlView: View {
     }
     
     
+    private var spokenVolume: String {
+        WorshipServices.shared.timeText.percent(Int((volumeSliderValue * 100).rounded()))
+    }
+
+    private func adjustVolume(_ direction: AccessibilityAdjustmentDirection) {
+        volumeSliderValue = SliderStep.value(
+            volumeSliderValue, movedBy: direction.sign * SliderStep.fraction, in: 0...1
+        )
+        MusicManager.shared.setVolume(to: volumeSliderValue)
+    }
+
     private var volumeIcon: String {
         if !musicManager.volumeControlSupported {
             return "speaker.slash"
@@ -494,8 +537,10 @@ struct NotchHomeView: View {
         let shouldShowCamera = vm.showsMirror
         return HStack(alignment: .top, spacing: (shouldShowCamera && Defaults[.showCalendar]) ? 10 : 15) {
             MusicPlayerView(albumArtNamespace: albumArtNamespace)
+                .accessibilityElement(children: .contain)
 
             HomeColumnView(isBesideCamera: shouldShowCamera)
+                .accessibilityElement(children: .contain)
 
             if shouldShowCamera {
                 CameraPreviewView(webcamManager: webcamManager)
@@ -535,10 +580,7 @@ struct MusicSliderView: View {
                 dragging: $dragging,
                 lastDragged: $lastDragged,
                 progress: isFollowing ? progress : nil,
-                onValueChange: {
-                    progressBeforeSeek = progress
-                    onValueChange($0)
-                }
+                onValueChange: seek
             )
             .frame(height: 10, alignment: .center)
 
@@ -554,8 +596,25 @@ struct MusicSliderView: View {
             }
         }
         .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Playback position")
+        .accessibilityValue(String(localized: "\(timeString(from: sliderValue)) of \(timeString(from: duration))"))
+        .accessibilityAdjustableAction(adjust)
         .onChange(of: progress, initial: true) { followPlayback() }
         .task(id: progress) { await followSeconds() }
+    }
+
+    private func seek(to place: Double) {
+        progressBeforeSeek = progress
+        onValueChange(place)
+    }
+
+    private func adjust(_ direction: AccessibilityAdjustmentDirection) {
+        let step = SliderStep.seek(length: duration)
+        guard step > 0 else { return }
+        sliderValue = SliderStep.value(sliderValue, movedBy: direction.sign * step, in: 0...duration)
+        seek(to: sliderValue)
+        lastDragged = Date()
     }
 
     private var isFollowing: Bool {

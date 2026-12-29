@@ -338,13 +338,11 @@ struct GeneralSettings: View {
                     HStack {
                         Text("Gesture sensitivity")
                         Spacer()
-                        Text(
-                            Defaults[.gestureSensitivity] == 100
-                                ? "High" : Defaults[.gestureSensitivity] == 200 ? "Medium" : "Low"
-                        )
-                        .foregroundStyle(.secondary)
+                        Text(sensitivityTitle)
+                            .foregroundStyle(.secondary)
                     }
                 }
+                .accessibilityValue(Text(sensitivityTitle))
             }
         } header: {
             HStack {
@@ -359,6 +357,16 @@ struct GeneralSettings: View {
             .foregroundStyle(.secondary)
             .font(.caption)
         }
+    }
+
+    private var sensitivityTitle: LocalizedStringKey {
+        gestureSensitivity == 100 ? "High" : gestureSensitivity == 200 ? "Medium" : "Low"
+    }
+
+    private var spokenHoverDelay: String {
+        Duration.seconds(minimumHoverDuration).formatted(
+            .units(allowed: [.seconds], width: .wide, fractionalPart: .show(length: 1)).locale(CityCatalog.locale)
+        )
     }
 
     @ViewBuilder
@@ -380,6 +388,7 @@ struct GeneralSettings: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                .accessibilityValue(spokenHoverDelay)
                 .onChange(of: minimumHoverDuration) {
                     NotificationCenter.default.post(
                         name: Notification.Name.notchHeightChanged, object: nil)
@@ -524,7 +533,9 @@ struct HUD: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 40)
-                    Defaults.Toggle("", key: .hudReplacement)
+                    Defaults.Toggle(key: .hudReplacement) {
+                        Text("Replace system HUD")
+                    }
                     .labelsHidden()
                     .toggleStyle(.switch)
                     .controlSize(.large)
@@ -882,11 +893,10 @@ struct About: View {
                         Text(Bundle.main.releaseVersionNumber ?? "–")
                             .foregroundStyle(.secondary)
                     }
-                    .onTapGesture {
-                        withAnimation {
-                            showBuildNumber.toggle()
-                        }
-                    }
+                    .onTapGesture(perform: toggleBuildNumber)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction(.default, toggleBuildNumber)
                 } header: {
                     Text("Version info")
                 }
@@ -930,6 +940,12 @@ struct About: View {
             CheckForUpdatesView(updater: updaterController.updater)
         }
         .navigationTitle("About")
+    }
+
+    private func toggleBuildNumber() {
+        withAnimation {
+            showBuildNumber.toggle()
+        }
     }
 }
 
@@ -1291,13 +1307,12 @@ struct Appearance: View {
                             in: RoundedRectangle(cornerRadius: 5)
                         )
                         .contentShape(Rectangle())
-                        .onTapGesture {
-                            if selectedListVisualizer == visualizer {
-                                selectedListVisualizer = nil
-                                return
-                            }
-                            selectedListVisualizer = visualizer
-                        }
+                        .onTapGesture { select(visualizer) }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(
+                            selectedListVisualizer == visualizer ? [.isButton, .isSelected] : .isButton
+                        )
+                        .accessibilityAction { select(visualizer) }
                     }
                 }
                 .safeAreaPadding(
@@ -1422,6 +1437,10 @@ struct Appearance: View {
         .navigationTitle("Appearance")
     }
 
+    private func select(_ visualizer: CustomVisualizer) {
+        selectedListVisualizer = selectedListVisualizer == visualizer ? nil : visualizer
+    }
+
     func checkVideoInput() -> Bool {
         if AVCaptureDevice.default(for: .video) != nil {
             return true
@@ -1454,6 +1473,19 @@ struct Advanced: View {
         case graphite = "Graphite"
         
         var id: String { self.rawValue }
+
+        var title: String {
+            switch self {
+            case .blue: String(localized: "accent.blue", defaultValue: "Blue")
+            case .purple: String(localized: "accent.purple", defaultValue: "Purple")
+            case .pink: String(localized: "accent.pink", defaultValue: "Pink")
+            case .red: String(localized: "accent.red", defaultValue: "Red")
+            case .orange: String(localized: "accent.orange", defaultValue: "Orange")
+            case .yellow: String(localized: "accent.yellow", defaultValue: "Yellow")
+            case .green: String(localized: "accent.green", defaultValue: "Green")
+            case .graphite: String(localized: "accent.graphite", defaultValue: "Graphite")
+            }
+        }
         
         var color: Color {
             switch self {
@@ -1489,6 +1521,7 @@ struct Advanced: View {
                                     color: .accentColor,
                                     isSystemDefault: true
                                 ) {}
+                                .accessibilityHidden(true)
                                 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Using System Accent")
@@ -1520,6 +1553,8 @@ struct Advanced: View {
                                         saveCustomColor(preset.color)
                                         forceUiUpdate()
                                     }
+                                    .accessibilityLabel(preset.title)
+                                    .accessibilityAddTraits(selectedPresetColor == preset ? .isSelected : [])
                                 }
                                 Spacer()
                             }
@@ -1561,6 +1596,7 @@ struct Advanced: View {
                                     }
                                 }
                                 .labelsHidden()
+                                .accessibilityLabel("Pick a Color")
                             }
                         }
                     }
@@ -1596,6 +1632,7 @@ struct Advanced: View {
                         VStack {
                             Image(icon)
                                 .resizable()
+                                .accessibilityLabel("App icon")
                                 .frame(width: 80, height: 80)
                                 .background(
                                     RoundedRectangle(cornerRadius: 20, style: .circular)

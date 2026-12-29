@@ -24,6 +24,7 @@ struct AdhanSettingsSection: View {
                         Text("Volume")
                     }
                     .labelsHidden()
+                    .accessibilityValue(percentage)
                     .frame(width: 150)
                     Text(percentage)
                         .monospacedDigit()
