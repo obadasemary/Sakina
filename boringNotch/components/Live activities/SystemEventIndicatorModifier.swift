@@ -12,14 +12,7 @@ import Defaults
 struct SystemEventIndicatorModifier: View {
     @EnvironmentObject var vm: BoringViewModel
     @Binding var eventType: SneakContentType
-    @Binding var value: CGFloat {
-        didSet {
-            DispatchQueue.main.async {
-                self.sendEventBack(value)
-                self.vm.objectWillChange.send()
-            }
-        }
-    }
+    @Binding var value: CGFloat
     @Binding var icon: String
     let showSlider: Bool = false
     var sendEventBack: (CGFloat) -> Void
@@ -63,7 +56,7 @@ struct SystemEventIndicatorModifier: View {
             }
             .accessibilityHidden(eventType != .mic)
             if (eventType != .mic) {
-                DraggableProgressBar(label: eventType.hudTitle, value: $value)
+                DraggableProgressBar(label: eventType.hudTitle, value: $value, onChange: sendEventBack)
                 if Defaults[.showClosedNotchHUDPercentage] {
                     Text("\(Int(value * 100))%")
                         .font(.system(size: 12, weight: .medium))

@@ -31,7 +31,7 @@ struct FileShareView: View {
         } label: {
             dropArea
         }
-        .buttonStyle(.plain)
+        .buttonStyle(UnchangedButtonStyle())
         .accessibilityLabel("Choose files to share via \(selectedProvider.title)")
         .background(NSViewHost(view: $hostView))
         .onDrop(of: [.fileURL, .url, .utf8PlainText, .plainText, .data, .image], isTargeted: $vm.dropZoneTargeting) { providers in
@@ -109,6 +109,12 @@ struct FileShareView: View {
     
     private func handleClick() async {
         await quickShare.showFilePicker(for: selectedProvider, from: hostView)
+    }
+}
+
+private struct UnchangedButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
     }
 }
 
