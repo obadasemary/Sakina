@@ -140,7 +140,7 @@ This starts only after 0.1.0 is published, because the cask needs a real downloa
 
 ## Before 1.0
 
-- The user has checked points 4, 5 and 8 of the adhkar review against the printed Hisn al-Muslim.
+- Done on 2026-12-29: points 4, 5 and 8 of the adhkar review are answered from page scans of five printed editions of Hisn al-Muslim, and the user approved the changes.
 - Phase 7's lock screen leak fix and the CGSSpace fix are merged.
 - An update between two published versions has been tested from inside the app.
 - The first open of the signed DMG has been checked on a separate macOS user account.

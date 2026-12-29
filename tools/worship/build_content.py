@@ -111,6 +111,7 @@ class Point:
     evidence: tuple[tuple[str, str], ...] = ()
     question: str = ""
     marked: tuple[tuple[str, str], ...] = ()
+    answer: str = ""
 
 
 COLLECTIONS = {
@@ -340,6 +341,10 @@ DECISIONS = (
         " وأذكر، من غير تحقق، أن بعض الطبعات تزيد «ثلاثًا» بعد «قَدِيرٌ» في [[afterPrayer-2-la-mani]].",
         "قارن الخطوات الثماني بالكتاب المطبوع كلمة كلمة، واذكر أي اختلاف.",
         question="هل كلمة «ثلاثًا» مطبوعة بعد «قَدِيرٌ» في [[afterPrayer-2-la-mani]]؟",
+        answer="نعم في الطبعات الأحدث: «[ثلاثاً]» بين معقوفين في طبعتي 1435هـ و1436هـ والطبعة 42،"
+        " والهامش يقول إنها زيادة من البخاري برقم 6473. وليست في طبعتي 1421هـ و1427هـ. أُضيفت كما طُبعت."
+        " وقورنت الخطوات الثماني بصور الطبعة 42: الكلمات والأعداد مطابقة،"
+        " وضُبط سكون «الْ» وعلامات الترقيم على المطبوع.",
     ),
     Point(
         "رقم صفحة أبي داود في «رضيت بالله ربًّا»",
@@ -352,6 +357,7 @@ DECISIONS = (
             ("second-21", "وأبو داود، 4/ 318"),
         ),
         question="هل رقم أبي داود في كتابك 4/ 318 أم 4/ 418؟",
+        answer="4/ 318 في الطبعات الخمس التي فُتحت صورها. صُحح في الصباح والمساء.",
     ),
     Point(
         "كلمة ساقطة من مصدر «حسبي الله»",
@@ -386,6 +392,8 @@ DECISIONS = (
         "إن كانت «في اليوم» مطبوعة تُحذف الخطوة من المساء، وإلا تبقى.",
         (("second-33", "مِائَةُ مَرَّةٍ فِي اليَومِ"),),
         question="هل في كتابك كلمة «في اليوم» بعد «مائة مرة»؟",
+        answer="نعم، «مِائَةَ مَرَّةٍ فِي الْيَوْمِ» في الطبعات الخمس، من غير تحديد صباح أو مساء."
+        " حُذفت الخطوة من المساء وبقيت في الصباح، فيكون العدد 100 في اليوم. واختيار الصباح منا، لا من الكتاب.",
     ),
     Point(
         "حديث الصلاة على النبي عشرًا مختلف في صحته",
@@ -466,8 +474,7 @@ CHOICES = (
     ),
 )
 
-OPEN_POINTS = (4, 5, 8)
-REMOVED = ("morning-1-opening", "evening-1-opening")
+REMOVED = ("morning-1-opening", "evening-1-opening", "evening-20-istighfar")
 VOWELS = {
     "evening-4-mulk": (
         ("وَشَرَّ مَا بَعْدَهَا", "وَشَرِّ مَا بَعْدَهَا"),
@@ -482,8 +489,48 @@ VOWELS = {
     "afterPrayer-8-ilm-nafi": (("وعَمَلًا", "وَعَمَلًا"),),
 }
 SOURCES = {
-    step_id: "ابن السني برقم 71 وأبو داود 4/ 321" for step_id in ("morning-10-hasbi", "evening-10-hasbi")
+    **dict.fromkeys(("morning-10-hasbi", "evening-10-hasbi"), "ابن السني برقم 71 وأبو داود 4/ 321"),
+    **dict.fromkeys(
+        ("morning-14-raditu", "evening-14-raditu"),
+        "أحمد 4/ 337 والنسائي في عمل اليوم والليلة برقم 4 وابن السني برقم 68 وأبو داود 4/ 318 والتّرمذي 5/ 465",
+    ),
 }
+PRINTED_REPEAT = " [ثلاثًا]"
+PRINTED = {
+    "afterPrayer-1-salam": (
+        "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+        "46 و47",
+    ),
+    "afterPrayer-2-la-mani": (
+        "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+        " [ثلاثًا]، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ",
+        "47",
+    ),
+    "afterPrayer-3-mukhlisin": (
+        "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ."
+        " لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ، وَلَا نَعْبُدُ إِلَّا إِيَّاهُ،"
+        " لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ،"
+        " لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ",
+        "47 و48",
+    ),
+    "afterPrayer-4-hamd": ("الْحَمْدُ لِلَّهِ", "48"),
+    "afterPrayer-4-tahlil": (
+        "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        "48",
+    ),
+    "afterPrayer-7-tahlil-yuhyi": (
+        "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ"
+        " وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        "51",
+    ),
+}
+PRINTED_EDITIONS = (
+    ("1421هـ، وزارة الشؤون الإسلامية", "https://islamcontent.com/storage/contents/9295/ar_Hisn_Almuslim1421.pdf"),
+    ("الطبعة 34، رجب 1427هـ", "https://d1.islamhouse.com/data/ar/ih_books/single_01/ar_Hisn_Almuslim.pdf"),
+    ("1435هـ، وزارة الشؤون الإسلامية", "https://d1.islamhouse.com/data/ar/ih_books/single/ar-hisn-998.pdf"),
+    ("الطبعة 42، رمضان 1436هـ، وعليها ضُبط النص", "https://archive.org/details/7sn-muslem"),
+    ("شوال 1436هـ", "https://d1.islamhouse.com/data/ar/ih_books/single_01/ar_Hisn_Almuslim1436.pdf"),
+)
 
 NOTES = {
     step_id: "هذا آخر الآية 129 من سورة التوبة. بقي بإملاء الكتاب، ولم يُؤخذ من ملف تنزيل."
@@ -504,6 +551,12 @@ CHANGES = (
     "القرآن: آية الكرسي والسور الثلاث من ملف تنزيل كما هي، والبسملة مع الآية الأولى كما في الملف.",
     "المصدر: بقيت أسماء الكتب وأرقامها، وبقي الفضل والحكم على الحديث و«انظر…» في هذه الصفحة فقط.",
     "«وأبو موقوف 4/ 321» في مصدر [[morning-10-hasbi]] و[[evening-10-hasbi]] صارت «وأبو داود 4/ 321» (النقطة 6).",
+    "«[ثلاثًا]» أُضيفت بعد «قَدِيرٌ» في [[afterPrayer-2-la-mani]] كما في الطبعات الأحدث (النقطة 4).",
+    "سكون «الْ» وعلامات الترقيم ضُبطت على الطبعة 42 في [[afterPrayer-1-salam]] و[[afterPrayer-2-la-mani]]"
+    " و[[afterPrayer-3-mukhlisin]] و[[afterPrayer-4-hamd]] و[[afterPrayer-4-tahlil]] و[[afterPrayer-7-tahlil-yuhyi]]"
+    " (النقطة 4). وسكون «الْكَافِرُونَ» و«الْحَمْدُ» و«الْجَدُّ» ناقص في مواضع من الطبعة 42 وموجود في الأقدم، فكُتب.",
+    "«أبو داود 4/ 418» صارت «أبو داود 4/ 318» في مصدر [[morning-14-raditu]] و[[evening-14-raditu]] (النقطة 5).",
+    "«أستغفر الله وأتوب إليه» 100 مرة حُذفت من المساء وبقيت في [[morning-23-istighfar]] (النقطة 8).",
     "ستة أسماء سور كُتبت بالإملاء المعتاد بدل إملاء ملف تنزيل (النقطة 15).",
     "مسافة ناقصة في نسخة الكتاب بعد «موارد» أُضيفت في مصدر [[morning-8-nimah]] و[[evening-8-nimah]].",
 )
@@ -640,6 +693,15 @@ def revowel(text: str, wrong: str, right: str) -> str:
     if text.count(old) != 1:
         raise ContentError(f"expected «{wrong}» once in: {text}")
     return text.replace(old, new)
+
+
+def as_printed(text: str, printed: str) -> str:
+    def without_sukun_and_punctuation(value: str) -> str:
+        return re.sub(f"[{SUKUN}،.]", "", shadda_first(value))
+
+    if without_sukun_and_punctuation(text) != without_sukun_and_punctuation(printed.replace(PRINTED_REPEAT, "")):
+        raise ContentError(f"the printed text differs in more than sukun and punctuation: {printed}")
+    return shadda_first(printed)
 
 
 def spelling_changes(book: str, tanzil: str) -> tuple[str, ...]:
@@ -901,6 +963,11 @@ def approved_step(step: Step, second_text: str | None) -> Step:
     for wrong, right in VOWELS.get(step.id, ()):
         note = f"صُححت الحركات بموافقتك: «{wrong.strip('،')}» صارت «{right.strip('،')}»."
         piece = replace(piece, text=revowel(piece.text, wrong, right), changes=(*piece.changes, note))
+    if step.id in PRINTED:
+        printed, pages = PRINTED[step.id]
+        added = "أُضيفت «[ثلاثًا]»، و" if PRINTED_REPEAT in printed else ""
+        note = f"{added}ضُبط السكون وعلامات الترقيم على الطبعة 42 من الكتاب، ص {pages}. وكان قبلها: {piece.text}"
+        piece = replace(piece, text=as_printed(piece.text, printed), changes=(*piece.changes, note))
     if step.id in SOURCES:
         source = source_pair((SOURCES[step.id],), SOURCES[step.id])
     comparison = compare(piece.text, second_text) if second_text is not None else None
@@ -909,7 +976,7 @@ def approved_step(step: Step, second_text: str | None) -> Step:
 
 def with_decisions(content: dict[str, list[BookEntry]], second: dict[int, dict]) -> dict[str, list[BookEntry]]:
     step_ids = {step.id for entries in content.values() for entry in entries for step in entry.steps}
-    unknown = {*REMOVED, *VOWELS, *SOURCES} - step_ids
+    unknown = {*REMOVED, *VOWELS, *SOURCES, *PRINTED} - step_ids
     if unknown:
         raise ContentError(f"decisions name unknown steps: {unknown}")
     if set(REMOVED) & set(REMINDERS):
@@ -1051,27 +1118,25 @@ def counted_adhkar(count: int) -> str:
 
 def point_card(number: int, point: Point, kind: str, labels: dict[str, str]) -> str:
     links = "".join(f'<a href="#{step_id}">{labels[step_id]}</a>' for step_id in point.steps if step_id in labels)
-    is_open = number in OPEN_POINTS
-    before = "الموجود في التطبيق الآن" if is_open else "الموجود قبل قرارك"
-    answer = "مفتوحة، تنتظر الكتاب المطبوع." if is_open else "موافق على الاقتراح، ونُفّذ."
     question = ""
     if point.question:
         question = (
             f'<dt>السؤال، وجوابه في الكتاب المطبوع</dt><dd class="proposal">{linked(point.question, labels)}</dd>'
+            f'<dt>جواب الكتاب المطبوع</dt><dd class="proposal">{linked(point.answer, labels)}</dd>'
         )
     where = f'<div class="where">{links}</div>' if links else ""
     return (
         f'<article class="card {kind}" id="p{number}"><h3>{number}. {linked(point.title, labels)}</h3><dl>'
-        f"<dt>{before}</dt><dd>{linked(point.now, labels)}</dd>"
+        f"<dt>الموجود قبل قرارك</dt><dd>{linked(point.now, labels)}</dd>"
         f"<dt>السبب</dt><dd>{linked(point.why, labels)}</dd>"
-        f'<dt>اقتراحي</dt><dd class="proposal">{linked(point.proposal, labels)}</dd>{question}<dt>القرار</dt><dd class="proposal">{answer}</dd></dl>{where}</article>'
+        f'<dt>اقتراحي</dt><dd class="proposal">{linked(point.proposal, labels)}</dd>{question}<dt>القرار</dt><dd class="proposal">موافق على الاقتراح، ونُفّذ.</dd></dl>{where}</article>'
     )
 
 
 def comparison_html(step: Step, chapter_id: str) -> str:
     comparison = step.comparison
     if comparison is None:
-        return '<p class="soft">النسخة الثانية: ليس فيها هذا الذكر. راجعه على الكتاب.</p>'
+        return '<p class="soft">النسخة الثانية: ليس فيها هذا الذكر. قورن بصور الطبعة 42 من الكتاب.</p>'
     origin = " (قورن النص وحده، لا المصدر، بالذكر نفسه في الصباح والمساء)" if chapter_id == "afterPrayer" else ""
     if step.piece.from_quran:
         origin += "، والفرق في الرسم أو البسملة فقط"
@@ -1178,7 +1243,8 @@ def review_html(content: dict[str, list[BookEntry]], surahs: list[dict[str, str]
     )
     tasbeeh = "".join(f'<li><span class="phrase">{escaped(text)}</span></li>' for text in TASBEEH)
     names = "".join(f'<li>{escaped(name["ar"])} <span class="ltr soft">{escaped(name["en"])}</span></li>' for name in surahs)
-    asked = " و".join(str(number) for number in OPEN_POINTS)
+    asked = " و".join(str(number) for number, point in enumerate(points, start=1) if point.question)
+    editions = "".join(f'<li><a href="{url}">{escaped(name)}</a></li>' for name, url in PRINTED_EDITIONS)
     compared = [step for set_id in ("morning", "evening") for entry in content[set_id] for step in entry.steps]
     same_letters = sum(not step.comparison.letters for step in compared if step.comparison)
     return f"""<!DOCTYPE html>
@@ -1194,9 +1260,9 @@ def review_html(content: dict[str, list[BookEntry]], surahs: list[dict[str, str]
 <body>
 <main>
 <h1>مراجعة أذكار سكينة</h1>
-<p>هنا كل نص ديني سيظهر في التطبيق: {totals["morning"]} خطوة للصباح، و{totals["evening"]} للمساء، و{totals["afterPrayer"]} بعد الصلاة. لن يصدر التطبيق قبل موافقتك.</p>
-<p>وافقتَ يوم 24 ديسمبر 2026 على اقتراحات النقاط كلها من 1 إلى {len(points)}، إلا النقاط {asked}: في كل منها سؤال لا يجيب عنه إلا الكتاب المطبوع.</p>
-<p>الباقي عليك: أجب عن هذه الأسئلة برقم النقطة، وقارن الخطوات بكتاب «حصن المسلم» المطبوع. المطبوع يجمع الصباح والمساء غالبًا في باب واحد ويذكر لفظ المساء في الهامش، وأرقام الخطوات هنا ترتيب التطبيق، لا أرقام الكتاب.</p>
+<p>هنا كل نص ديني سيظهر في التطبيق: {totals["morning"]} خطوة للصباح، و{totals["evening"]} للمساء، و{totals["afterPrayer"]} بعد الصلاة. لا يتغير نص منها قبل موافقتك.</p>
+<p>وافقتَ يوم 24 ديسمبر 2026 على اقتراحات النقاط كلها من 1 إلى {len(points)}، إلا النقاط {asked}. ويوم 29 ديسمبر 2026 وافقتَ على هذه أيضًا، بعد أن أجابت عنها صور <a href="#sources">خمس طبعات</a> من الكتاب.</p>
+<p>لا نقطة مفتوحة الآن. قورنت خطوات بعد الصلاة بصور الكتاب المطبوع، إلا القرآن فنصه من تنزيل. أما الصباح والمساء فقورنا بالنسخة الثانية، ولم يُراجع منهما على صور الكتاب إلا ما في النقطتين 5 و8. المطبوع يجمع الصباح والمساء في باب واحد ويذكر لفظ المساء في الهامش، وأرقام الخطوات هنا ترتيب التطبيق، لا أرقام الكتاب.</p>
 <nav><a href="#decisions">النقاط والقرارات</a><a href="#changes">ما تغيّر</a><a href="#morning">الصباح</a><a href="#evening">المساء</a><a href="#afterPrayer">بعد الصلاة</a><a href="#phrases">العبارات القصيرة</a><a href="#surahs">السور</a></nav>
 
 <h2 id="decisions">النقاط والقرارات</h2>
@@ -1231,6 +1297,7 @@ def review_html(content: dict[str, list[BookEntry]], surahs: list[dict[str, str]
 <ul>
 <li>نسخة الكتاب: <a href="https://github.com/asellam/HisnElMuslim">HisnElMuslim</a>، كتبها عبد الله سلام من الكتاب المطبوع. رخصة MIT.</li>
 <li>النسخة الثانية، للمقارنة فقط: <a href="https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB">Morning-And-Evening-Adhkar-DB</a>. رخصة MIT.</li>
+<li>صور الكتاب المطبوع، للمراجعة فقط:<ul>{editions}</ul></li>
 <li>نص القرآن وأسماء السور وبدايات الصفحات: <a href="https://tanzil.net">مشروع تنزيل</a>. رخصة CC BY 3.0. غيّرنا إملاء ستة أسماء سور للعرض.</li>
 </ul>
 <pre class="notice">{escaped(notice)}</pre>
