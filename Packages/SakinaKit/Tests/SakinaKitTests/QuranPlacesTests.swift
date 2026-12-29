@@ -21,6 +21,13 @@ struct QuranPlacesTests {
         #expect(places[.surah(reciter: Recitations.reciters[1].id, number: 2)] == nil)
     }
 
+    @Test func aPlaceNamesNoVerseWhenTheSurahLostItsVerses() {
+        let naml = QuranItem.surah(reciter: "khalid-jalil/r1", number: 27)
+        var places = QuranPlaces()
+        places.save(600, verse: 30, of: naml, length: 1683, at: start)
+        #expect(places[naml] == QuranPlaces.Place(seconds: 600, verse: nil, date: start))
+    }
+
     @Test func aStationHasNoPlace() {
         var places = QuranPlaces()
         places.save(400, verse: nil, of: .station("cairo"), length: 0, at: start)

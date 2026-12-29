@@ -26,7 +26,11 @@ public struct QuranPlaces: Equatable, Codable, Sendable {
     }
 
     public subscript(item: QuranItem) -> Place? {
-        Self.key(of: item).flatMap { places[$0] }
+        guard case .surah(let id, let number) = item, let place = Self.key(of: item).flatMap({ places[$0] }) else {
+            return nil
+        }
+        let hasVerses = Recitations.reciters.first { $0.id == id }?.hasVerses(inSurah: number) == true
+        return hasVerses ? place : Place(seconds: place.seconds, verse: nil, date: place.date)
     }
 
     public var last: QuranItem? {
