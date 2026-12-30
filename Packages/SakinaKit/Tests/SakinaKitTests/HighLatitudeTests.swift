@@ -96,8 +96,10 @@ struct HighLatitudeTests {
         }
     }
 
-    @Test(arguments: cities.filter { $0 != "London" })
-    func automaticFollowsNoAuthorityOutsideLondon(city: String) throws {
+    @Test(arguments: [
+        "Belgrade", "Milan", "Paris", "Edinburgh", "Kirov", "Oslo", "Helsinki", "Anchorage", "Trondheim", "Reykjavik", "Tromso",
+    ])
+    func automaticFollowsNoAuthorityWhereNoneIsClear(city: String) throws {
         let location = try timetable(city).location
         for month in 1...12 {
             #expect(times(month, 21, at: location, Self.automatic) == times(month, 21, at: location))

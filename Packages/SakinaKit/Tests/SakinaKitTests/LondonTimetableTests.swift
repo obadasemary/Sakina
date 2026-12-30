@@ -81,9 +81,9 @@ struct LondonTimetableTests {
 
     @Test func onlyTheAutomaticMethodInLondonIsNamedAfterItsTimetable() {
         let automatic = PrayerSettings(isAutomatic: true)
-        #expect(LondonTimetable.isFollowed(at: Self.whitechapel, settings: automatic))
-        #expect(!LondonTimetable.isFollowed(at: Self.whitechapel, settings: PrayerSettings()))
-        #expect(!LondonTimetable.isFollowed(at: Self.place(52.4862, -1.8904), settings: automatic))
+        #expect(PrayerAuthority.followed(at: Self.whitechapel, settings: automatic) == .london)
+        #expect(PrayerAuthority.followed(at: Self.whitechapel, settings: PrayerSettings()) == nil)
+        #expect(PrayerAuthority.followed(at: Self.place(52.4862, -1.8904), settings: automatic) == nil)
     }
 
     @Test func theUsersMinutesAreAdded() throws {

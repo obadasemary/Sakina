@@ -36,7 +36,7 @@ struct Twilight {
     private let midnight: Date
     private let latitude: Double
     private let longitude: Double
-    private let noon: Date
+    let noon: Date
 
     init(midnightUTC: Date, latitude: Double, longitude: Double) {
         midnight = midnightUTC

@@ -21,9 +21,7 @@ struct PrayerConfiguration: Equatable {
     }
 
     var methodTitle: String {
-        LondonTimetable.isFollowed(at: location, settings: settings)
-            ? String(localized: "London Unified Prayer Timetable")
-            : settings.preset.title
+        PrayerAuthority.followed(at: location, settings: settings)?.title ?? settings.preset.title
     }
 
     var scheduler: PrayerScheduler {

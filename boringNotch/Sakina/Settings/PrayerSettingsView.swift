@@ -90,8 +90,10 @@ struct PrayerSettingsView: View {
             Text("Calculation")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if followsLondon {
+                if authority == .london {
                     Text("In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows.")
+                } else if let authority {
+                    Text("The automatic method here follows the times of \(authority.title). Some mosques use other times, so check what your mosque follows.")
                 } else {
                     if chosenOrAutomatic == .muslimWorldLeague {
                         Text("This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed.")
@@ -141,9 +143,9 @@ struct PrayerSettingsView: View {
         preferences.chosenPreset ?? automaticPreset
     }
 
-    private var followsLondon: Bool {
-        guard let location = provider.location else { return false }
-        return LondonTimetable.isFollowed(at: location, settings: preferences.settings(forCountry: location.countryCode))
+    private var authority: PrayerAuthority? {
+        guard let location = provider.location else { return nil }
+        return PrayerAuthority.followed(at: location, settings: preferences.settings(forCountry: location.countryCode))
     }
 
     private var hasLongTwilight: Bool {
@@ -205,6 +207,20 @@ private struct CityPicker: View {
             }
         }
         .frame(width: 300, height: 340)
+    }
+}
+
+extension PrayerAuthority {
+    var title: String {
+        switch self {
+        case .london: String(localized: "London Unified Prayer Timetable")
+        case .germany: String(localized: "DITIB and IGMG (Germany)")
+        case .sweden: String(localized: "Islamiska Förbundet (Sweden)")
+        case .denmark: String(localized: "Diyanet (Denmark)")
+        case .austria: String(localized: "IGGÖ (Austria)")
+        case .netherlands: String(localized: "Moskeewijzer (Netherlands)")
+        case .belgium: String(localized: "Muslim Executive (Belgium)")
+        }
     }
 }
 

@@ -86,23 +86,31 @@ public enum PrayerCalculator {
         at location: PrayerLocation,
         settings: PrayerSettings
     ) -> DayPrayerTimes {
-        if LondonTimetable.isFollowed(at: location, settings: settings),
-            let london = LondonTimetable.times(on: day, hanafiAsr: settings.hanafiAsr) {
-            return DayPrayerTimes(day: day, times: london.reduce(into: [:]) { times, entry in
+        let authority = PrayerAuthority.followed(at: location, settings: settings)
+        let published: [SakinaPrayer: Date]? = switch authority {
+        case .london: LondonTimetable.times(on: day, hanafiAsr: settings.hanafiAsr)
+        case .netherlands: DutchTimetable.times(on: day, at: location, hanafiAsr: settings.hanafiAsr)
+        case .belgium: BelgianTimetable.times(on: day, at: location, hanafiAsr: settings.hanafiAsr)
+        default: nil
+        }
+        if let published {
+            return DayPrayerTimes(day: day, times: published.reduce(into: [:]) { times, entry in
                 let offset = settings.offsetsMinutes[entry.key, default: 0]
                 times[entry.key] = entry.value.addingTimeInterval(Double(offset) * 60)
             })
         }
 
+        let usesDiyanet = authority?.usesDiyanetRule == true
+        let preset = usesDiyanet ? .turkey : settings.preset
         let coordinates = Coordinates(latitude: location.latitude, longitude: location.longitude)
 
         var parameters = isRamadan(day, at: location, hijriDayOffset: settings.hijriDayOffset)
-            ? settings.preset.ramadanParameters
-            : settings.preset.parameters
+            ? preset.ramadanParameters
+            : preset.parameters
         parameters.madhab = settings.hanafiAsr ? .hanafi : .shafi
         parameters.adjustments = combined(parameters.adjustments, with: settings.offsetsMinutes)
         var fajrParameters = parameters
-        fajrParameters.rounding = settings.preset.fajrRounding(inMonth: day.month)
+        fajrParameters.rounding = preset.fajrRounding(inMonth: day.month)
 
         guard
             let solarDay = solarDay(for: day, at: location),
@@ -115,12 +123,11 @@ public enum PrayerCalculator {
             ? Twilight(midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude)
             : nil
 
-        if settings.preset == .turkey {
-            let north = solarDay.year.flatMap {
-                DiyanetYear(year: $0, latitude: location.latitude, longitude: location.longitude)
-            }?.day(DiyanetYear.index(of: midnight))
+        if preset == .turkey {
+            let point = usesDiyanet ? DiyanetPoint(nearestTo: location) : DiyanetPoint(at: location)
+            let north = solarDay.year.flatMap { point.north(year: $0, day: DiyanetYear.index(of: midnight)) }
             let solver = DiyanetSolver(
-                midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude
+                midnightUTC: midnight, latitude: point.latitude, longitude: point.longitude
             )
             if let times = solver.times(
                 parameters: parameters, offsetsMinutes: settings.offsetsMinutes, twilight: twilight, north: north

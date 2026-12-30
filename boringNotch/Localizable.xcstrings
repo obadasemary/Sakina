@@ -3697,6 +3697,38 @@
         }
       }
     },
+    "DITIB and IGMG (Germany)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ديتيب وملّي غوروش (ألمانيا)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DITIB and IGMG (Germany)"
+          }
+        }
+      }
+    },
+    "Diyanet (Denmark)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ديانت (الدنمارك)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diyanet (Denmark)"
+          }
+        }
+      }
+    },
     "Diyanet (Turkey)" : {
       "localizations" : {
         "ar" : {
@@ -4996,6 +5028,22 @@
         }
       }
     },
+    "IGGÖ (Austria)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهيئة الدينية الإسلامية في النمسا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IGGÖ (Austria)"
+          }
+        }
+      }
+    },
     "Image" : {
       "localizations" : {
         "ar" : {
@@ -5118,6 +5166,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isha"
+          }
+        }
+      }
+    },
+    "Islamiska Förbundet (Sweden)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرابطة الإسلامية في السويد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Islamiska Förbundet (Sweden)"
           }
         }
       }
@@ -5982,6 +6046,22 @@
         }
       }
     },
+    "Moskeewijzer (Netherlands)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موسكيفايزر، جدول مساجد هولندا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moskeewijzer (Netherlands)"
+          }
+        }
+      }
+    },
     "Move down" : {
       "localizations" : {
         "ar" : {
@@ -6042,6 +6122,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Music Source"
+          }
+        }
+      }
+    },
+    "Muslim Executive (Belgium)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهيئة التنفيذية لمسلمي بلجيكا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muslim Executive (Belgium)"
           }
         }
       }
@@ -9620,6 +9716,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The adhan plays only while Sakina is open and your Mac is awake."
+          }
+        }
+      }
+    },
+    "The automatic method here follows the times of %@. Some mosques use other times, so check what your mosque follows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبع الطريقة التلقائية هنا مواقيت: %@. وتعتمد بعض المساجد مواقيت مختلفة، فتأكد مما يتبعه مسجدك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The automatic method here follows the times of %@. Some mosques use other times, so check what your mosque follows."
           }
         }
       }

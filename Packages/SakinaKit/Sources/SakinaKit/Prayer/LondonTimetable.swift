@@ -1,6 +1,6 @@
 import Foundation
 
-public enum LondonTimetable {
+enum LondonTimetable {
     private typealias Knot = (day: Int, minutes: Double)
 
     private static let charingCross = PrayerLocation(
@@ -20,8 +20,8 @@ public enum LondonTimetable {
         (183, 73), (209, 63), (269, 77), (295, 85), (311, 91), (333, 97), (365, 97),
     ]
 
-    public static func isFollowed(at location: PrayerLocation, settings: PrayerSettings) -> Bool {
-        settings.isAutomatic && location.kilometers(to: charingCross) <= radiusKilometers
+    static func covers(_ location: PrayerLocation) -> Bool {
+        location.kilometers(to: charingCross) <= radiusKilometers
     }
 
     static func times(on day: DateComponents, hanafiAsr: Bool) -> [SakinaPrayer: Date]? {
