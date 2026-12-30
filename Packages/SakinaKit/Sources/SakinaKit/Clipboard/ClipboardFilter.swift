@@ -35,10 +35,11 @@ public struct ClipboardFilter: Equatable, Sendable {
     ]
     public static let knownTypes: Set<String> = allowedLinkTypes.union(imageTypes).union([
         "public.rtf", "com.apple.flat-rtfd", "com.apple.webarchive", "public.utf8-tab-separated-values-text",
+        "org.chromium.web-custom-data", "org.chromium.image-html",
     ])
     public static let allowedLinkTypes: Set<String> = Set(plainTextTypes).union([
         urlType, titleType, "Apple URL pasteboard type", "WebURLsWithTitlesPboardType", "org.chromium.source-url",
-        htmlType, sourceType,
+        "org.chromium.internal.source-rfh-token", htmlType, sourceType,
     ])
     public static let passwordsMenuBar = "com.apple.Passwords.MenuBarExtra"
     public static let defaultNeverRecord = Set(defaultAppNames.keys)
