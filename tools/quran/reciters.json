@@ -1,10 +1,10 @@
 {
   "answers": {
-    "recitations-ar.json": "9220e666f9cb4fe884620064f34d8630d010b53ce9b9b18984e767de14f9119f",
-    "recitations-en.json": "64030e8e7156f5c8b5da8df324c28c47887c2f8fc8ba35f99c70492370693336",
-    "radios.json": "ae3fa6a8678c100d3b04a6afc43f41f2edaa398227d22987b3b0f664450a7e72"
+    "recitations-ar.json": "3ef1b2b122ba9223c5b7dbec3f26b95735b868e1110957a47c5ae123001c5d9d",
+    "recitations-en.json": "656f09d776ff48c67f14b90adb635406150958ed5e3334a09e4576dc31392f03",
+    "radios.json": "defe9370991fa627e45097e5f228c211a4bf6a4b082519b83f4f9ef6d37151b5"
   },
-  "audio": "bcf7f74ebfbf997fb640fc037059d5737145b86619ef1ddf2fa0090c192df2e1",
+  "audio": "76df78ab404f8363d49365e872ea8d906f70d67ff861ab79a6883c3d8514862d",
   "reciters": [
     {
       "id": "mahmoud-husary/r1",
@@ -115,6 +115,7 @@
       "id": "fares-abbad/r1",
       "radio": 52,
       "sha256": "7bb9d7899687710f75b61e1e88e817a5c09bfd31a1e27d18a439a10a6edc1479",
+      "notRecited": {"66": [12, 271245, 285640]},
       "name": {"ar": "فارس عباد", "en": "Fares Abbad"},
       "aliases": ["Faris Abbad", "Fares Abad", "Fares Abbaad", "Faris Abbaad"]
     },

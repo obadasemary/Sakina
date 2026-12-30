@@ -5,6 +5,8 @@ public struct VerseTimeline: Equatable, Sendable {
         case surahName, basmalah, verse(Int)
     }
 
+    private static let closingPause: TimeInterval = 1.5
+
     private let entries: [TimedVerse]
     private let stops: [TimeInterval]
 
@@ -12,6 +14,18 @@ public struct VerseTimeline: Equatable, Sendable {
         guard let entries = Recitations.timing(reciter: reciter, surah: surah),
               let reciter = Recitations.reciters.first(where: { $0.id == reciter }),
               reciter.isLength(audioLength, ofSurah: surah)
+        else { return nil }
+        self.init(entries: entries)
+    }
+
+    public init?(reciter: Reciter.ID, surah: Int, audioSize: Int?, audioLength: TimeInterval?) {
+        guard let audioSize else {
+            guard let audioLength else { return nil }
+            self.init(reciter: reciter, surah: surah, audioLength: audioLength)
+            return
+        }
+        guard let entries = Recitations.timing(reciter: reciter, surah: surah),
+              Recitations.reciters.first(where: { $0.id == reciter })?.isSize(audioSize, ofSurah: surah) == true
         else { return nil }
         self.init(entries: entries)
     }
@@ -24,7 +38,7 @@ public struct VerseTimeline: Equatable, Sendable {
     }
 
     public func line(at time: TimeInterval) -> Line {
-        guard let index = index(at: time) else { return .surahName }
+        guard let index = index(at: time), let closing, time < closing else { return .surahName }
         switch entries[index].verse {
         case ..<0: return .surahName
         case 0: return .basmalah
@@ -46,7 +60,8 @@ public struct VerseTimeline: Equatable, Sendable {
 
     public func nextChange(after time: TimeInterval) -> TimeInterval? {
         let next = index(at: time).map { $0 + 1 } ?? 0
-        return next < entries.count ? entries[next].start : nil
+        guard next == entries.count else { return entries[next].start }
+        return closing.flatMap { $0 > time ? $0 : nil }
     }
 
     public func startOfPreviousVerse(at time: TimeInterval) -> TimeInterval {
@@ -76,6 +91,10 @@ public struct VerseTimeline: Equatable, Sendable {
                 ? text.verseWithoutBasmalah(number, of: surah)
                 : text.verse(number, of: surah)
         }
+    }
+
+    private var closing: TimeInterval? {
+        entries.last.map { $0.end + Self.closingPause }
     }
 
     private func index(at time: TimeInterval) -> Int? {

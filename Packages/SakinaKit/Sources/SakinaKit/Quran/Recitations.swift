@@ -7,6 +7,7 @@ public struct Reciter: Identifiable, Equatable, Sendable, Decodable {
     public let aliases: [String]
     let audio: URL
     let lengths: [Int]
+    let sizes: [Int]
     let withoutVerses: Set<Int>
 
     public func audioURL(surah: Int) -> URL {
@@ -19,6 +20,10 @@ public struct Reciter: Identifiable, Equatable, Sendable, Decodable {
 
     func isLength(_ length: TimeInterval, ofSurah surah: Int) -> Bool {
         lengths.indices.contains(surah - 1) && abs(length - self.length(ofSurah: surah)) <= 1
+    }
+
+    func isSize(_ size: Int, ofSurah surah: Int) -> Bool {
+        sizes.indices.contains(surah - 1) && size == sizes[surah - 1]
     }
 
     func hasVerses(inSurah surah: Int) -> Bool {

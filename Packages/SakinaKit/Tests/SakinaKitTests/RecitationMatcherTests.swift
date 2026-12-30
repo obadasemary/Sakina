@@ -243,7 +243,8 @@ struct RecitationMatcherTests {
         func kind(_ lengths: [Int]) throws -> TrackKind {
             let reciter = Reciter(
                 id: "a/r1", name: LocalizedPair(ar: "قارئ", en: "A Reciter"), aliases: ["A Reciter"],
-                audio: try #require(URL(string: "https://example.org/")), lengths: lengths, withoutVerses: []
+                audio: try #require(URL(string: "https://example.org/")), lengths: lengths, sizes: [],
+                withoutVerses: []
             )
             return RecitationMatcher(reciters: [reciter])
                 .kind(of: TrackInfo(title: "Al-Falaq, An-Nas", artist: "A Reciter", album: "", length: 20))

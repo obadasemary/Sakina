@@ -27,7 +27,7 @@ struct VerseTimelineTests {
 
     @Test(arguments: [
         (0.0, .surahName), (0.3, .basmalah), (8.0, .basmalah), (8.85, .verse(1)),
-        (22.0, .verse(1)), (23.88, .verse(2)), (9999, .verse(30)),
+        (22.0, .verse(1)), (23.88, .verse(2)), (646.29, .verse(30)), (9999, .surahName),
     ] as [(Double, VerseTimeline.Line)])
     func lineAt(time: Double, line: VerseTimeline.Line) throws {
         #expect(try mulk().line(at: time) == line)
@@ -82,10 +82,19 @@ struct VerseTimelineTests {
         #expect(mulk.nextChange(after: 0) == 0.297)
         #expect(mulk.nextChange(after: 10) == 23.88)
         #expect(mulk.nextChange(after: 23.88) == 45.89)
-        #expect(mulk.nextChange(after: 646.29) == nil)
         #expect(mulk.startOfNextVerse(at: 10) == 23.88)
         #expect(mulk.startOfNextVerse(at: 646.29) == nil)
         #expect(repeated.nextChange(after: 10) == 20)
+    }
+
+    @Test func theSurahNameComesBackAfterTheLastVerse() {
+        #expect(repeated.line(at: 50) == .verse(2))
+        #expect(repeated.line(at: 51.4) == .verse(2))
+        #expect(repeated.nextChange(after: 45) == 51.5)
+        #expect(repeated.line(at: 51.5) == .surahName)
+        #expect(repeated.nextChange(after: 51.5) == nil)
+        #expect(repeated.startOfPreviousVerse(at: 55) == 40)
+        #expect(VerseTimeline(entries: []).nextChange(after: 0) == nil)
     }
 
     @Test func previousGoesToTheStartOfThisVerseFirst() throws {
@@ -142,6 +151,26 @@ struct VerseTimelineTests {
         #expect(try timeline(length - 0.9) == mulk())
         #expect(timeline(length + 1.5) == nil)
         #expect(timeline(length - 1.5) == nil)
+    }
+
+    @Test func theSizeOfTheFileDecidesWhateverItsLengthIs() throws {
+        let reciter = try #require(Recitations.reciters.first { $0.id == husary })
+        let size = reciter.sizes[66]
+        let length = reciter.length(ofSurah: 67)
+        func timeline(size: Int?, length: TimeInterval?) -> VerseTimeline? {
+            VerseTimeline(reciter: husary, surah: 67, audioSize: size, audioLength: length)
+        }
+        #expect(try timeline(size: size, length: length + 16.4) == mulk())
+        #expect(try timeline(size: size, length: nil) == mulk())
+        #expect(timeline(size: size + 1, length: length) == nil)
+        #expect(try timeline(size: nil, length: length + 0.9) == mulk())
+        #expect(timeline(size: nil, length: length + 1.5) == nil)
+        #expect(timeline(size: nil, length: nil) == nil)
+    }
+
+    @Test func aReplacedRecordingHasNoTimelineEvenWithTheOldSize() throws {
+        let jalil = try #require(Recitations.reciters.first { $0.id == "khalid-jalil/r1" })
+        #expect(VerseTimeline(reciter: jalil.id, surah: 27, audioSize: jalil.sizes[26], audioLength: 1683) == nil)
     }
 
     @Test func withoutVersesThereIsNoTimeline() {

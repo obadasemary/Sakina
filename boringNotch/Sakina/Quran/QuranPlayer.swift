@@ -35,6 +35,8 @@ final class QuranPlayer: MediaControllerProtocol {
     @ObservationIgnored private var slotTask: Task<Void, Never>?
     @ObservationIgnored private var retryTask: Task<Void, Never>?
     @ObservationIgnored private var saveTask: Task<Void, Never>?
+    @ObservationIgnored private var timelineTask: Task<Void, Never>?
+    @ObservationIgnored private var isRecordingKnown = false
 
     init(engine: any QuranAudioEngine, mediaKeys: (any MediaKeys)? = nil) {
         self.engine = engine
@@ -141,7 +143,7 @@ final class QuranPlayer: MediaControllerProtocol {
     private func previous() {
         switch item {
         case .station(let id): chooseStation(-1, from: id)
-        case .surah: move(to: timeline?.startOfPreviousVerse(at: playedPlace) ?? 0)
+        case .surah: (timeline?.startOfPreviousVerse(at: playedPlace)).map(move)
         case nil: break
         }
     }
@@ -192,6 +194,9 @@ final class QuranPlayer: MediaControllerProtocol {
         guard session != before || !effects.isEmpty else { return }
         retryTask?.cancel()
         if item != before.item {
+            timelineTask?.cancel()
+            timelineTask = nil
+            isRecordingKnown = false
             timeline = nil
             lacksVerses = false
             place = session.place
@@ -304,6 +309,9 @@ final class QuranPlayer: MediaControllerProtocol {
     private func started(_ attempt: Int) {
         guard isCurrent(attempt) else { return }
         if !hasStarted {
+            if let item, !item.isLive, QuranPlaces.isPastTheEnd(session.place, startedAt: engine.place) {
+                return startOver(item)
+            }
             hasStarted = true
             startPlace = engine.place
         }
@@ -371,17 +379,22 @@ final class QuranPlayer: MediaControllerProtocol {
     }
 
     private func readTimeline() {
-        guard timeline == nil, let item, case .surah(let reciter, let number) = item, let length = engine.length else {
-            return
-        }
-        Task { [weak self] in
-            let timeline = await Task.detached(priority: .userInitiated) {
+        guard timeline == nil, timelineTask == nil, !isRecordingKnown,
+              let item, case .surah(let reciter, let number) = item, let address = Self.address(of: item)
+        else { return }
+        timelineTask = Task { [weak self] in
+            let hasVerses = await Task.detached(priority: .userInitiated) {
                 _ = QuranText.bundled
-                return VerseTimeline(reciter: reciter, surah: number, audioLength: length)
+                return Recitations.timing(reciter: reciter, surah: number) != nil
             }.value
-            guard let self, self.item == item else { return }
-            self.timeline = timeline
-            self.lacksVerses = timeline == nil
+            let size = hasVerses ? await RecordingSize.read(at: address) : nil
+            guard !Task.isCancelled, let self else { return }
+            self.timelineTask = nil
+            let length = self.engine.length
+            self.isRecordingKnown = !hasVerses || size != nil
+            guard self.isRecordingKnown || length != nil else { return }
+            self.timeline = VerseTimeline(reciter: reciter, surah: number, audioSize: size, audioLength: length)
+            self.lacksVerses = self.timeline == nil
         }
     }
 

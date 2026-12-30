@@ -7,7 +7,7 @@ struct BundledContentTests {
     @Test(arguments: [
         ("adhkar", "110e2173082d7409b44c32f50edab09fbab668d457296fb7794b15b42babe118"),
         ("quran-pages", "68feca149095f2d4b68962a3f59e2a198acb47d0612968f178229f52cba0c297"),
-        ("recitations", "3aebca4b2457fbd0dad351d93038347a7135d731aedc9e7e8daa2ca73b1e9ab3"),
+        ("recitations", "8bf691b3625c46954091b5826bb28fe695371f04c49d8cf39e4ff990cdf97f72"),
         ("stations", "b9a4599f3fe8fd210c412df3967350426435a4b89a9052b9134b6f78c3d1582b"),
     ])
     func theContentChangesOnlyThroughTheGeneratorAndANewReview(name: String, sha256: String) throws {
@@ -22,7 +22,7 @@ struct BundledContentTests {
         }
         #expect(
             hash.finalize().map { String(format: "%02x", $0) }.joined()
-                == "2afcb88c1663728050b2edeb25945cf9f9c2c1e35eca3462ae290c5f410e411e"
+                == "c60c55ce4a641b8b5ebda983cb7931f6cb2a1ff7dcf01786fe5639263d896754"
         )
     }
 }

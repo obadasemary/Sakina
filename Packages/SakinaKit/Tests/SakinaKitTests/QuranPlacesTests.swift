@@ -21,6 +21,13 @@ struct QuranPlacesTests {
         #expect(places[.surah(reciter: Recitations.reciters[1].id, number: 2)] == nil)
     }
 
+    @Test func aPlaceNamesNoVerseWhenTheSurahLostItsVerses() {
+        let naml = QuranItem.surah(reciter: "khalid-jalil/r1", number: 27)
+        var places = QuranPlaces()
+        places.save(600, verse: 30, of: naml, length: 1683, at: start)
+        #expect(places[naml] == QuranPlaces.Place(seconds: 600, verse: nil, date: start))
+    }
+
     @Test func aStationHasNoPlace() {
         var places = QuranPlaces()
         places.save(400, verse: nil, of: .station("cairo"), length: 0, at: start)
@@ -104,5 +111,14 @@ struct QuranPlacesTests {
     func aSeekStopsBeforeTheEnd(_ seek: (place: Double, current: Double, length: Double, expected: Double)) {
         let place = QuranPlaces.seekTarget(for: seek.place, from: seek.current, length: seek.length)
         #expect(abs(place - seek.expected) < 0.001)
+    }
+
+    @Test func aPlaceTheRecordingDoesNotReachIsPastItsEnd() {
+        #expect(QuranPlaces.isPastTheEnd(1400, startedAt: 1249.18))
+        #expect(!QuranPlaces.isPastTheEnd(1240, startedAt: 1240))
+        #expect(!QuranPlaces.isPastTheEnd(1240, startedAt: 1239.4))
+        #expect(!QuranPlaces.isPastTheEnd(1240, startedAt: 1240.8))
+        #expect(!QuranPlaces.isPastTheEnd(0, startedAt: 0))
+        #expect(!QuranPlaces.isPastTheEnd(1400, startedAt: .nan))
     }
 }

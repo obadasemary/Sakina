@@ -28,6 +28,18 @@ struct RecitationsTests {
         }
     }
 
+    @Test func everyRecordingHasASize() {
+        for reciter in Recitations.reciters {
+            #expect(reciter.sizes.count == 114 && reciter.sizes.allSatisfy { $0 > 0 }, "\(reciter.id)")
+        }
+    }
+
+    @Test func abbadsTahrimEndsWithTheLastVerseAndNotTheAnnouncement() throws {
+        let tahrim = try #require(Recitations.timing(reciter: "fares-abbad/r1", surah: 66))
+        #expect(tahrim.last == TimedVerse(verse: 12, start: 252.71, end: 271.08))
+        #expect(tahrim.map(\.verse).filter { $0 == 12 }.count == 1)
+    }
+
     @Test func timesAreInSeconds() throws {
         let mulk = try #require(Recitations.timing(reciter: "mahmoud-husary/r1", surah: 67))
         #expect(mulk.first == TimedVerse(verse: 0, start: 0.297, end: 6.91))
@@ -53,7 +65,7 @@ struct RecitationsTests {
 
     @Test(arguments: [
         ("idrees-abkar/r1", [33]), ("maher-muaiqly/r1", [76]), ("ahmad-ajmi/r1", [3, 6, 7, 16, 24]),
-        ("muhammad-tablawi/r1", [39]),
+        ("muhammad-tablawi/r1", [39]), ("khalid-jalil/r1", [27]),
     ])
     func filesOfAnotherLengthHaveNoVerses(id: Reciter.ID, surahs: [Int]) throws {
         let reciter = try reciter(id)
@@ -75,12 +87,12 @@ struct RecitationsTests {
             "muhammad-jibreel/r1": 2,
             "muhammad-tablawi/r1": 3,
             "idrees-abkar/r1": 21,
-            "khalid-jalil/r1": 12,
+            "khalid-jalil/r1": 13,
             "bandar-baleela/r1": 3,
             "abdullah-juhani/r1": 114,
             "ali-jaber/r1": 1,
         ])
-        #expect(counts.values.reduce(0, +) == 216)
+        #expect(counts.values.reduce(0, +) == 217)
     }
 
     @Test func juhaniKeepsHisStation() {
