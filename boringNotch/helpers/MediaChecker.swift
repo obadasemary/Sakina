@@ -15,53 +15,66 @@ final class MediaChecker: Sendable {
         case timeout
     }
 
+    private static let unavailableStatus: Int32 = 1
+    private static let registrationTime: Duration = .seconds(1)
+
     func checkDeprecationStatus() async throws -> Bool {
         try await Task.detached(priority: .userInitiated) {
             guard let scriptURL = Bundle.main.url(forResource: "mediaremote-adapter", withExtension: "pl"),
-                  let nowPlayingTestClientPath = Bundle.main.url(forResource: "MediaRemoteAdapterTestClient", withExtension: nil)?.path,
+                  let testClientURL = Bundle.main.url(forResource: "MediaRemoteAdapterTestClient", withExtension: nil),
                   let frameworkPath = Bundle.main.privateFrameworksPath?.appending("/MediaRemoteAdapter.framework")
             else {
                 throw MediaCheckerError.missingResources
             }
 
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
-            process.arguments = [scriptURL.path, frameworkPath, nowPlayingTestClientPath, "test"]
+            let arguments = [scriptURL.path, frameworkPath, testClientURL.path, "test"]
+            guard try await Self.status(of: arguments) == Self.unavailableStatus else { return false }
 
+            let player = Process()
+            let playerInput = Pipe()
+            player.executableURL = testClientURL
+            player.standardInput = playerInput
+            player.standardOutput = FileHandle.nullDevice
             do {
-                try process.run()
+                try player.run()
             } catch {
                 throw MediaCheckerError.processExecutionFailed
             }
-
-            // Timeout after 10 seconds
-            let didExit: Bool = try await withThrowingTaskGroup(of: Bool.self) { group in
-                group.addTask {
-                    process.waitUntilExit()
-                    return true
-                }
-                group.addTask {
-                    try await Task.sleep(for: .seconds(10))
-                    if process.isRunning {
-                        process.terminate()
-                    }
-                    return false // Timed out
-                }
-                for try await exited in group {
-                    if exited {
-                        group.cancelAll()
-                        return true
-                    }
-                }
-                throw MediaCheckerError.timeout
+            defer {
+                player.terminate()
+                try? playerInput.fileHandleForWriting.close()
             }
-
-            if !didExit {
-                throw MediaCheckerError.timeout
-            }
-
-            let isDeprecated = process.terminationStatus == 1
-            return isDeprecated
+            try await Task.sleep(for: Self.registrationTime)
+            return try await Self.status(of: arguments) == Self.unavailableStatus
         }.value
+    }
+
+    private static func status(of arguments: [String]) async throws -> Int32 {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/perl")
+        process.arguments = arguments
+
+        do {
+            try process.run()
+        } catch {
+            throw MediaCheckerError.processExecutionFailed
+        }
+
+        return try await withThrowingTaskGroup(of: Int32?.self) { group in
+            group.addTask {
+                process.waitUntilExit()
+                return process.terminationStatus
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(10))
+                if process.isRunning {
+                    process.terminate()
+                }
+                return nil
+            }
+            defer { group.cancelAll() }
+            guard let status = try await group.next() ?? nil else { throw MediaCheckerError.timeout }
+            return status
+        }
     }
 }
