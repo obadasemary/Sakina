@@ -66,7 +66,7 @@ final class AdhanController: NSObject, AVAudioPlayerDelegate {
         observeSystem()
         PrayerLocationProvider.onChange(for: self) { $0.reschedule() }
         settingsTask = Task { [weak self] in
-            for await _ in Defaults.updates(.prayerPreferences, initial: false) {
+            for await _ in Defaults.updates([.prayerPreferences, .hijriDayOffset], initial: false) {
                 self?.reschedule()
             }
         }

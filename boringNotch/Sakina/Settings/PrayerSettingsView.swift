@@ -8,6 +8,8 @@ struct PrayerSettingsView: View {
     @Default(.hijriDayOffset) private var hijriDayOffset
     @State private var isPickingCity = false
 
+    private static let longTwilightLatitude = 48.0
+
     private let provider = PrayerLocationProvider.shared
     private let adjustablePrayers: [SakinaPrayer] = [.fajr, .dhuhr, .asr, .maghrib, .isha]
 
@@ -69,7 +71,7 @@ struct PrayerSettingsView: View {
     private var calculationSection: some View {
         Section {
             Picker("Method", selection: $preferences.chosenPreset) {
-                Text("Automatic (\(automaticPreset.title))").tag(nil as PrayerMethodPreset?)
+                Text("Automatic (\(automaticTitle))").tag(nil as PrayerMethodPreset?)
                 ForEach(PrayerMethodPreset.allCases, id: \.self) { preset in
                     Text(preset.title).tag(preset as PrayerMethodPreset?)
                 }
@@ -86,6 +88,23 @@ struct PrayerSettingsView: View {
             }
         } header: {
             Text("Calculation")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                if authority == .london {
+                    Text("In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows.")
+                } else if let authority {
+                    Text("The automatic method here follows the times of \(authority.title). Some mosques use other times, so check what your mosque follows.")
+                } else {
+                    if chosenOrAutomatic == .muslimWorldLeague {
+                        Text("This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed.")
+                    }
+                    if chosenOrAutomatic != .turkey, hasLongTwilight {
+                        Text("Around midsummer, so far from the equator, there are days when the sky never gets dark enough to mark Fajr or Isha. On those days the two are estimates, and mosques near you may use other times. Compare them with your local timetable and adjust the minutes here if needed.")
+                    }
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
         }
     }
 
@@ -118,6 +137,26 @@ struct PrayerSettingsView: View {
 
     private var automaticPreset: PrayerMethodPreset {
         .forCountry(provider.location?.countryCode)
+    }
+
+    private var chosenOrAutomatic: PrayerMethodPreset {
+        preferences.chosenPreset ?? automaticPreset
+    }
+
+    private var authority: PrayerAuthority? {
+        guard let location = provider.location else { return nil }
+        return PrayerAuthority.followed(at: location, settings: preferences.settings(forCountry: location.countryCode))
+    }
+
+    private var hasLongTwilight: Bool {
+        abs(provider.location?.latitude ?? 0) >= Self.longTwilightLatitude
+    }
+
+    private var automaticTitle: String {
+        guard let location = provider.location else { return automaticPreset.title }
+        return PrayerConfiguration(
+            location: location, settings: PrayerPreferences().settings(forCountry: location.countryCode)
+        ).methodTitle
     }
 
     private func offset(for prayer: SakinaPrayer) -> Binding<Int> {
@@ -171,6 +210,20 @@ private struct CityPicker: View {
     }
 }
 
+extension PrayerAuthority {
+    var title: String {
+        switch self {
+        case .london: String(localized: "London Unified Prayer Timetable")
+        case .germany: String(localized: "DITIB and IGMG (Germany)")
+        case .sweden: String(localized: "Islamiska Förbundet (Sweden)")
+        case .denmark: String(localized: "Diyanet (Denmark)")
+        case .austria: String(localized: "IGGÖ (Austria)")
+        case .netherlands: String(localized: "Moskeewijzer (Netherlands)")
+        case .belgium: String(localized: "Muslim Executive (Belgium)")
+        }
+    }
+}
+
 extension PrayerMethodPreset {
     var title: String {
         switch self {
@@ -181,6 +234,8 @@ extension PrayerMethodPreset {
         case .uae: String(localized: "United Arab Emirates")
         case .jordan: String(localized: "Jordan")
         case .algeria: String(localized: "Algeria")
+        case .tunisia: String(localized: "Tunisia")
+        case .oman: String(localized: "Oman")
         case .turkey: String(localized: "Diyanet (Turkey)")
         case .muslimWorldLeague: String(localized: "Muslim World League")
         }

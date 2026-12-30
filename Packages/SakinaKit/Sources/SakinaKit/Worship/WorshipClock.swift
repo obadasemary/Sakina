@@ -42,11 +42,23 @@ public struct WorshipClock: Sendable {
 
     public func times(at now: Date) -> DayPrayerTimes? {
         guard let scheduler else { return nil }
-        let today = scheduler.times(onDayOf: now)
+        let today = scheduler.startedDay(at: now)
         if let fajr = today.times[.fajr], now < fajr {
             return scheduler.times(onDayOf: now, addingDays: -1)
         }
         return today
+    }
+
+    public func shownTimes(at now: Date) -> [SakinaPrayer: Date]? {
+        guard let scheduler, var shown = times(at: now)?.times else { return nil }
+        if let coming = scheduler.times(onDayOf: now).times[.fajr], now < coming {
+            shown[.fajr] = coming
+        } else if let isha = shown[.isha], now >= isha,
+            let coming = scheduler.times(onDayOf: now, addingDays: 1).times[.fajr],
+            now < coming, calendar.isDate(coming, inSameDayAs: now) {
+            shown[.fajr] = coming
+        }
+        return shown
     }
 
     public func openPrayers(at now: Date) -> Set<SakinaPrayer> {

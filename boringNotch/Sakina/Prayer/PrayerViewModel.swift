@@ -92,7 +92,7 @@ final class PrayerViewModel {
         let clock = services.clock
         let scheduler = configuration.scheduler
         let change = clock.nextChange(after: now)
-        guard let next = scheduler.next(after: now), let day = clock.times(at: now) else {
+        guard let next = scheduler.next(after: now), let times = clock.shownTimes(at: now) else {
             validity = now..<change
             state = .unavailable
             return
@@ -102,7 +102,7 @@ final class PrayerViewModel {
         let active = scheduler.active(at: now)
         let worshipDay = clock.day(at: now)
         let openPrayers = clock.openPrayers(at: now)
-        let sunrise = day.times[.sunrise].flatMap { $0 > now ? $0 : nil }
+        let sunrise = times[.sunrise].flatMap { $0 > now ? $0 : nil }
         validity = now..<min(change, sunrise ?? change)
         state = .ready(Day(
             worshipDay: worshipDay,
@@ -113,13 +113,13 @@ final class PrayerViewModel {
                 dayOffset: inputs.hijriDayOffset
             ),
             city: CityCatalog.name(for: configuration.location),
-            method: configuration.settings.preset.title,
+            method: configuration.methodTitle,
             next: next,
             nextTime: text.time(next.time),
             rows: SakinaPrayer.allCases.map { prayer in
                 Row(
                     prayer: prayer,
-                    time: day.times[prayer].map(text.shortTime) ?? "–",
+                    time: times[prayer].map(text.shortTime) ?? "–",
                     isCurrent: prayer == active,
                     isOpen: openPrayers.contains(prayer)
                 )

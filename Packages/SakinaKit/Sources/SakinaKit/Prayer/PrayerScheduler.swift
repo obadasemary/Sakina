@@ -25,16 +25,16 @@ public struct PrayerScheduler: Sendable {
     }
 
     public func current(at now: Date) -> PrayerEvent? {
-        events(in: today(at: now))
+        events(from: now, dayOffset: 0, to: now, dayOffset: 1)
             .filter { $0.time <= now }
             .max { $0.time < $1.time }
     }
 
     public func active(at now: Date) -> SakinaPrayer? {
-        guard let latest = events(from: now, dayOffset: -1, to: now, dayOffset: 0)
+        guard let latest = events(from: now, dayOffset: -1, to: now, dayOffset: 1)
             .last(where: { $0.time <= now })
         else { return nil }
-        if latest.prayer == .fajr, let sunrise = today(at: now).times[.sunrise], sunrise <= now {
+        if latest.prayer == .fajr, let sunrise = startedDay(at: now).times[.sunrise], sunrise <= now {
             return nil
         }
         return latest.prayer
@@ -48,6 +48,14 @@ public struct PrayerScheduler: Sendable {
 
     public func today(at now: Date) -> DayPrayerTimes {
         times(onDayOf: now)
+    }
+
+    func startedDay(at now: Date) -> DayPrayerTimes {
+        let coming = times(onDayOf: now, addingDays: 1)
+        if let fajr = coming.times[.fajr], fajr <= now {
+            return coming
+        }
+        return today(at: now)
     }
 
     public func times(onDayOf date: Date, addingDays offset: Int = 0) -> DayPrayerTimes {

@@ -9,15 +9,21 @@ public struct PrayerSettings: Codable, Equatable, Sendable {
     public var preset: PrayerMethodPreset
     public var hanafiAsr: Bool
     public var offsetsMinutes: [SakinaPrayer: Int]
+    public var hijriDayOffset: Int
+    public var isAutomatic: Bool
 
     public init(
         preset: PrayerMethodPreset = .muslimWorldLeague,
         hanafiAsr: Bool = false,
-        offsetsMinutes: [SakinaPrayer: Int] = [:]
+        offsetsMinutes: [SakinaPrayer: Int] = [:],
+        hijriDayOffset: Int = 0,
+        isAutomatic: Bool = false
     ) {
         self.preset = preset
         self.hanafiAsr = hanafiAsr
         self.offsetsMinutes = offsetsMinutes
+        self.hijriDayOffset = hijriDayOffset
+        self.isAutomatic = isAutomatic
     }
 }
 
@@ -73,38 +79,81 @@ public struct DayPrayerTimes: Equatable, Sendable {
 }
 
 public enum PrayerCalculator {
+    private static let highestLibraryLatitude = 47.0
+
     public static func times(
         on day: DateComponents,
         at location: PrayerLocation,
         settings: PrayerSettings
     ) -> DayPrayerTimes {
+        let authority = PrayerAuthority.followed(at: location, settings: settings)
+        let published: [SakinaPrayer: Date]? = switch authority {
+        case .london: LondonTimetable.times(on: day, hanafiAsr: settings.hanafiAsr)
+        case .netherlands: DutchTimetable.times(on: day, at: location, hanafiAsr: settings.hanafiAsr)
+        case .belgium: BelgianTimetable.times(on: day, at: location, hanafiAsr: settings.hanafiAsr)
+        default: nil
+        }
+        if let published {
+            return DayPrayerTimes(day: day, times: published.reduce(into: [:]) { times, entry in
+                let offset = settings.offsetsMinutes[entry.key, default: 0]
+                times[entry.key] = entry.value.addingTimeInterval(Double(offset) * 60)
+            })
+        }
+
+        let usesDiyanet = authority?.usesDiyanetRule == true
+        let preset = usesDiyanet ? .turkey : settings.preset
         let coordinates = Coordinates(latitude: location.latitude, longitude: location.longitude)
 
-        var parameters = isRamadan(day, at: location)
-            ? settings.preset.ramadanParameters
-            : settings.preset.parameters
+        var parameters = isRamadan(day, at: location, hijriDayOffset: settings.hijriDayOffset)
+            ? preset.ramadanParameters
+            : preset.parameters
         parameters.madhab = settings.hanafiAsr ? .hanafi : .shafi
-        parameters.highLatitudeRule = HighLatitudeRule.recommended(for: coordinates)
         parameters.adjustments = combined(parameters.adjustments, with: settings.offsetsMinutes)
         var fajrParameters = parameters
-        fajrParameters.rounding = settings.preset.fajrRounding(inMonth: day.month)
+        fajrParameters.rounding = preset.fajrRounding(inMonth: day.month)
 
         guard
             let solarDay = solarDay(for: day, at: location),
+            let midnight = midnightUTC(of: solarDay)
+        else {
+            return DayPrayerTimes(day: day, times: [:])
+        }
+
+        let twilight = abs(location.latitude) > highestLibraryLatitude
+            ? Twilight(midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude)
+            : nil
+
+        if preset == .turkey {
+            let point = usesDiyanet ? DiyanetPoint(nearestTo: location) : DiyanetPoint(at: location)
+            let north = solarDay.year.flatMap { point.north(year: $0, day: DiyanetYear.index(of: midnight)) }
+            let solver = DiyanetSolver(
+                midnightUTC: midnight, latitude: point.latitude, longitude: point.longitude
+            )
+            if let times = solver.times(
+                parameters: parameters, offsetsMinutes: settings.offsetsMinutes, twilight: twilight, north: north
+            ) {
+                return DayPrayerTimes(day: day, times: times)
+            }
+        }
+
+        parameters.highLatitudeRule = twilight == nil ? .middleOfTheNight : .twilightAngle
+        fajrParameters.highLatitudeRule = parameters.highLatitudeRule
+        guard
             let prayers = PrayerTimes(coordinates: coordinates, date: solarDay, calculationParameters: parameters),
-            let fajr = fajrParameters.rounding == parameters.rounding
+            let estimatedFajr = fajrParameters.rounding == parameters.rounding
                 ? prayers.fajr
                 : PrayerTimes(coordinates: coordinates, date: solarDay, calculationParameters: fajrParameters)?.fajr
         else {
             return DayPrayerTimes(day: day, times: [:])
         }
 
-        if settings.preset == .turkey,
-            let times = diyanetTimes(
-                on: solarDay, at: location, parameters: parameters, offsetsMinutes: settings.offsetsMinutes
-            ) {
-            return DayPrayerTimes(day: day, times: times)
-        }
+        let fajr = twilight?.time(ofAngle: parameters.fajrAngle, .dawn).map {
+            minute(of: $0, adding: parameters.adjustments.fajr, rounding: fajrParameters.rounding)
+        } ?? estimatedFajr
+        let isha = parameters.ishaInterval > 0 ? prayers.isha
+            : twilight?.time(ofAngle: parameters.ishaAngle, .dusk).map {
+                minute(of: $0, adding: parameters.adjustments.isha, rounding: parameters.rounding)
+            } ?? prayers.isha
 
         return DayPrayerTimes(day: day, times: [
             .fajr: fajr,
@@ -112,21 +161,19 @@ public enum PrayerCalculator {
             .dhuhr: prayers.dhuhr,
             .asr: prayers.asr,
             .maghrib: prayers.maghrib,
-            .isha: prayers.isha,
+            .isha: isha,
         ])
     }
 
-    private static func diyanetTimes(
-        on solarDay: DateComponents,
-        at location: PrayerLocation,
-        parameters: CalculationParameters,
-        offsetsMinutes: [SakinaPrayer: Int]
-    ) -> [SakinaPrayer: Date]? {
+    private static func midnightUTC(of solarDay: DateComponents) -> Date? {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = .gmt
-        guard let midnight = utc.date(from: solarDay) else { return nil }
-        return DiyanetSolver(midnightUTC: midnight, latitude: location.latitude, longitude: location.longitude)
-            .times(parameters: parameters, offsetsMinutes: offsetsMinutes)
+        return utc.date(from: solarDay)
+    }
+
+    private static func minute(of time: Date, adding adjustment: Int, rounding: Rounding) -> Date {
+        let minutes = time.timeIntervalSince1970 / 60 + Double(adjustment)
+        return Date(timeIntervalSince1970: (rounding == .up ? minutes.rounded(.up) : minutes.rounded()) * 60)
     }
 
     private static func combined(
@@ -143,9 +190,13 @@ public enum PrayerCalculator {
         )
     }
 
-    private static func isRamadan(_ day: DateComponents, at location: PrayerLocation) -> Bool {
+    private static func isRamadan(
+        _ day: DateComponents, at location: PrayerLocation, hijriDayOffset: Int
+    ) -> Bool {
         guard let noon = localNoon(of: day, at: location) else { return false }
-        return HijriDate.components(for: noon, timeZone: timeZone(of: location)).month == 9
+        return HijriDate.components(
+            for: noon, timeZone: timeZone(of: location), dayOffset: hijriDayOffset
+        ).month == 9
     }
 
     private static func timeZone(of location: PrayerLocation) -> TimeZone {

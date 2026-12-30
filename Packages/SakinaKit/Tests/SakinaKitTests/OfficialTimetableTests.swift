@@ -36,7 +36,11 @@ struct OfficialTimetableTests {
     }
 
     private func ummAlQuraSample(_ city: String) throws -> [Entry] {
-        let tables: [SampleTable] = try fixture("umm-al-qura-sample-2027")
+        try sample(city, in: "umm-al-qura-sample-2027")
+    }
+
+    private func sample(_ city: String, in name: String) throws -> [Entry] {
+        let tables: [SampleTable] = try fixture(name)
         let table = try #require(tables.first { $0.city == city })
         return try table.rows.map { row in
             let columns = row.split(separator: " ").map(String.init)
@@ -44,7 +48,9 @@ struct OfficialTimetableTests {
             return Entry(
                 city: table.city, lat: table.lat, lon: table.lon, tz: table.tz, country: table.country,
                 date: columns[0],
-                times: Dictionary(uniqueKeysWithValues: zip(SakinaPrayer.allCases.map(\.rawValue), columns.dropFirst()))
+                times: Dictionary(
+                    uniqueKeysWithValues: zip(SakinaPrayer.allCases.map(\.rawValue), columns.dropFirst())
+                ).filter { $0.value != "-" }
             )
         }
     }
@@ -80,15 +86,15 @@ struct OfficialTimetableTests {
         try #require(try ourTimes(for: entry)[prayer]).timeIntervalSince(officialTime(prayer, in: entry))
     }
 
-    private func expectWithinTolerance(_ entry: Entry) throws {
+    private func expectWithinTolerance(_ entry: Entry, asrMinutes: Double = 1) throws {
         let formatter = try formatter(for: entry)
         let result = try ourTimes(for: entry)
-        for prayer in SakinaPrayer.allCases {
+        for prayer in SakinaPrayer.allCases where entry.times[prayer.rawValue] != nil {
             let official = try officialTime(prayer, in: entry)
             let ours = try #require(result[prayer])
             let delta = ours.timeIntervalSince(official)
             #expect(
-                abs(delta) <= 60,
+                abs(delta) <= (prayer == .asr ? asrMinutes : 1) * 60,
                 "\(entry.city) \(entry.date) \(prayer.rawValue): ours \(formatter.string(from: ours).suffix(5)), official \(formatter.string(from: official).suffix(5)), delta \(Int(delta)) s"
             )
         }
@@ -120,6 +126,18 @@ struct OfficialTimetableTests {
         }
         #expect(ramadan.count == 4)
         for entry in ramadan {
+            #expect(try delta(.fajr, in: entry) <= 0, "\(entry.city) \(entry.date) fajr is late")
+            #expect(try delta(.maghrib, in: entry) >= 0, "\(entry.city) \(entry.date) maghrib is early")
+        }
+    }
+
+    @Test(arguments: [("Tunis", 16), ("Muscat", 16), ("Muscat Ramadan 1447", 29)])
+    func testMatchesTunisAndMuscatWithoutCuttingTheFast(city: String, days: Int) throws {
+        let entries = try sample(city, in: "tunis-muscat-sample")
+        #expect(Set(entries.map(\.date)).count == days)
+        for entry in entries {
+            #expect(entry.times.count == (entry.country == "TN" ? 5 : 6))
+            try expectWithinTolerance(entry, asrMinutes: entry.country == "TN" ? 2 : 1)
             #expect(try delta(.fajr, in: entry) <= 0, "\(entry.city) \(entry.date) fajr is late")
             #expect(try delta(.maghrib, in: entry) >= 0, "\(entry.city) \(entry.date) maghrib is early")
         }

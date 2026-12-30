@@ -2146,6 +2146,22 @@
         }
       }
     },
+    "Around midsummer, so far from the equator, there are days when the sky never gets dark enough to mark Fajr or Isha. On those days the two are estimates, and mosques near you may use other times. Compare them with your local timetable and adjust the minutes here if needed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الأماكن البعيدة هكذا عن خط الاستواء، تمر أيام حول منتصف الصيف لا تُظلم فيها السماء بما يكفي لتحديد الفجر أو العشاء. في هذه الأيام يكون الوقتان تقديريين، وقد تعتمد المساجد القريبة منك مواقيت أخرى. قارنهما بالتقويم المحلي وعدّل الدقائق هنا إذا لزم."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Around midsummer, so far from the equator, there are days when the sky never gets dark enough to mark Fajr or Isha. On those days the two are estimates, and mosques near you may use other times. Compare them with your local timetable and adjust the minutes here if needed."
+          }
+        }
+      }
+    },
     "Asr" : {
       "localizations" : {
         "ar" : {
@@ -3841,6 +3857,38 @@
         }
       }
     },
+    "DITIB and IGMG (Germany)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ديتيب وملّي غوروش (ألمانيا)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DITIB and IGMG (Germany)"
+          }
+        }
+      }
+    },
+    "Diyanet (Denmark)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ديانت (الدنمارك)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diyanet (Denmark)"
+          }
+        }
+      }
+    },
     "Diyanet (Turkey)" : {
       "localizations" : {
         "ar" : {
@@ -5172,6 +5220,22 @@
         }
       }
     },
+    "IGGÖ (Austria)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهيئة الدينية الإسلامية في النمسا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IGGÖ (Austria)"
+          }
+        }
+      }
+    },
     "Image" : {
       "localizations" : {
         "ar" : {
@@ -5250,6 +5314,22 @@
         }
       }
     },
+    "In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في لندن، تتبع الطريقة التلقائية جدول لندن الموحّد لمواقيت الصلاة، الذي تتشارك فيه مساجد منها مسجد شرق لندن ومسجد لندن المركزي. وتعتمد مساجد أخرى في لندن مواقيت مختلفة، فتأكد مما يتبعه مسجدك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In London, the automatic method follows the London Unified Prayer Timetable, which mosques including East London Mosque and London Central Mosque share. Some mosques in London use other times, so check what your mosque follows."
+          }
+        }
+      }
+    },
     "Inline" : {
       "localizations" : {
         "ar" : {
@@ -5278,6 +5358,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Isha"
+          }
+        }
+      }
+    },
+    "Islamiska Förbundet (Sweden)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرابطة الإسلامية في السويد"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Islamiska Förbundet (Sweden)"
           }
         }
       }
@@ -5582,6 +5678,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lock screen"
+          }
+        }
+      }
+    },
+    "London Unified Prayer Timetable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جدول لندن الموحّد لمواقيت الصلاة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "London Unified Prayer Timetable"
           }
         }
       }
@@ -6126,6 +6238,22 @@
         }
       }
     },
+    "Moskeewijzer (Netherlands)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موسكيفايزر، جدول مساجد هولندا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moskeewijzer (Netherlands)"
+          }
+        }
+      }
+    },
     "Move down" : {
       "localizations" : {
         "ar" : {
@@ -6218,6 +6346,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Music Source"
+          }
+        }
+      }
+    },
+    "Muslim Executive (Belgium)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهيئة التنفيذية لمسلمي بلجيكا"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muslim Executive (Belgium)"
           }
         }
       }
@@ -7075,6 +7219,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Oman" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عُمان"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oman"
           }
         }
       }
@@ -9992,6 +10152,22 @@
         }
       }
     },
+    "The automatic method here follows the times of %@. Some mosques use other times, so check what your mosque follows." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبع الطريقة التلقائية هنا مواقيت: %@. وتعتمد بعض المساجد مواقيت مختلفة، فتأكد مما يتبعه مسجدك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The automatic method here follows the times of %@. Some mosques use other times, so check what your mosque follows."
+          }
+        }
+      }
+    },
     "The end can't be the same as the start." : {
       "localizations" : {
         "ar" : {
@@ -10046,6 +10222,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The screen stays on too, which uses more battery."
+          }
+        }
+      }
+    },
+    "This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تضيف هذه الطريقة دقائق احتياط بعد الغروب، لذلك قد يتقدّم المغرب عدة دقائق عن موعده الرسمي في البلاد التي ليست لها طريقة خاصة. قارنه بالتقويم الرسمي في بلدك، وعدّل الدقائق هنا إذا لزم."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This method adds no safety minutes after sunset, so in countries without a method of their own, Maghrib can be several minutes earlier than the official time. Compare it with your local timetable and adjust the minutes here if needed."
           }
         }
       }
@@ -10286,6 +10478,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tools"
+          }
+        }
+      }
+    },
+    "Tunisia" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تونس"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunisia"
           }
         }
       }
