@@ -4,7 +4,7 @@
 
 Sakina is a free, open-source macOS app that turns the MacBook notch into a calm, useful space, with prayer times and the adhan, adhkar and tasbeeh, Quran radio, timed tasks, focus timers, habits, an overview of the day, clipboard history, a system monitor, keep awake, one-tap shortcuts, music controls, calendar and reminders, a file shelf and system HUDs.
 
-Sakina is in early development. The latest version is [0.1.7](https://github.com/obadasemary/Sakina/releases/tag/v0.1.7).
+Sakina is in early development. The latest version is [0.1.8](https://github.com/obadasemary/Sakina/releases/tag/v0.1.8).
 
 ## Install
 
