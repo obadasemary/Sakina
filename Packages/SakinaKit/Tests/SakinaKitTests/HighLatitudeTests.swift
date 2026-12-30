@@ -215,6 +215,21 @@ struct HighLatitudeTests {
         }
     }
 
+    @Test(arguments: [81, 82.5])
+    func thePrayersStayInOrderInTheFarthestNorth(latitude: Double) throws {
+        let alert = PrayerLocation(
+            latitude: latitude, longitude: -62.35,
+            timeZoneID: "America/Toronto", countryCode: "CA", displayName: "Alert"
+        )
+        let start = try #require(try calendar("UTC").date(from: DateComponents(year: 2027, month: 1, day: 1)))
+        for offset in 0..<365 {
+            let date = try calendar("UTC").dateComponents([.month, .day], from: start.addingTimeInterval(Double(offset) * 86400))
+            let today = times(try #require(date.month), try #require(date.day), at: alert, Self.diyanet)
+            let ordered = SakinaPrayer.allCases.compactMap { today[$0] }
+            #expect(zip(ordered, ordered.dropFirst()).allSatisfy { $0 <= $1 }, "\(date)")
+        }
+    }
+
     @Test func thePolarDayAndNightHaveTimesWithDiyanet() throws {
         let tromso = try timetable("Tromso").location
         for (month, day) in [(6, 21), (12, 21)] {

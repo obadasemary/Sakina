@@ -44,6 +44,13 @@ struct CityListTests {
         #expect(Set(cities.map(\.country)).isSuperset(of: Self.expected.keys))
     }
 
+    @Test func everyCityUnderDiyanetsRuleHasAPointAtItsListedPlace() throws {
+        for city in try cities() where Self.expected[city.country]?.authority.usesDiyanetRule == true {
+            let towns = try #require(DiyanetPoint.towns[city.country])
+            #expect(towns.contains { $0.city == (city.lat, city.lon) }, "\(city.name_en)")
+        }
+    }
+
     @Test func theMainCitiesOfEachAuthorityAreListed() throws {
         let names = Set(try cities().map { "\($0.country)/\($0.name_en)" })
         for city in [

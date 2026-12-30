@@ -53,6 +53,10 @@ public struct WorshipClock: Sendable {
         guard let scheduler, var shown = times(at: now)?.times else { return nil }
         if let coming = scheduler.times(onDayOf: now).times[.fajr], now < coming {
             shown[.fajr] = coming
+        } else if let isha = shown[.isha], now >= isha,
+            let coming = scheduler.times(onDayOf: now, addingDays: 1).times[.fajr],
+            now < coming, calendar.isDate(coming, inSameDayAs: now) {
+            shown[.fajr] = coming
         }
         return shown
     }

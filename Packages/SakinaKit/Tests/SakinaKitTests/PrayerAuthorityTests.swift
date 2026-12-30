@@ -106,6 +106,18 @@ struct PrayerAuthorityTests {
         }
     }
 
+    @Test func aTownWithin15KilometersIsNeverLaterThanItsCity() throws {
+        let dortmund = Self.place("Dortmund", 51.5136, 7.4653, "Europe/Berlin", "DE")
+        let lunen = Self.place("Lünen", 51.6163, 7.5287, "Europe/Berlin", "DE")
+        for month in 4...8 {
+            for day in [1, 11, 21] {
+                let (city, town) = (times(2027, month, day, at: dortmund), times(2027, month, day, at: lunen))
+                #expect(try #require(town[.fajr]) <= #require(city[.fajr]), "\(month)-\(day)")
+                #expect(try #require(town[.isha]) >= #require(city[.isha]), "\(month)-\(day)")
+            }
+        }
+    }
+
     @Test func maghribIsNotEarlyInASuburbWithItsOwnTable() throws {
         try forEachDifference(in: timetable("Leonding")) { prayer, date, minutes in
             guard prayer == .maghrib else { return }
@@ -113,13 +125,32 @@ struct PrayerAuthorityTests {
         }
     }
 
-    @Test func aCityLendsItsTableToPlacesWithin15Kilometers() {
-        let centre = Self.place("Örebro", 59.2703, 15.1934, "Europe/Stockholm", "SE")
-        let inside = Self.place("Inside", 59.2703 + 14 / 111.2, 15.1934, "Europe/Stockholm", "SE")
-        let outside = Self.place("Outside", 59.2703 + 16 / 111.2, 15.1934, "Europe/Stockholm", "SE")
-        let isha = times(2027, 6, 21, at: centre)[.isha]
-        #expect(times(2027, 6, 21, at: inside)[.isha] == isha)
-        #expect(times(2027, 6, 21, at: outside)[.isha] != isha)
+    @Test(arguments: ["Eschweiler", "Gelsenkirchen", "Oberhausen", "Ratingen", "Offenbach", "Hürth", "Landskrona"])
+    func fajrIsNeverLateInTownsBesideAListedCity(town: String) throws {
+        try forEachDifference(in: timetable(town)) { prayer, date, minutes in
+            let allowed: ClosedRange<Double> = switch prayer {
+            case .fajr: -7...1
+            case .maghrib: 0...2
+            case .isha: -1...7
+            default: -1...1
+            }
+            #expect(allowed.contains(minutes), "\(town) \(date) \(prayer) \(minutes)")
+        }
+    }
+
+    @Test func aCityLendsItsTableOnlyToItself() throws {
+        func north(_ kilometers: Double) -> [SakinaPrayer: Date] {
+            times(2027, 6, 21, at: Self.place(
+                "Örebro", 59.2753 + kilometers / 111.2, 15.2134, "Europe/Stockholm", "SE"
+            ))
+        }
+        let city = north(0)
+        #expect(north(4.5)[.fajr] == city[.fajr])
+        #expect(north(4.5)[.isha] == city[.isha])
+        for kilometers in [-14.5, -12, -8, -5.5, 5.5, 8, 11, 14.5] {
+            #expect(try #require(north(kilometers)[.fajr]) <= #require(city[.fajr]), "\(kilometers)")
+            #expect(try #require(north(kilometers)[.isha]) >= #require(city[.isha]), "\(kilometers)")
+        }
     }
 
     private static let borders: [(PrayerLocation, PrayerAuthority?)] = [

@@ -109,7 +109,12 @@ struct DiyanetYear {
                 : trueIsha(on: day)
         }
         guard let fajr, let isha else { return nil }
-        return Day(fajr: fajr, sunrise: night.sunrise, maghrib: night.maghrib, isha: isha)
+        return Day(
+            fajr: min(fajr, night.sunrise),
+            sunrise: night.sunrise,
+            maghrib: night.maghrib,
+            isha: max(isha, night.maghrib)
+        )
     }
 
     private func firstDawn(from start: Int, by step: Int) -> Int? {

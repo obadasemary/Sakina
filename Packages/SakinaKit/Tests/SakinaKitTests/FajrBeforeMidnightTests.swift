@@ -47,6 +47,17 @@ struct FajrBeforeMidnightTests {
         #expect(clock.shownTimes(at: midnight) == coming.times)
     }
 
+    @Test func theComingFajrIsShownOnceIshaStarts() throws {
+        let ending = scheduler.times(onDayOf: midnight, addingDays: -1)
+        let isha = try #require(ending.times[.isha])
+        #expect(clock.shownTimes(at: isha.addingTimeInterval(-1)) == ending.times)
+        for moment in [isha, fajr.addingTimeInterval(-1)] {
+            let shown = try #require(clock.shownTimes(at: moment))
+            #expect(shown[.fajr] == fajr)
+            #expect(shown[.isha] == isha)
+        }
+    }
+
     @Test func fajrIsTheActivePrayerUntilSunrise() throws {
         let sunrise = try #require(coming.times[.sunrise])
         #expect(scheduler.active(at: fajr.addingTimeInterval(-1)) == .isha)
