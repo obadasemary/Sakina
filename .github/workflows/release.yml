@@ -85,7 +85,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r Configuration/dmg/requirements.txt
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
 
-      - uses: ./.github/actions/fetch-generate-appcast
+      - name: Fetch the tool that signs the update feed
+        run: scripts/release/fetch_generate_appcast.sh "$RUNNER_TEMP/generate_appcast"
 
       - name: Install the certificate
         env:
