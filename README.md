@@ -185,7 +185,7 @@ The Tools tab has three pages: the clipboard, the system monitor, and shortcuts 
 - Copies made while an app on the "Never record from" list is in front. The list starts with Passwords and its menu bar item, System Settings, Keychain Access, 1Password and Bitwarden, and you can change it.
 - Text that looks like a card number or a secret key, or that has a secret key after a name, such as `API_KEY=…`, unless you turn this off.
 - Anything Sakina is not sure about, such as a copy of a kind it does not know. This leaves out some harmless copies too.
-- No app can recognise every password. One copied from an app that does not mark it, and that is not on the list, is recorded like any other text. Remove it from the history, or pause before you copy it. A password copied from the Passwords item in the menu bar may not be recognised either.
+- No app can recognise every password. One copied from an app that does not mark it, and that is not on the list, is recorded like any other text. This can include a password manager's extension inside a browser. Remove it from the history, or pause before you copy it. A password copied from the Passwords item in the menu bar may not be recognised either.
 
 ### Link cleaning
 
