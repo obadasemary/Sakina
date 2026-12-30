@@ -52,6 +52,20 @@ struct ClipboardFilterTests {
     }
 
     @Test
+    func textCopiedInAChromiumAppIsRecorded() {
+        let types: Set<String> = [
+            "org.chromium.internal.source-rfh-token", "org.chromium.source-url", "org.chromium.web-custom-data",
+        ]
+        let copied = FakeClipboard([Self.text: "hello", Self.html: "<b>hello</b>"], otherTypes: types)
+        #expect(content(of: copied, appsInFront: ["com.google.Chrome"]) == .text("hello"))
+
+        let marked = FakeClipboard(
+            [Self.text: "hello"], otherTypes: types.union(["org.nspasteboard.ConcealedType"]))
+        #expect(content(of: marked, appsInFront: ["com.google.Chrome"]) == nil)
+        #expect(marked.reads.isEmpty)
+    }
+
+    @Test
     func aCopyWithoutTypesIsNeverRead() {
         let clipboard = FakeClipboard()
         #expect(content(of: clipboard) == nil)
@@ -85,6 +99,7 @@ struct ClipboardFilterTests {
             "public.utf8-plain-text", "public.utf16-plain-text", "public.utf16-external-plain-text",
             "NSStringPboardType", "public.url", "public.url-name", "Apple URL pasteboard type",
             "WebURLsWithTitlesPboardType", "org.chromium.source-url", "public.html", "org.nspasteboard.source",
+            "org.chromium.internal.source-rfh-token",
         ]
         #expect(ClipboardFilter.allowedLinkTypes == link)
         #expect(
@@ -92,6 +107,7 @@ struct ClipboardFilterTests {
                 == link.union([
                     "public.rtf", "com.apple.flat-rtfd", "com.apple.webarchive",
                     "public.utf8-tab-separated-values-text", "public.png", "public.tiff",
+                    "org.chromium.web-custom-data", "org.chromium.image-html",
                 ]))
     }
 
@@ -313,7 +329,10 @@ struct ClipboardFilterTests {
                 Self.text: "\(Self.link)\n", Self.url: Self.link, Self.title: " A & page ", Self.html: html,
                 Self.source: "com.apple.Safari",
             ],
-            otherTypes: ["org.chromium.source-url", "WebURLsWithTitlesPboardType", "Apple URL pasteboard type"])
+            otherTypes: [
+                "org.chromium.source-url", "org.chromium.internal.source-rfh-token", "WebURLsWithTitlesPboardType",
+                "Apple URL pasteboard type",
+            ])
         #expect(filter.canReplaceLink(on: clipboard))
     }
 
@@ -333,7 +352,7 @@ struct ClipboardFilterTests {
         #expect(!filter.canReplaceLink(on: clipboard))
     }
 
-    @Test(arguments: ["com.example.unknown", "public.png", "public.rtf", "com.apple.webarchive"])
+    @Test(arguments: ["com.example.unknown", "public.png", "public.rtf", "com.apple.webarchive", "org.chromium.web-custom-data"])
     func aLinkBesideAnotherTypeCannotBeReplaced(type: String) {
         let clipboard = FakeClipboard([Self.text: Self.link], otherTypes: [type])
         #expect(!filter.canReplaceLink(on: clipboard))
