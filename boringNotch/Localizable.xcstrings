@@ -9492,22 +9492,6 @@
         }
       }
     },
-    "Slideshow" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عرض شرائح"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slideshow"
-          }
-        }
-      }
-    },
     "Slider color" : {
       "localizations" : {
         "ar" : {
