@@ -15,6 +15,7 @@ final class Reopener {
     private var timer: Timer?
     private var changes: NSKeyValueObservation?
     private var notices: [any NSObjectProtocol] = []
+    private var stopSignal: (any DispatchSourceSignal)?
 
     init?(helper: Bundle) {
         guard let executable = helper.executableURL, let own = helper.bundleIdentifier, own.hasSuffix(Self.suffix)
@@ -29,7 +30,7 @@ final class Reopener {
         saved = (try? Data(contentsOf: store)).flatMap { try? JSONDecoder().decode(ReopenRecord.self, from: $0) }
         policy = ReopenPolicy(
             saved: saved, session: LoginSession.identifier ?? UUID().uuidString,
-            running: Self.running(identifier), now: .now
+            running: Self.running(identifier, at: app), now: .now
         )
     }
 
@@ -42,19 +43,43 @@ final class Reopener {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.change { $0.sessionIsEnding(now: .now) } }
         })
+        notices.append(NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.look() } })
+        notices.append(NotificationCenter.default.addObserver(
+            forName: .NSSystemClockDidChange, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.look() } })
+        stopWhenAsked()
         changes = NSWorkspace.shared.observe(\.runningApplications, options: .initial) { [weak self] _, _ in
             DispatchQueue.main.async { self?.look() }
         }
-        HelperHello(appIdentifier: appIdentifier).send(build: build)
+        let hello = HelperHello(appIdentifier: appIdentifier)
+        notices.append(hello.onQuestion { [build] in hello.send(build: build) })
+        hello.send(build: build)
     }
 
-    private static func running(_ identifier: String) -> [Int32: Date] {
-        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).filter { !$0.isTerminated }
+    private func stopWhenAsked() {
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { [weak self] in
+            MainActor.assumeIsolated { self?.change { $0.helperIsStopping() } }
+            exit(0)
+        }
+        source.resume()
+        stopSignal = source
+    }
+
+    private static func running(_ identifier: String, at app: URL) -> [Int32: Date] {
+        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).filter { copy in
+            !copy.isTerminated && copy.bundleURL.map { path($0) == path(app) } != false
+        }
         return Dictionary(copies.map { ($0.processIdentifier, $0.launchDate ?? .now) }) { first, _ in first }
     }
 
+    private static func path(_ url: URL) -> String { url.resolvingSymlinksInPath().path }
+
     private func look() {
-        let running = Self.running(appIdentifier)
+        let running = Self.running(appIdentifier, at: app)
         change { $0.update(running: running, now: .now) }
     }
 
@@ -75,13 +100,18 @@ final class Reopener {
         look()
         guard policy.nextAttempt != nil else { return }
         change { $0.attempted(now: .now) }
-        guard Self.running(appIdentifier).isEmpty else { return }
+        guard NSRunningApplication.runningApplications(withBundleIdentifier: appIdentifier).isEmpty else { return }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
         configuration.addsToRecentItems = false
         configuration.promptsUserIfNeeded = false
-        NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, error in
+        NSWorkspace.shared.openApplication(at: app, configuration: configuration) { [weak self] opened, error in
             if let error { NSLog("Sakina was not opened again: \(error.localizedDescription)") }
+            guard let process = opened?.processIdentifier else { return }
+            DispatchQueue.main.async {
+                self?.change { $0.opened(process, now: .now) }
+                self?.look()
+            }
         }
     }
 

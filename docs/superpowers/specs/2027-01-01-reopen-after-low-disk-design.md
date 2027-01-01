@@ -30,7 +30,11 @@ The helper keeps the process numbers it is watching. A goodbye removes one. A pr
 - **Logging in must not open Sakina.** `KeepAlive` implies `RunAtLoad`, so the helper runs at every login. The saved record carries the start of the Mac (`kern.bootsessionuuid`) and the number of the login session. From another session it is thrown away. With no record the helper only watches.
 - **Two copies.** The helper opens Sakina only when no copy is running, and asks for the existing app, not a new instance. "Restart Sakina" starts the new copy before the old one ends, which is why the record holds process numbers and not one flag.
 
-Not covered: a Quit in the seconds while the helper itself is being started again. Sakina then comes back once.
+- **The helper can be turned off.** macOS stops it with SIGTERM when Sakina removes or renews it, and when the user turns it off in System Settings. It then forgets what it was watching, so a Quit while it is off is not undone when it comes back.
+- **Launches that end at once.** A launch that macOS reports as done counts as an opening, even when the process ended before the helper saw it.
+- **A log out that is cancelled.** While a session is ending nothing is opened for 10 minutes. After that the helper does what it had planned.
+
+Not covered: a Quit in the seconds after the helper itself was killed and before launchd starts it again. Sakina then comes back once.
 
 A shared file in an app group was the other choice. It needs a new entitlement on Sakina, and a copy that is not signed by the team would make macOS ask the user about it. The notification needs neither. Any app of the user could post it, and all it could do is keep Sakina closed.
 
@@ -52,7 +56,7 @@ Two different things can fail, and they are counted apart.
 
 In the tests with a small app, macOS refused to start the helper after its program had changed. The first registration after the change left it blocked ("needs LWCR update"), while `SMAppService` still said "enabled". The second registration worked. Those copies had no team signature, so macOS tied the registration to one exact program. A Developer ID signature may avoid this, but that is not proven.
 
-So Sakina does not trust the status. When the helper starts, it posts a notification with its build number. After registering, Sakina waits 10 seconds for it, and registers again if it hears nothing, up to three times. The build is saved as registered only after the helper was heard, so a failure is tried again at the next launch.
+So Sakina does not trust the status. At every launch, and when the setting is shown, it asks the helper to answer with its build number. With no answer in 10 seconds, or an answer from another build, it registers the helper again, up to three times, also when the registration itself fails. After that it tries again every 10 minutes. While the helper is off, the setting says so and has a button that opens Login Items in System Settings.
 
 ## Release
 

@@ -1,17 +1,17 @@
-public enum HelperRegistration {
-    public enum State: Sendable {
+enum HelperRegistration {
+    enum State: Sendable {
         case absent, enabled, refused
     }
 
-    public enum Step: Sendable {
-        case nothing, register, registerAgain, remove
+    enum Step: Sendable {
+        case nothing, register, check, remove
     }
 
-    public static func step(isOn: Bool, state: State, registered: String?, build: String) -> Step {
+    static func step(isOn: Bool, state: State) -> Step {
         guard isOn else { return state == .absent ? .nothing : .remove }
         return switch state {
         case .absent: .register
-        case .enabled: registered == build ? .nothing : .registerAgain
+        case .enabled: .check
         case .refused: .nothing
         }
     }

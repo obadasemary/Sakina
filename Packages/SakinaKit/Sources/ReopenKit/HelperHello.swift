@@ -2,18 +2,32 @@ import Foundation
 
 public struct HelperHello: @unchecked Sendable {
     private let name: Notification.Name
+    private let question: Notification.Name
     private let center: NotificationCenter
 
     public init(appIdentifier: String, center: NotificationCenter = DistributedNotificationCenter.default()) {
         name = Notification.Name("\(appIdentifier).helper-started")
+        question = Notification.Name("\(appIdentifier).helper-question")
         self.center = center
     }
 
     public func send(build: String) {
+        post(name, object: build)
+    }
+
+    public func onQuestion(_ action: @escaping @Sendable () -> Void) -> any NSObjectProtocol {
+        center.addObserver(forName: question, object: nil, queue: nil) { _ in action() }
+    }
+
+    func ask() {
+        post(question, object: nil)
+    }
+
+    private func post(_ name: Notification.Name, object: String?) {
         if let center = center as? DistributedNotificationCenter {
-            center.postNotificationName(name, object: build, userInfo: nil, deliverImmediately: true)
+            center.postNotificationName(name, object: object, userInfo: nil, deliverImmediately: true)
         } else {
-            center.post(name: name, object: build)
+            center.post(name: name, object: object)
         }
     }
 

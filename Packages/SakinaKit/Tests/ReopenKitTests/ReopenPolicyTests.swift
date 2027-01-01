@@ -167,11 +167,18 @@ struct ReopenPolicyTests {
         #expect(wait(policy, from: 110) == 3)
     }
 
-    @Test func aSessionThatIsEndingOpensNothing() {
+    @Test func aSessionThatIsEndingOpensNothingForTenMinutes() {
         var policy = policy(running: [7: 0])
         policy.sessionIsEnding(now: at(5000))
         policy.update(running: [:], now: at(5001))
-        #expect(policy.nextAttempt == nil)
+        #expect(wait(policy, from: 5000) == 600)
+    }
+
+    @Test func aSessionThatIsEndingHoldsAnOpeningThatWasPlanned() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(5000))
+        policy.sessionIsEnding(now: at(5001))
+        #expect(wait(policy, from: 5001) == 600)
     }
 
     @Test func aCancelledLogOutIsForgottenAfterTenMinutes() {
@@ -179,5 +186,45 @@ struct ReopenPolicyTests {
         policy.sessionIsEnding(now: at(5000))
         policy.update(running: [:], now: at(5601))
         #expect(policy.nextAttempt != nil)
+    }
+
+    @Test func aQuitWhileTheHelperIsTurnedOffIsNotUndone() {
+        var policy = policy(running: [7: 0])
+        policy.helperIsStopping()
+        let later = self.policy(policy.record, now: 5000)
+        #expect(later.nextAttempt == nil)
+    }
+
+    @Test func turningTheHelperOffDropsAnOpeningThatWasPlanned() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(5000))
+        policy.helperIsStopping()
+        #expect(policy.nextAttempt == nil)
+    }
+
+    @Test func aLaunchThatEndsBeforeItIsSeenCountsTowardsTheLimit() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(1000))
+        var now: TimeInterval = 1000
+        var opened = 0
+        while let wait = wait(policy, from: now), opened < 20 {
+            now += wait
+            policy.attempted(now: at(now))
+            policy.opened(Int32(100 + opened), now: at(now))
+            policy.update(running: [:], now: at(now))
+            opened += 1
+        }
+        #expect(opened == 5)
+    }
+
+    @Test func aLaunchThatIsAlreadySeenIsNotCountedTwice() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(1000))
+        policy.attempted(now: at(1003))
+        policy.update(running: [8: at(1003)], now: at(1004))
+        policy.saidGoodbye(8)
+        policy.opened(8, now: at(1005))
+        policy.update(running: [:], now: at(1006))
+        #expect(policy.nextAttempt == nil)
     }
 }

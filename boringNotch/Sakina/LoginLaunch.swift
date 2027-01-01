@@ -1,19 +1,18 @@
-import Defaults
 import LaunchAtLogin
 import os
 import ReopenKit
+import ServiceManagement
 import SwiftUI
-
-extension Defaults.Keys {
-    static let registeredReopenerBuild = Key<String?>("registeredReopenerBuild")
-}
 
 @MainActor
 final class LoginLaunch: ObservableObject {
     static let shared = LoginLaunch()
 
+    @Published private(set) var canReopen = true
+
     private let log = Logger(subsystem: "Sakina", category: "LoginLaunch")
     private var work: Task<Void, Never>?
+    private var nextTry: Task<Void, any Error>?
 
     private init() {}
 
@@ -29,23 +28,34 @@ final class LoginLaunch: ObservableObject {
     func updateHelper() {
         #if !DEBUG
         guard let identifier = Bundle.main.bundleIdentifier,
-              let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
-              (try? Bundle.main.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly != true
-        else { return }
+              let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String else { return }
         let installer = HelperInstaller(appIdentifier: identifier, build: build)
         let previous = work
-        work = Task { [log] in
+        nextTry?.cancel()
+        work = Task {
             await previous?.value
-            do {
-                Defaults[.registeredReopenerBuild] = try await installer.update(
-                    isOn: LaunchAtLogin.isEnabled, registered: Defaults[.registeredReopenerBuild]
-                )
-            } catch {
-                Defaults[.registeredReopenerBuild] = nil
-                log.error("The helper was not changed: \(error.localizedDescription, privacy: .public)")
-            }
+            await update(installer)
         }
         #endif
+    }
+
+    private func update(_ installer: HelperInstaller) async {
+        let isOn = isOn
+        guard !isOn || !isOnReadOnlyDisk else { return }
+        do {
+            canReopen = try await installer.update(isOn: isOn) != .refused
+        } catch {
+            canReopen = false
+            log.error("The helper was not changed: \(error.localizedDescription, privacy: .public)")
+            nextTry = Task {
+                try await Task.sleep(for: .seconds(600))
+                updateHelper()
+            }
+        }
+    }
+
+    private var isOnReadOnlyDisk: Bool {
+        (try? Bundle.main.bundleURL.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true
     }
 }
 
@@ -56,6 +66,15 @@ struct LoginLaunchToggle: View {
         Toggle(isOn: $launch.isOn) {
             Text("Launch at login")
             Text("Sakina also opens again if it closes unexpectedly, for example when macOS frees disk space.")
+        }
+        .onAppear { launch.updateHelper() }
+        if launch.isOn, !launch.canReopen {
+            LabeledContent {
+                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+            } label: {
+                Text("Sakina can't open again by itself now")
+                Text("Check that Sakina is allowed to run in the background.")
+            }
         }
     }
 }

@@ -50,14 +50,31 @@ public struct ReopenPolicy: Sendable {
 
     public mutating func sessionIsEnding(now: Date) {
         sessionEnd = now
+        guard var pending = record.pending else { return }
+        pending.next = notDuringLogOut(pending.next)
+        record.pending = pending
+    }
+
+    public mutating func opened(_ process: Int32, now: Date) {
+        guard record.pending != nil else { return }
+        record.pending = nil
+        record.watched[process] = now
+    }
+
+    public mutating func helperIsStopping() {
+        record.watched = [:]
+        record.leaving = []
         record.pending = nil
     }
 
+    private func notDuringLogOut(_ date: Date) -> Date {
+        sessionEnd.map { max(date, $0 + Self.logOutTime) } ?? date
+    }
+
     private mutating func plan(after process: Int32, startedAt start: Date, now: Date) {
-        if let sessionEnd, now.timeIntervalSince(sessionEnd) < Self.logOutTime { return }
         if now.timeIntervalSince(start) >= Self.steadyRun { record.reopenings = 0 }
         guard record.reopenings < Self.waits.count else { return }
-        record.pending = .init(process: process, since: now, next: now + Self.waits[record.reopenings])
+        record.pending = .init(process: process, since: now, next: notDuringLogOut(now + Self.waits[record.reopenings]))
         record.reopenings += 1
     }
 }
