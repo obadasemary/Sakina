@@ -7,6 +7,11 @@ struct WholeLinesTests {
         #expect(WholeLines.fitting(height, lineHeight: 30) == lines)
     }
 
+    @Test(arguments: [(0, 0), (14, 0), (16, 30), (65, 60), (118, 120), (140, 120), (-8, 0)])
+    func settlesOnTheNearestLineInsideTheText(offset: Double, settled: Double) {
+        #expect(WholeLines.settled(offset, lineHeight: 30, end: 120) == settled)
+    }
+
     @Test(arguments: [(3, 1), (4, 2), (12, 2), (30, 2), (48, 3)])
     func theRecitedLineIsAlwaysShown(count: Int, visible: Int) {
         let lines = WholeLines(count: count, visible: visible)

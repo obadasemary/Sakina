@@ -100,6 +100,7 @@ private struct VerseText: View {
     let takeStart: TimeInterval
     let onScrollAreaHover: (Bool) -> Void
 
+    @Environment(\.isColumn) private var isColumn
     @Environment(\.isNarrowPage) private var isNarrow
     @State private var scroller = VerseScroller()
     @State private var isScrollable = false
@@ -116,14 +117,16 @@ private struct VerseText: View {
                             .padding(.vertical, lineSpacing / 2)
                     }
                     ScrollArea(
-                        scrollsByDragging: true, fadesTop: !scrollsByLine && !showsWholeLines, fadesBottom: false,
+                        scrollsByDragging: true, fadesTop: !scrollsByLine && !isColumn, fadesBottom: isNarrow && scrollsByLine,
                         onOverflowChange: { isScrollable = $0 }
                     ) {
                         verse(size: scrollingSize, lineSpacing: Self.scrollingLineSpacing)
                             .padding(.horizontal, alignment == .center ? Self.indicatorWidth : 0)
                             .padding(.top, showsWholeLines ? Self.wholeLineEdge : Self.edge)
                             .padding(.bottom, Self.edge)
-                            .background(VerseScroller.Anchor(scroller: scroller))
+                            .background(VerseScroller.Anchor(
+                                scroller: scroller, wholeLineHeight: showsWholeLines ? lineHeight : nil
+                            ))
                     }
                     .scrollIndicators(alignment == .center ? .automatic : .hidden)
                     .modifier(WholeLinesArea(lineHeight: showsWholeLines ? lineHeight : nil))
@@ -134,8 +137,12 @@ private struct VerseText: View {
             .onReceive(NotificationCenter.default.publisher(for: NSScrollView.didLiveScrollNotification)) {
                 scroller.scrolledByHand($0.object as? NSScrollView)
             }
+            .onReceive(NotificationCenter.default.publisher(for: NSScrollView.didEndLiveScrollNotification)) {
+                scroller.stoppedScrolling($0.object as? NSScrollView)
+            }
             .onReceive(NotificationCenter.default.publisher(for: .scrollAreaDragged)) {
                 scroller.scrolledByHand($0.object as? NSScrollView)
+                scroller.stoppedScrolling($0.object as? NSScrollView)
             }
             .task(id: Follow(
                 isPlaying: isPlaying, isScrollable: isScrollable, rate: rate, jump: jump, takeStart: takeStart
@@ -146,7 +153,7 @@ private struct VerseText: View {
 
     private var scrollingSize: CGFloat { size - 2 }
 
-    private var showsWholeLines: Bool { isNarrow && !scrollsByLine }
+    private var showsWholeLines: Bool { isColumn && !scrollsByLine }
 
     private var lineHeight: CGFloat {
         NSLayoutManager().defaultLineHeight(for: .dhikr(size: scrollingSize)) + Self.scrollingLineSpacing
@@ -178,7 +185,7 @@ private struct VerseText: View {
                 : scroller.follow(progress, by: step)
             guard let next = change, isPlaying else { return }
             let wait = (timeline.time(ofProgress: next, at: now) - now) / rate
-            try? await Task.sleep(for: .seconds(max(wait, 1 / 60)))
+            try? await Task.sleep(for: .seconds(min(max(wait, 1 / 60), showsWholeLines ? 1 : .infinity)))
         }
     }
 }
@@ -207,7 +214,7 @@ private struct WholeLinesLayout: Layout {
         let height = min(CGFloat(lines) * lineHeight, bounds.height)
         for subview in subviews {
             subview.place(
-                at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                at: CGPoint(x: bounds.minX, y: bounds.minY + ((bounds.height - height) / 2).rounded()),
                 proposal: ProposedViewSize(width: bounds.width, height: height)
             )
         }
@@ -218,6 +225,7 @@ private struct WholeLinesLayout: Layout {
 private final class VerseScroller {
     struct Anchor: NSViewRepresentable {
         let scroller: VerseScroller
+        let wholeLineHeight: CGFloat?
 
         func makeCoordinator() -> WheelMonitor { WheelMonitor() }
 
@@ -230,6 +238,7 @@ private final class VerseScroller {
 
         func updateNSView(_ nsView: NSView, context: Context) {
             scroller.anchor = nsView
+            scroller.wholeLineHeight = wholeLineHeight
         }
 
         static func dismantleNSView(_ nsView: NSView, coordinator: WheelMonitor) {
@@ -257,11 +266,14 @@ private final class VerseScroller {
 
     private static let arrival = 0.9
     private static let wheelReach: TimeInterval = 1
+    private static let settlingDelay = Duration.milliseconds(300)
 
     private weak var anchor: NSView?
     private var lastWheel: TimeInterval?
     private var lastWrite: (offset: CGFloat, time: TimeInterval)?
     private var isMovedByHand = false
+    private var wholeLineHeight: CGFloat?
+    private var settling: Task<Void, Never>?
 
     private func attach(to view: NSView) {
         anchor = view
@@ -275,7 +287,39 @@ private final class VerseScroller {
     }
 
     func scrolledByHand(_ scrollView: NSScrollView?) {
-        if let scrollView, scrollView === anchor?.enclosingScrollView { isMovedByHand = true }
+        guard let scrollView, scrollView === anchor?.enclosingScrollView else { return }
+        isMovedByHand = true
+        settling?.cancel()
+    }
+
+    func stoppedScrolling(_ scrollView: NSScrollView?) {
+        if let scrollView, scrollView === anchor?.enclosingScrollView { settleOnALine() }
+    }
+
+    private func settleOnALine() {
+        settling?.cancel()
+        guard wholeLineHeight != nil else { return }
+        settling = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(for: Self.settlingDelay)
+            } while !Task.isCancelled && NSEvent.pressedMouseButtons & 1 != 0
+            if !Task.isCancelled { self?.settle() }
+        }
+    }
+
+    private func settle() {
+        guard let wholeLineHeight, let scrollView = anchor?.enclosingScrollView,
+              let document = scrollView.documentView else { return }
+        let clip = scrollView.contentView
+        let end = document.frame.height - clip.bounds.height
+        if wheelMoved(clip, end: end) { isMovedByHand = true }
+        let offset = WholeLines.settled(clip.bounds.minY, lineHeight: wholeLineHeight, end: end)
+        guard isMovedByHand, abs(offset - clip.bounds.minY) > 0.1 else { return }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = NotchMotion.isReduced ? 0 : 0.15
+            clip.animator().setBoundsOrigin(NSPoint(x: clip.bounds.minX, y: offset))
+            scrollView.reflectScrolledClipView(clip)
+        }
     }
 
     private func wheelTurned(_ event: NSEvent) {
@@ -283,6 +327,7 @@ private final class VerseScroller {
               event.scrollingDeltaY != 0,
               scrollView.bounds.contains(scrollView.convert(event.locationInWindow, from: nil)) else { return }
         lastWheel = ProcessInfo.processInfo.systemUptime
+        if event.phase.isEmpty, event.momentumPhase.isEmpty { settleOnALine() }
     }
 
     private func wheelMoved(_ clip: NSClipView, end: CGFloat) -> Bool {

@@ -14,6 +14,10 @@ public struct WholeLines: Equatable, Sendable {
         return max(Int((height / lineHeight + 0.01).rounded(.down)), 1)
     }
 
+    public static func settled(_ offset: Double, lineHeight: Double, end: Double) -> Double {
+        min(max((offset / lineHeight).rounded() * lineHeight, 0), max(end, 0))
+    }
+
     public func first(at progress: Double) -> Int {
         let first = Int((progress * Double(count) - lead).rounded(.down))
         return min(max(first, 0), count - visible)
