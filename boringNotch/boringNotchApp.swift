@@ -9,6 +9,7 @@ import AVFoundation
 import Combine
 import Defaults
 import KeyboardShortcuts
+import ReopenKit
 import SakinaKit
 import Sparkle
 import SwiftUI
@@ -82,6 +83,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let identifier = Bundle.main.bundleIdentifier { Goodbye(appIdentifier: identifier).send() }
         NotificationCenter.default.removeObserver(self)
         MusicManager.shared.destroy()
         AirDropSent.shared.endAll()
@@ -263,6 +265,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        LoginLaunch.shared.updateHelper()
 
         NotificationCenter.default.addObserver(
             self,

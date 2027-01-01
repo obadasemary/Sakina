@@ -8734,6 +8734,22 @@
         }
       }
     },
+    "Sakina also opens again if it closes unexpectedly, for example when macOS frees disk space." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُفتح سكينة من جديد أيضًا إذا أُغلقت فجأة، مثلًا عندما يوفّر macOS مساحة على القرص."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakina also opens again if it closes unexpectedly, for example when macOS frees disk space."
+          }
+        }
+      }
+    },
     "Sakina kept the damaged file and started a new one. Nothing was deleted." : {
       "localizations" : {
         "ar" : {

@@ -6,7 +6,6 @@
 //
 
 
-import LaunchAtLogin
 import SwiftUI
 
 struct OnboardingFinishView: View {
@@ -40,6 +39,10 @@ struct OnboardingFinishView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Launch at login")
                     Text("The adhan plays only while Sakina is open and your Mac is awake.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Sakina also opens again if it closes unexpectedly, for example when macOS frees disk space.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -79,8 +82,8 @@ struct OnboardingFinishView: View {
     }
 
     private func applyLaunchAtLogin() {
-        guard LaunchAtLogin.isEnabled != launchesAtLogin else { return }
-        LaunchAtLogin.isEnabled = launchesAtLogin
+        guard LoginLaunch.shared.isOn != launchesAtLogin else { return }
+        LoginLaunch.shared.isOn = launchesAtLogin
     }
 }
 

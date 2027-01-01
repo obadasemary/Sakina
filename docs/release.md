@@ -71,6 +71,13 @@ The workflow signs the feed with `generate_appcast` from the Sparkle release tha
 4. Put the SHA-256 of the `.tar.xz` in `scripts/release/sparkle.sha256`. Until then the release script tests fail.
 5. Run a trial build and update to it from an installed copy. The installer that runs is the one in the old copy, so also update once from the new version.
 
+## The helper that opens Sakina again
+
+`Contents/Helpers/SakinaReopener` opens Sakina again when it ends without saying goodbye. `Contents/Library/LaunchAgents` holds the file that tells macOS to run it. Xcode signs it with the app, and the app registers it when "Launch at login" is on. Debug builds never register it.
+
+- `verify.sh` stops the run when the helper or its file is missing, when the file points to something else, or when the helper has any entitlement besides the sandbox.
+- To close Sakina in a test, choose Quit. The helper opens it again after `kill` or Force Quit.
+
 ## The Focus setting
 
 "During a macOS Focus" is in releases from 0.1.7. The adhan plays unless the user chooses "Show it without sound", and only that choice needs the Focus permission. macOS tells an app about Focus only when the app is signed with the Communication Notifications entitlement and carries a provisioning profile for it. Sakina shows the setting only when its own signature has that entitlement, so a build without it never shows the setting and always plays the adhan.

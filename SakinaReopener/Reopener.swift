@@ -1,0 +1,100 @@
+import AppKit
+import ReopenKit
+
+@MainActor
+final class Reopener {
+    private static let suffix = ".reopener"
+
+    private let app: URL
+    private let appIdentifier: String
+    private let build: String
+    private let store: URL
+    private let goodbye: Goodbye
+    private var policy: ReopenPolicy
+    private var saved: ReopenRecord?
+    private var timer: Timer?
+    private var changes: NSKeyValueObservation?
+    private var notices: [any NSObjectProtocol] = []
+
+    init?(helper: Bundle) {
+        guard let executable = helper.executableURL, let own = helper.bundleIdentifier, own.hasSuffix(Self.suffix)
+        else { return nil }
+        let identifier = String(own.dropLast(Self.suffix.count))
+        app = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        guard app.pathExtension == "app" else { return nil }
+        appIdentifier = identifier
+        build = helper.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        store = .applicationSupportDirectory.appending(path: "Reopen.json")
+        goodbye = Goodbye(appIdentifier: identifier)
+        saved = (try? Data(contentsOf: store)).flatMap { try? JSONDecoder().decode(ReopenRecord.self, from: $0) }
+        policy = ReopenPolicy(
+            saved: saved, session: LoginSession.identifier ?? UUID().uuidString,
+            running: Self.running(identifier), now: .now
+        )
+    }
+
+    func start() {
+        notices.append(goodbye.onReceive { [weak self] process in
+            MainActor.assumeIsolated { self?.change { $0.saidGoodbye(process) } }
+        })
+        notices.append(NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.change { $0.sessionIsEnding(now: .now) } }
+        })
+        changes = NSWorkspace.shared.observe(\.runningApplications, options: .initial) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.look() }
+        }
+        HelperHello(appIdentifier: appIdentifier).send(build: build)
+    }
+
+    private static func running(_ identifier: String) -> [Int32: Date] {
+        let copies = NSRunningApplication.runningApplications(withBundleIdentifier: identifier).filter { !$0.isTerminated }
+        return Dictionary(copies.map { ($0.processIdentifier, $0.launchDate ?? .now) }) { first, _ in first }
+    }
+
+    private func look() {
+        let running = Self.running(appIdentifier)
+        change { $0.update(running: running, now: .now) }
+    }
+
+    private func change(_ action: (inout ReopenPolicy) -> Void) {
+        action(&policy)
+        save()
+        timer?.invalidate()
+        timer = policy.nextAttempt.map { date in
+            let timer = Timer(fire: date, interval: 0, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated { self?.attempt() }
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            return timer
+        }
+    }
+
+    private func attempt() {
+        look()
+        guard policy.nextAttempt != nil else { return }
+        change { $0.attempted(now: .now) }
+        guard Self.running(appIdentifier).isEmpty else { return }
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        configuration.addsToRecentItems = false
+        configuration.promptsUserIfNeeded = false
+        NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, error in
+            if let error { NSLog("Sakina was not opened again: \(error.localizedDescription)") }
+        }
+    }
+
+    private func save() {
+        guard policy.record != saved else { return }
+        do {
+            try FileManager.default.createDirectory(
+                at: store.deletingLastPathComponent(), withIntermediateDirectories: true
+            )
+            try JSONEncoder().encode(policy.record).write(to: store, options: .atomic)
+            saved = policy.record
+        } catch {
+            NSLog("The helper could not save: \(error.localizedDescription)")
+        }
+    }
+}

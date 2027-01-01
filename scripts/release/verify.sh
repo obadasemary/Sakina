@@ -41,6 +41,12 @@ touch "$WORK/certificate0"
 python3 "$SCRIPTS/provisioning.py" check \
   "$APP" "$WORK/entitlements.plist" "$WORK/certificate0" "$TEAM_ID" "$ADHAN_FOCUS" || FAILED=1
 
+REOPENER="$APP/Contents/Helpers/SakinaReopener"
+codesign -d --entitlements - --xml "$REOPENER" > "$WORK/reopener.plist" 2>/dev/null || true
+REOPENER_ID="$(codesign -dv "$REOPENER" 2>&1 | sed -n 's/^Identifier=//p' || true)"
+python3 "$SCRIPTS/reopener.py" \
+  "$APP" io.github.obadasemary.sakina "$WORK/reopener.plist" "$REOPENER_ID" || FAILED=1
+
 COUNT=0
 while IFS= read -r -d '' FILE; do
   [[ "$(file -b "$FILE")" == *Mach-O* ]] || continue

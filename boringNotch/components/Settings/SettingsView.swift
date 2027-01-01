@@ -9,7 +9,6 @@ import AVFoundation
 import Defaults
 import EventKit
 import KeyboardShortcuts
-import LaunchAtLogin
 import SakinaKit
 import Sparkle
 import SwiftUI
@@ -201,9 +200,7 @@ struct GeneralSettings: View {
                     Text("Show menu bar icon")
                 }
                 .tint(.effectiveAccent)
-                LaunchAtLogin.Toggle {
-                    Text("Launch at login")
-                }
+                LoginLaunchToggle()
                 Defaults.Toggle(key: .showOnAllDisplays) {
                     Text("Show on all displays")
                 }

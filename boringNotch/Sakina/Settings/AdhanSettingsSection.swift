@@ -1,5 +1,4 @@
 import Defaults
-import LaunchAtLogin
 import SakinaKit
 import SwiftUI
 
@@ -45,9 +44,7 @@ struct AdhanSettingsSection: View {
             LabeledContent("Adhan for other prayers") {
                 AdhanTestButton(recording: AdhanRecording(voice: voice, prayer: .dhuhr))
             }
-            LaunchAtLogin.Toggle {
-                Text("Launch at login")
-            }
+            LoginLaunchToggle()
         } header: {
             Text("Adhan")
         } footer: {

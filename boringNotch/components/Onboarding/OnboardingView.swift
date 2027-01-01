@@ -8,7 +8,6 @@
 import SwiftUI
 import AVFoundation
 import Defaults
-import LaunchAtLogin
 
 enum OnboardingStep {
     case welcome
@@ -155,7 +154,7 @@ struct OnboardingView: View {
 
             case .finished:
                 OnboardingFinishView(
-                    launchesAtLogin: isFirstLaunch || LaunchAtLogin.isEnabled,
+                    launchesAtLogin: isFirstLaunch || LoginLaunch.shared.isOn,
                     onFinish: onFinish,
                     onOpenSettings: onOpenSettings
                 )
