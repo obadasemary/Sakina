@@ -173,6 +173,7 @@ private struct VerseText: View {
     private func follow() async {
         guard isScrollable else { return }
         let line = lineHeight
+        let waits = showsWholeLines ? 0.1...1 : 1 / 60...TimeInterval.infinity
         while !Task.isCancelled {
             for _ in 0..<20 where !scroller.isReady {
                 try? await Task.sleep(for: .milliseconds(50))
@@ -185,7 +186,7 @@ private struct VerseText: View {
                 : scroller.follow(progress, by: step)
             guard let next = change, isPlaying else { return }
             let wait = (timeline.time(ofProgress: next, at: now) - now) / rate
-            try? await Task.sleep(for: .seconds(min(max(wait, 1 / 60), showsWholeLines ? 1 : .infinity)))
+            try? await Task.sleep(for: .seconds(min(max(wait, waits.lowerBound), waits.upperBound)))
         }
     }
 }
@@ -354,7 +355,7 @@ private final class VerseScroller {
         let first = lines.first(at: progress)
         let next = lines.nextChange(after: first)
         scroll(scrollView, to: next == nil ? end : CGFloat(first) * lineHeight)
-        return next
+        return next ?? 1
     }
 
     func follow(_ progress: Double, by line: CGFloat?) -> Double? {
