@@ -75,6 +75,7 @@ final class AVPlayerEngine: QuranAudioEngine {
     func pause() {
         stopWanting()
         player?.pause()
+        SakinaLeftovers.files.removeMedia()
     }
 
     func resume() {
@@ -95,6 +96,7 @@ final class AVPlayerEngine: QuranAudioEngine {
         player?.pause()
         player?.replaceCurrentItem(with: nil)
         player = nil
+        SakinaLeftovers.files.removeMedia()
     }
 
     func seek(to place: TimeInterval) {
@@ -154,6 +156,7 @@ final class AVPlayerEngine: QuranAudioEngine {
         case .playing:
             stopWaiting()
             pauseTask?.cancel()
+            SakinaLeftovers.files.removeMedia()
             onStarted?()
         case .waitingToPlayAtSpecifiedRate:
             limitWaiting()

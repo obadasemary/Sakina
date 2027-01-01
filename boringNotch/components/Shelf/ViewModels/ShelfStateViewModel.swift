@@ -24,7 +24,14 @@ final class ShelfStateViewModel: ObservableObject {
     private var updateTask: Task<Void, Never>?
 
     private init() {
-        items = ShelfPersistenceService.shared.load()
+        let saved = ShelfPersistenceService.shared.load()
+        items = saved.map(ShelfFiles.moved)
+        if items != saved { ShelfPersistenceService.shared.save(items) }
+        let temporary = items.filter(\.isTemporary)
+        let used = temporary.compactMap(ShelfFiles.temporaryFile)
+        if ShelfPersistenceService.shared.isWhole, used.count == temporary.count {
+            SakinaLeftovers.files.removeShelfScratch(except: used)
+        }
     }
 
 
