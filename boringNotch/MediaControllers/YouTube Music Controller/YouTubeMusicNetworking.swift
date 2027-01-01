@@ -17,7 +17,7 @@ final class YouTubeMusicHTTPClient: ObservableObject {
     init(baseURL: String) {
         self.baseURL = baseURL
         
-        let config = URLSessionConfiguration.default
+        let config = URLSessionConfiguration.ephemeral
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
         config.timeoutIntervalForRequest = 5

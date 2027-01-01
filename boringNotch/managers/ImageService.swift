@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import Defaults
+import SakinaKit
 
 public protocol ImageServiceProtocol {
     func fetchImageData(from url: URL) async throws -> Data
@@ -18,25 +18,12 @@ public final class ImageService: ImageServiceProtocol {
     private let session: URLSession
 
     private init() {
-        let config = URLSessionConfiguration.default
-        let cache = URLCache(memoryCapacity: 50 * 1024 * 1024, // 50MB
-                             diskCapacity: 100 * 1024 * 1024, // 100MB
-                             diskPath: "artwork_cache")
-        config.urlCache = cache
+        let config = URLSessionConfiguration.ephemeral
+        config.urlCache = .memoryOnly(capacity: 50 * 1024 * 1024)
         config.timeoutIntervalForRequest = 15
         config.timeoutIntervalForResource = 30
         config.httpShouldSetCookies = false
         self.session = URLSession(configuration: config)
-
-        performLegacyCacheCleanupIfNeeded()
-    }
-
-    private func performLegacyCacheCleanupIfNeeded() {
-
-        if !Defaults[.didClearLegacyURLCacheV1] {
-            URLCache.shared.removeAllCachedResponses()
-            Defaults[.didClearLegacyURLCacheV1] = true
-        }
     }
 
     public func fetchImageData(from url: URL) async throws -> Data {

@@ -596,8 +596,7 @@ final class ShelfItemViewModel: ObservableObject {
                         if let zipTempURL = try await fileURLs.accessSecurityScopedResources(accessor: { urls in
                             await TemporaryFileStorageService.shared.createZip(from: urls)
                         }) {
-                            if let bookmark = try? Bookmark(url: zipTempURL) {
-                                let newItem = ShelfItem(kind: .file(bookmark: bookmark.data), isTemporary: true)
+                            if let newItem = ShelfFiles.item(for: zipTempURL) {
                                 ShelfStateViewModel.shared.add([newItem])
                             } else {
                                 // Fallback: reveal the temporary file in Finder
@@ -834,11 +833,7 @@ final class ShelfItemViewModel: ObservableObject {
                     
                     if let resultURL = resultURL {
                         // Create bookmark and add to shelf as temporary item
-                        if let bookmark = try? Bookmark(url: resultURL) {
-                            let newItem = ShelfItem(
-                                kind: .file(bookmark: bookmark.data),
-                                isTemporary: true
-                            )
+                        if let newItem = ShelfFiles.item(for: resultURL) {
                             ShelfStateViewModel.shared.add([newItem])
                         }
                     }
@@ -864,11 +859,7 @@ final class ShelfItemViewModel: ObservableObject {
                     
                     if let resultURL = resultURL {
                         // Create bookmark and add to shelf as temporary item
-                        if let bookmark = try? Bookmark(url: resultURL) {
-                            let newItem = ShelfItem(
-                                kind: .file(bookmark: bookmark.data),
-                                isTemporary: true
-                            )
+                        if let newItem = ShelfFiles.item(for: resultURL) {
                             ShelfStateViewModel.shared.add([newItem])
                         }
                     }
@@ -1086,11 +1077,7 @@ final class ShelfItemViewModel: ObservableObject {
                         
                         if let resultURL = resultURL {
                             // Create bookmark and add to shelf as temporary item
-                            if let bookmark = try? Bookmark(url: resultURL) {
-                                let newItem = ShelfItem(
-                                    kind: .file(bookmark: bookmark.data),
-                                    isTemporary: true
-                                )
+                            if let newItem = ShelfFiles.item(for: resultURL) {
                                 ShelfStateViewModel.shared.add([newItem])
                             }
                         }
