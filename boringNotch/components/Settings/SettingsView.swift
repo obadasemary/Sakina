@@ -661,6 +661,9 @@ struct Media: View {
                     ForEach(availableMediaControllers) { controller in
                         Text(controller.rawValue).tag(controller)
                     }
+                    if !isSourceAvailable {
+                        Text("\(mediaController.rawValue) (unavailable)").tag(mediaController)
+                    }
                 }
                 .onChange(of: mediaController) { _, _ in
                     NotificationCenter.default.post(
@@ -671,7 +674,11 @@ struct Media: View {
             } header: {
                 Text("Media Source")
             } footer: {
-                if MusicManager.shared.isNowPlayingDeprecated {
+                if !isSourceAvailable {
+                    Text("\(mediaController.rawValue) is not available on this version of macOS. Sakina uses Apple Music until you choose another source.")
+                        .foregroundStyle(.secondary)
+                        .font(.caption)
+                } else if MusicManager.shared.isNowPlayingDeprecated {
                     HStack {
                         Text("YouTube Music requires this third-party app to be installed: ")
                             .foregroundStyle(.secondary)
@@ -742,6 +749,10 @@ struct Media: View {
         }
         .accentColor(.effectiveAccent)
         .navigationTitle("Media")
+    }
+
+    private var isSourceAvailable: Bool {
+        availableMediaControllers.contains(mediaController)
     }
 
     // Only show controller options that are available on this macOS version

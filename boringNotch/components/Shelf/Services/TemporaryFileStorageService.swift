@@ -30,30 +30,7 @@ class TemporaryFileStorageService {
     }
     
     func removeTemporaryFileIfNeeded(at url: URL) {
-        let tempDirectory = URL(fileURLWithPath: NSTemporaryDirectory())
-
-        guard url.path.hasPrefix(tempDirectory.path) else {
-            print("Attempted to remove temporary file outside temp directory: \(url.path)")
-            return
-        }
-
-        let folderURL = url.deletingLastPathComponent()
-
-        do {
-            try FileManager.default.removeItem(at: url)
-            print("Deleted file: \(url.path)")
-
-            let contents = try FileManager.default.contentsOfDirectory(atPath: folderURL.path)
-            if contents.isEmpty {
-                try FileManager.default.removeItem(at: folderURL)
-                print("Folder was empty, deleted folder: \(folderURL.path)")
-            } else {
-                print("Folder not deleted — it still contains \(contents.count) item(s).")
-            }
-
-        } catch {
-            print("Error: \(error.localizedDescription)")
-        }
+        ShelfFiles.storage.remove(url)
     }
     
     // MARK: - Private Implementation

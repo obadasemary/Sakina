@@ -23,6 +23,7 @@ struct DynamicNotchApp: App {
     let updaterController: SPUStandardUpdaterController
 
     init() {
+        SakinaLeftovers.prepare()
         InterfaceDirection.follow(language: CityCatalog.language)
         PowerAlerts.moveOldSwitch()
         ShortcutRecorderText.repair()

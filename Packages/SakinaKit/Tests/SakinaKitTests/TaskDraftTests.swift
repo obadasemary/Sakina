@@ -26,6 +26,11 @@ struct TaskDraftTests {
         #expect(draft.startMinute == 0)
     }
 
+    @Test(arguments: [(690, 15, 705), (1430, 15, 5), (5, -15, 1430), (0, -15, 1425), (1425, 15, 0)])
+    func steppingATimeStaysInsideTheDay(minute: Int, step: Int, moved: Int) {
+        #expect(PlannedTask.minute(minute, movedBy: step) == moved)
+    }
+
     @Test func anEarlierEndMeansTheNextDay() throws {
         let cairo = try calendar(in: "Africa/Cairo")
         var draft = TaskDraft(task(at: 23 * 60))

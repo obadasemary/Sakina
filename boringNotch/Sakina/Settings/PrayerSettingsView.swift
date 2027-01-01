@@ -71,7 +71,7 @@ struct PrayerSettingsView: View {
     private var calculationSection: some View {
         Section {
             Picker("Method", selection: $preferences.chosenPreset) {
-                Text("Automatic (\(automaticTitle))").tag(nil as PrayerMethodPreset?)
+                Text("Automatic: \(automaticTitle)").tag(nil as PrayerMethodPreset?)
                 ForEach(PrayerMethodPreset.allCases, id: \.self) { preset in
                     Text(preset.title).tag(preset as PrayerMethodPreset?)
                 }

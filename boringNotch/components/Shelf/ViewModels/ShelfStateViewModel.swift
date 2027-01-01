@@ -24,7 +24,9 @@ final class ShelfStateViewModel: ObservableObject {
     private var updateTask: Task<Void, Never>?
 
     private init() {
-        items = ShelfPersistenceService.shared.load()
+        let saved = ShelfPersistenceService.shared.load()
+        items = saved.map(ShelfFiles.moved)
+        if items != saved { ShelfPersistenceService.shared.save(items) }
     }
 
 
@@ -98,22 +100,21 @@ final class ShelfStateViewModel: ObservableObject {
     func cleanupInvalidItems() {
         Task { [weak self] in
             guard let self else { return }
-            var keep: [ShelfItem] = []
+            var invalid: Set<ShelfItem.ID> = []
             for item in self.items {
                 switch item.kind {
                 case .file(let data):
                     let bookmark = Bookmark(data: data)
-                    if await bookmark.validate() {
-                        keep.append(item)
-                    } else {
+                    if await !bookmark.validate() {
+                        invalid.insert(item.id)
                         clearThumbnail(of: item)
                         item.cleanupStoredData()
                     }
                 default:
-                    keep.append(item)
+                    break
                 }
             }
-            await MainActor.run { self.items = keep }
+            if !invalid.isEmpty { self.items.removeAll { invalid.contains($0.id) } }
         }
     }
 
