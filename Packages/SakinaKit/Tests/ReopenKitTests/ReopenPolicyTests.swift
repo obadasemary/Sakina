@@ -49,7 +49,7 @@ struct ReopenPolicyTests {
         var policy = policy(running: [7: 0])
         policy.update(running: [:], now: at(5000))
         policy.saidGoodbye(8)
-        policy.opened(8, now: at(5001))
+        policy.opened(8, forEndAt: at(5000), now: at(5001))
         policy.update(running: [:], now: at(5002))
         #expect(policy.nextAttempt == nil)
     }
@@ -211,8 +211,8 @@ struct ReopenPolicyTests {
         var opened = 0
         while let wait = wait(policy, from: now), opened < 20 {
             now += wait
-            policy.attempted(now: at(now))
-            policy.opened(Int32(100 + opened), now: at(now))
+            let end = policy.attempted(now: at(now))
+            policy.opened(Int32(100 + opened), forEndAt: end ?? start, now: at(now))
             policy.update(running: [:], now: at(now))
             opened += 1
         }
@@ -225,9 +225,33 @@ struct ReopenPolicyTests {
         policy.attempted(now: at(1003))
         policy.update(running: [8: at(1003)], now: at(1004))
         policy.update(running: [:], now: at(1005))
-        policy.opened(8, now: at(1006))
+        policy.opened(8, forEndAt: at(1000), now: at(1006))
         policy.update(running: [:], now: at(1006))
         #expect(wait(policy, from: 1005) == 60)
+    }
+
+    @Test func aLaunchReportedLateLeavesThePlanForAnotherCopyAlone() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(1000))
+        policy.attempted(now: at(1003))
+        policy.update(running: [8: at(1003)], now: at(1004))
+        policy.update(running: [:], now: at(1005))
+        policy.update(running: [9: at(1006)], now: at(1006))
+        policy.update(running: [:], now: at(1010))
+        let planned = policy.nextAttempt
+        policy.opened(8, forEndAt: at(1000), now: at(1011))
+        policy.update(running: [:], now: at(1011))
+        #expect(planned != nil)
+        #expect(policy.nextAttempt == planned)
+    }
+
+    @Test func aMacThatSleptForDaysStillOpensSakinaOnce() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(1000))
+        policy.update(running: [:], now: at(300_000))
+        #expect(policy.nextAttempt != nil)
+        policy.attempted(now: at(300_000))
+        #expect(policy.nextAttempt == nil)
     }
 
     @Test func aLaunchThatIsAlreadySeenIsNotCountedTwice() {
@@ -236,7 +260,7 @@ struct ReopenPolicyTests {
         policy.attempted(now: at(1003))
         policy.update(running: [8: at(1003)], now: at(1004))
         policy.saidGoodbye(8)
-        policy.opened(8, now: at(1005))
+        policy.opened(8, forEndAt: at(1000), now: at(1005))
         policy.update(running: [:], now: at(1006))
         #expect(policy.nextAttempt == nil)
     }

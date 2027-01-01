@@ -49,6 +49,7 @@ public struct HelperInstaller: Sendable {
     private func register() async throws -> Outcome {
         var problem: any Error = NotStarted()
         for attempt in 1...Self.tries {
+            try Task.checkCancellation()
             do {
                 if service.state() == .enabled { try await service.unregister() }
                 if try await hello.isHeard(from: identity, within: patience, after: service.register) { return .running }

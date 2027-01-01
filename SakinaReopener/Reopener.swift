@@ -100,8 +100,9 @@ final class Reopener {
 
     private func attempt() {
         look()
-        guard policy.nextAttempt != nil else { return }
-        change { $0.attempted(now: .now) }
+        var end: Date?
+        change { end = $0.attempted(now: .now) }
+        guard let end else { return }
         guard NSRunningApplication.runningApplications(withBundleIdentifier: appIdentifier).isEmpty else { return }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
@@ -111,7 +112,7 @@ final class Reopener {
             if let error { NSLog("Sakina was not opened again: \(error.localizedDescription)") }
             guard let process = opened?.processIdentifier else { return }
             DispatchQueue.main.async {
-                self?.change { $0.opened(process, now: .now) }
+                self?.change { $0.opened(process, forEndAt: end, now: .now) }
                 self?.look()
             }
         }
