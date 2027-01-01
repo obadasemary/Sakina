@@ -1,3 +1,5 @@
+import Foundation
+
 public struct HelperInstaller: Sendable {
     public enum Outcome: Sendable {
         case off, running, refused
@@ -9,21 +11,22 @@ public struct HelperInstaller: Sendable {
 
     private let service: HelperService
     private let hello: HelperHello
-    private let build: String
+    private let identity: String
     private let patience: Duration
     private let pause: Duration
 
-    public init(appIdentifier: String, build: String) {
+    public init(appIdentifier: String, build: String, app: URL) {
         self.init(
             service: HelperService(plist: "\(appIdentifier).reopener.plist"),
-            hello: HelperHello(appIdentifier: appIdentifier), build: build, patience: .seconds(10), pause: .seconds(2)
+            hello: HelperHello(appIdentifier: appIdentifier),
+            identity: HelperHello.identity(build: build, app: app), patience: .seconds(10), pause: .seconds(2)
         )
     }
 
-    init(service: HelperService, hello: HelperHello, build: String, patience: Duration, pause: Duration) {
+    init(service: HelperService, hello: HelperHello, identity: String, patience: Duration, pause: Duration) {
         self.service = service
         self.hello = hello
-        self.build = build
+        self.identity = identity
         self.patience = patience
         self.pause = pause
     }
@@ -36,7 +39,7 @@ public struct HelperInstaller: Sendable {
             try await service.unregister()
             return .off
         case .check:
-            if try await hello.isHeard(from: build, within: patience, after: hello.ask) { return .running }
+            if try await hello.isHeard(from: identity, within: patience, after: hello.ask) { return .running }
             return try await register()
         case .register:
             return try await register()
@@ -48,7 +51,7 @@ public struct HelperInstaller: Sendable {
         for attempt in 1...Self.tries {
             do {
                 if service.state() == .enabled { try await service.unregister() }
-                if try await hello.isHeard(from: build, within: patience, after: service.register) { return .running }
+                if try await hello.isHeard(from: identity, within: patience, after: service.register) { return .running }
                 problem = NotStarted()
             } catch {
                 problem = error

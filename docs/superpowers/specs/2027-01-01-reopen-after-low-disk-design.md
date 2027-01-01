@@ -23,7 +23,7 @@ It follows "Launch at login": on, the helper is registered; off, it is removed. 
 
 Sakina says goodbye. In `applicationWillTerminate` it posts a distributed notification that carries its process number. Quit, "Restart Sakina", Sparkle's installer and a log out all pass through there. A SIGKILL and a crash do not.
 
-The helper keeps the process numbers it is watching. A goodbye removes one. A process that ends while it is still watched ended without a goodbye.
+The helper keeps the process numbers it is watching. A goodbye removes one and cancels an opening that was planned. A process that ends while it is still watched ended without a goodbye.
 
 - **The goodbye can arrive after the end.** The helper waits three seconds before it opens anything, and a late goodbye cancels that.
 - **The helper can be ended in the same pass.** What it watches is saved in its own container, in Application Support, never in Caches. launchd starts the helper again (`KeepAlive`). If a saved process is no longer running, it ended without a goodbye while the helper was away.
@@ -56,7 +56,7 @@ Two different things can fail, and they are counted apart.
 
 In the tests with a small app, macOS refused to start the helper after its program had changed. The first registration after the change left it blocked ("needs LWCR update"), while `SMAppService` still said "enabled". The second registration worked. Those copies had no team signature, so macOS tied the registration to one exact program. A Developer ID signature may avoid this, but that is not proven.
 
-So Sakina does not trust the status. At every launch, and when the setting is shown, it asks the helper to answer with its build number. With no answer in 10 seconds, or an answer from another build, it registers the helper again, up to three times, also when the registration itself fails. After that it tries again every 10 minutes. While the helper is off, the setting says so and has a button that opens Login Items in System Settings.
+So Sakina does not trust the status. At every launch, and when the setting is shown, it asks the helper to answer with its build number and the place of the app it watches. With no answer in 10 seconds, or an answer for another build or another copy, it registers the helper again, up to three times, also when the registration itself fails. After that it tries again after 10 minutes and after an hour, then at the next launch or when the setting is shown. While the helper is off, the setting says so and has a button that opens Login Items in System Settings.
 
 ## Release
 

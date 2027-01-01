@@ -38,7 +38,7 @@ public struct ReopenPolicy: Sendable {
         record.watched[process] = nil
         record.leaving.insert(process)
         record.reopenings = 0
-        if record.pending?.process == process { record.pending = nil }
+        record.pending = nil
     }
 
     public mutating func attempted(now: Date) {
@@ -56,7 +56,7 @@ public struct ReopenPolicy: Sendable {
     }
 
     public mutating func opened(_ process: Int32, now: Date) {
-        guard record.pending != nil else { return }
+        guard let pending = record.pending, pending.process != process else { return }
         record.pending = nil
         record.watched[process] = now
     }

@@ -12,12 +12,16 @@ struct HelperInstallerTests {
         var removals = 0
     }
 
+    private static let app = URL(filePath: "/Applications/Example.app")
+    private static let copy = URL(filePath: "/Downloads/Example.app")
+    private static let identity = HelperHello.identity(build: "301", app: app)
+
     private let center = NotificationCenter()
     private let mac = OSAllocatedUnfairLock(initialState: Mac())
     private var hello: HelperHello { HelperHello(appIdentifier: "app", center: center) }
 
     private func installer(
-        registering: @escaping @Sendable (inout Mac) throws -> Void = { $0.running = "301"; $0.state = .enabled }
+        registering: @escaping @Sendable (inout Mac) throws -> Void = { $0.running = Self.identity; $0.state = .enabled }
     ) -> HelperInstaller {
         HelperInstaller(
             service: HelperService(
@@ -28,19 +32,19 @@ struct HelperInstallerTests {
                         try registering(&mac)
                         return mac.running
                     }
-                    if let running { hello.send(build: running) }
+                    if let running { hello.send(running) }
                 },
                 unregister: { [mac] in
                     mac.withLock { $0.state = .absent; $0.running = nil; $0.removals += 1 }
                 }
             ),
-            hello: hello, build: "301", patience: .milliseconds(100), pause: .milliseconds(1)
+            hello: hello, identity: Self.identity, patience: .milliseconds(100), pause: .milliseconds(1)
         )
     }
 
     private func answering() -> any NSObjectProtocol {
         hello.onQuestion { [mac, hello] in
-            if let running = mac.withLock(\.running) { hello.send(build: running) }
+            if let running = mac.withLock(\.running) { hello.send(running) }
         }
     }
 
@@ -54,15 +58,17 @@ struct HelperInstallerTests {
     }
 
     @Test func aHelperOfThisBuildThatAnswersIsLeftAlone() async throws {
-        already(.enabled, running: "301")
+        already(.enabled, running: Self.identity)
         let answers = answering()
         defer { center.removeObserver(answers) }
         #expect(try await installer().update(isOn: true) == .running)
         #expect(mac.withLock(\.registrations) == 0)
     }
 
-    @Test(arguments: [nil, "300"])
-    func aHelperThatIsSilentOrOldIsRegisteredAgain(running: String?) async throws {
+    @Test(arguments: [
+        nil, HelperHello.identity(build: "300", app: app), HelperHello.identity(build: "301", app: copy)
+    ])
+    func aHelperThatIsSilentOldOrForAnotherCopyIsRegisteredAgain(running: String?) async throws {
         already(.enabled, running: running)
         let answers = answering()
         defer { center.removeObserver(answers) }
@@ -74,7 +80,7 @@ struct HelperInstallerTests {
     @Test func aFailedRegistrationIsTriedAgain() async throws {
         let installer = installer { mac in
             if mac.registrations < 3 { throw CocoaError(.featureUnsupported) }
-            mac.running = "301"
+            mac.running = Self.identity
             mac.state = .enabled
         }
         #expect(try await installer.update(isOn: true) == .running)
@@ -83,7 +89,7 @@ struct HelperInstallerTests {
     @Test func aBlockedHelperIsRegisteredAgain() async throws {
         let installer = installer { mac in
             mac.state = .enabled
-            mac.running = mac.registrations == 2 ? "301" : nil
+            mac.running = mac.registrations == 2 ? Self.identity : nil
         }
         #expect(try await installer.update(isOn: true) == .running)
         #expect(mac.withLock(\.registrations) == 2)
@@ -111,7 +117,7 @@ struct HelperInstallerTests {
     }
 
     @Test func turningTheSettingOffRemovesTheHelper() async throws {
-        already(.enabled, running: "301")
+        already(.enabled, running: Self.identity)
         #expect(try await installer().update(isOn: false) == .off)
         #expect(mac.withLock(\.removals) == 1)
     }

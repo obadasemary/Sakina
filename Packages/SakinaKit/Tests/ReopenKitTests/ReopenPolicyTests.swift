@@ -45,11 +45,13 @@ struct ReopenPolicyTests {
         #expect(policy.nextAttempt == nil)
     }
 
-    @Test func aGoodbyeFromAnotherCopyDoesNotCancel() {
+    @Test func aGoodbyeFromAnotherCopyAlsoKeepsSakinaClosed() {
         var policy = policy(running: [7: 0])
         policy.update(running: [:], now: at(5000))
         policy.saidGoodbye(8)
-        #expect(policy.nextAttempt != nil)
+        policy.opened(8, now: at(5001))
+        policy.update(running: [:], now: at(5002))
+        #expect(policy.nextAttempt == nil)
     }
 
     @Test func restartingFromTheMenuOpensNothing() {
@@ -215,6 +217,17 @@ struct ReopenPolicyTests {
             opened += 1
         }
         #expect(opened == 5)
+    }
+
+    @Test func aLaunchReportedAfterItEndedIsNotCountedTwice() {
+        var policy = policy(running: [7: 0])
+        policy.update(running: [:], now: at(1000))
+        policy.attempted(now: at(1003))
+        policy.update(running: [8: at(1003)], now: at(1004))
+        policy.update(running: [:], now: at(1005))
+        policy.opened(8, now: at(1006))
+        policy.update(running: [:], now: at(1006))
+        #expect(wait(policy, from: 1005) == 60)
     }
 
     @Test func aLaunchThatIsAlreadySeenIsNotCountedTwice() {

@@ -7,7 +7,7 @@ final class Reopener {
 
     private let app: URL
     private let appIdentifier: String
-    private let build: String
+    private let identity: String
     private let store: URL
     private let goodbye: Goodbye
     private var policy: ReopenPolicy
@@ -24,7 +24,9 @@ final class Reopener {
         app = executable.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         guard app.pathExtension == "app" else { return nil }
         appIdentifier = identifier
-        build = helper.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        identity = HelperHello.identity(
+            build: helper.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "", app: app
+        )
         store = .applicationSupportDirectory.appending(path: "Reopen.json")
         goodbye = Goodbye(appIdentifier: identifier)
         saved = (try? Data(contentsOf: store)).flatMap { try? JSONDecoder().decode(ReopenRecord.self, from: $0) }
@@ -54,8 +56,8 @@ final class Reopener {
             DispatchQueue.main.async { self?.look() }
         }
         let hello = HelperHello(appIdentifier: appIdentifier)
-        notices.append(hello.onQuestion { [build] in hello.send(build: build) })
-        hello.send(build: build)
+        notices.append(hello.onQuestion { [identity] in hello.send(identity) })
+        hello.send(identity)
     }
 
     private func stopWhenAsked() {

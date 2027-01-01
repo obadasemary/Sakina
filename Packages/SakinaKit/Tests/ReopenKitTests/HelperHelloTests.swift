@@ -12,11 +12,11 @@ struct HelperHelloTests {
     }
 
     @Test func aStartIsHeard() async throws {
-        #expect(try await isHeard(from: "301") { hello.send(build: "301") })
+        #expect(try await isHeard(from: "301") { hello.send("301") })
     }
 
     @Test func aStartOfAnotherBuildDoesNotCount() async throws {
-        #expect(try await !isHeard(from: "301") { hello.send(build: "300") })
+        #expect(try await !isHeard(from: "301") { hello.send("300") })
     }
 
     @Test func silenceIsNotAStart() async throws {

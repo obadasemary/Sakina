@@ -11,8 +11,12 @@ public struct HelperHello: @unchecked Sendable {
         self.center = center
     }
 
-    public func send(build: String) {
-        post(name, object: build)
+    public static func identity(build: String, app: URL) -> String {
+        "\(build) \(app.resolvingSymlinksInPath().path)"
+    }
+
+    public func send(_ identity: String) {
+        post(name, object: identity)
     }
 
     public func onQuestion(_ action: @escaping @Sendable () -> Void) -> any NSObjectProtocol {
@@ -31,10 +35,10 @@ public struct HelperHello: @unchecked Sendable {
         }
     }
 
-    func isHeard(from build: String, within time: Duration, after action: () throws -> Void) async throws -> Bool {
+    func isHeard(from identity: String, within time: Duration, after action: () throws -> Void) async throws -> Bool {
         let (starts, heard) = AsyncStream<Void>.makeStream()
         let observer = center.addObserver(forName: name, object: nil, queue: nil) { notice in
-            if notice.object as? String == build { heard.yield() }
+            if notice.object as? String == identity { heard.yield() }
         }
         defer { center.removeObserver(observer) }
         try action()

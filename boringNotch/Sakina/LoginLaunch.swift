@@ -13,6 +13,7 @@ final class LoginLaunch: ObservableObject {
     private let log = Logger(subsystem: "Sakina", category: "LoginLaunch")
     private var work: Task<Void, Never>?
     private var nextTry: Task<Void, any Error>?
+    private var laterTries: [Duration] = [.seconds(600), .seconds(3600)]
 
     private init() {}
 
@@ -29,7 +30,7 @@ final class LoginLaunch: ObservableObject {
         #if !DEBUG
         guard let identifier = Bundle.main.bundleIdentifier,
               let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String else { return }
-        let installer = HelperInstaller(appIdentifier: identifier, build: build)
+        let installer = HelperInstaller(appIdentifier: identifier, build: build, app: Bundle.main.bundleURL)
         let previous = work
         nextTry?.cancel()
         work = Task {
@@ -41,14 +42,19 @@ final class LoginLaunch: ObservableObject {
 
     private func update(_ installer: HelperInstaller) async {
         let isOn = isOn
-        guard !isOn || !isOnReadOnlyDisk else { return }
+        guard !isOn || !isOnReadOnlyDisk else {
+            canReopen = false
+            return
+        }
         do {
             canReopen = try await installer.update(isOn: isOn) != .refused
         } catch {
             canReopen = false
             log.error("The helper was not changed: \(error.localizedDescription, privacy: .public)")
+            guard !laterTries.isEmpty else { return }
+            let wait = laterTries.removeFirst()
             nextTry = Task {
-                try await Task.sleep(for: .seconds(600))
+                try await Task.sleep(for: wait)
                 updateHelper()
             }
         }
