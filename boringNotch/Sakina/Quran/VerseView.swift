@@ -84,7 +84,8 @@ private struct VerseText: View {
 
     private static let indicatorWidth: CGFloat = 12
     private static let edge: CGFloat = 2.5
-    private static let scrollingLineSpacing: CGFloat = 4
+    private static let wholeLineEdge: CGFloat = 1.5
+    private static let scrollingLineSpacing = edge + wholeLineEdge
 
     let text: String
     let size: CGFloat
@@ -115,15 +116,17 @@ private struct VerseText: View {
                             .padding(.vertical, lineSpacing / 2)
                     }
                     ScrollArea(
-                        scrollsByDragging: true, fadesTop: !scrollsByLine, fadesBottom: isNarrow,
+                        scrollsByDragging: true, fadesTop: !scrollsByLine && !showsWholeLines, fadesBottom: false,
                         onOverflowChange: { isScrollable = $0 }
                     ) {
                         verse(size: scrollingSize, lineSpacing: Self.scrollingLineSpacing)
                             .padding(.horizontal, alignment == .center ? Self.indicatorWidth : 0)
-                            .padding(.vertical, Self.edge)
+                            .padding(.top, showsWholeLines ? Self.wholeLineEdge : Self.edge)
+                            .padding(.bottom, Self.edge)
                             .background(VerseScroller.Anchor(scroller: scroller))
                     }
                     .scrollIndicators(alignment == .center ? .automatic : .hidden)
+                    .modifier(WholeLinesArea(lineHeight: showsWholeLines ? lineHeight : nil))
                 }
                 .accessibilityHidden(true)
             }
@@ -143,6 +146,12 @@ private struct VerseText: View {
 
     private var scrollingSize: CGFloat { size - 2 }
 
+    private var showsWholeLines: Bool { isNarrow && !scrollsByLine }
+
+    private var lineHeight: CGFloat {
+        NSLayoutManager().defaultLineHeight(for: .dhikr(size: scrollingSize)) + Self.scrollingLineSpacing
+    }
+
     private func verse(size: CGFloat, lineSpacing: CGFloat) -> some View {
         Text(text)
             .font(.dhikr(size: size))
@@ -156,17 +165,51 @@ private struct VerseText: View {
 
     private func follow() async {
         guard isScrollable else { return }
-        let font = NSFont.dhikr(size: scrollingSize)
-        let line = NSLayoutManager().defaultLineHeight(for: font) + Self.scrollingLineSpacing
+        let line = lineHeight
         while !Task.isCancelled {
             for _ in 0..<20 where !scroller.isReady {
                 try? await Task.sleep(for: .milliseconds(50))
             }
             let now = place(.now)
             let step = scrollsByLine || NotchMotion.isReduced ? line : nil
-            guard let next = scroller.follow(timeline.progress(at: now), by: step), isPlaying else { return }
+            let progress = timeline.progress(at: now)
+            let change = showsWholeLines
+                ? scroller.follow(progress, lineHeight: line)
+                : scroller.follow(progress, by: step)
+            guard let next = change, isPlaying else { return }
             let wait = (timeline.time(ofProgress: next, at: now) - now) / rate
             try? await Task.sleep(for: .seconds(max(wait, 1 / 60)))
+        }
+    }
+}
+
+private struct WholeLinesArea: ViewModifier {
+    let lineHeight: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let lineHeight {
+            WholeLinesLayout(lineHeight: lineHeight) { content }
+        } else {
+            content
+        }
+    }
+}
+
+private struct WholeLinesLayout: Layout {
+    let lineHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let lines = WholeLines.fitting(bounds.height, lineHeight: lineHeight)
+        let height = min(CGFloat(lines) * lineHeight, bounds.height)
+        for subview in subviews {
+            subview.place(
+                at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                proposal: ProposedViewSize(width: bounds.width, height: height)
+            )
         }
     }
 }
@@ -248,18 +291,39 @@ private final class VerseScroller {
         return lastWheel > lastWrite.time - Self.wheelReach && abs(clip.bounds.minY - expected) > 0.1
     }
 
+    func follow(_ progress: Double, lineHeight: CGFloat) -> Double? {
+        guard let (scrollView, end) = scrollArea() else { return nil }
+        let visible = scrollView.contentView.bounds.height
+        let lines = WholeLines(
+            count: Int(((end + visible) / lineHeight).rounded()),
+            visible: WholeLines.fitting(visible, lineHeight: lineHeight)
+        )
+        let first = lines.first(at: progress)
+        let next = lines.nextChange(after: first)
+        scroll(scrollView, to: next == nil ? end : CGFloat(first) * lineHeight)
+        return next
+    }
+
     func follow(_ progress: Double, by line: CGFloat?) -> Double? {
-        guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return nil }
-        let clip = scrollView.contentView
-        let end = document.frame.height - clip.bounds.height
-        if wheelMoved(clip, end: end) { isMovedByHand = true }
-        guard !isMovedByHand, end > 0 else { return nil }
+        guard let (scrollView, end) = scrollArea() else { return nil }
         let step = line ?? 1 / (scrollView.window?.backingScaleFactor ?? 2)
         let steps = (min(progress / Self.arrival, 1) * end / step).rounded(.down)
         let hasArrived = progress >= Self.arrival
-        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: hasArrived ? end : steps * step))
+        scroll(scrollView, to: hasArrived ? end : steps * step)
+        return hasArrived ? nil : min((steps + 1) * step / end, 1) * Self.arrival
+    }
+
+    private func scrollArea() -> (view: NSScrollView, end: CGFloat)? {
+        guard let scrollView = anchor?.enclosingScrollView, let document = scrollView.documentView else { return nil }
+        let end = document.frame.height - scrollView.contentView.bounds.height
+        if wheelMoved(scrollView.contentView, end: end) { isMovedByHand = true }
+        return !isMovedByHand && end > 0 ? (scrollView, end) : nil
+    }
+
+    private func scroll(_ scrollView: NSScrollView, to offset: CGFloat) {
+        let clip = scrollView.contentView
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: offset))
         scrollView.reflectScrolledClipView(clip)
         lastWrite = (clip.bounds.minY, ProcessInfo.processInfo.systemUptime)
-        return hasArrived ? nil : min((steps + 1) * step / end, 1) * Self.arrival
     }
 }

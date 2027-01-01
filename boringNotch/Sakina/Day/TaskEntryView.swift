@@ -173,14 +173,26 @@ private struct TimeChip: View {
     var isChosen = false
     let locale: Locale
 
+    private static let step = 15
+
     var body: some View {
         HStack(spacing: 4) {
             Text(title)
             DatePicker(title, selection: $minute.time, displayedComponents: .hourAndMinute)
-                .datePickerStyle(.stepperField)
+                .datePickerStyle(.field)
                 .labelsHidden()
                 .dates(in: .civil, locale)
                 .fixedSize()
+            Stepper {
+                Text(title)
+            } onIncrement: {
+                minute = PlannedTask.minute(minute, movedBy: Self.step)
+            } onDecrement: {
+                minute = PlannedTask.minute(minute, movedBy: -Self.step)
+            }
+            .labelsHidden()
+            .controlSize(.small)
+            .accessibilityValue(minute.time.formatted(Date.FormatStyle(locale: locale, timeZone: .gmt).hour().minute()))
         }
         .chip(isChosen: isChosen)
     }

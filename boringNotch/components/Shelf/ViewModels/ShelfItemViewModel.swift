@@ -313,7 +313,7 @@ final class ShelfItemViewModel: ObservableObject {
             menu.addItem(quickLookItem)
             
             // Add Slideshow as alternate menu item (shown when Option key is held)
-            let slideshowItem = MenuAction.quickLook.menuItem
+            let slideshowItem = MenuAction.slideshow.menuItem
             slideshowItem.isAlternate = true
             slideshowItem.keyEquivalentModifierMask = [.option]
             menu.addItem(slideshowItem)
@@ -405,7 +405,7 @@ final class ShelfItemViewModel: ObservableObject {
     }
 
     private enum MenuAction: String {
-        case open, showInFinder, quickLook, share, removeBackground, convertImage, createPDF, compress, rename
+        case open, showInFinder, quickLook, slideshow, share, removeBackground, convertImage, createPDF, compress, rename
         case copy, copyPath, remove
 
         var title: String {
@@ -413,6 +413,7 @@ final class ShelfItemViewModel: ObservableObject {
             case .open: String(localized: "Open")
             case .showInFinder: String(localized: "Show in Finder")
             case .quickLook: String(localized: "Quick Look")
+            case .slideshow: String(localized: "Slideshow")
             case .share: String(localized: "Share…")
             case .removeBackground: String(localized: "Remove Background")
             case .convertImage: String(localized: "Convert Image…")
@@ -487,7 +488,7 @@ final class ShelfItemViewModel: ObservableObject {
             }
 
             switch sender.identifier.flatMap({ MenuAction(rawValue: $0.rawValue) }) {
-            case .quickLook:
+            case .quickLook, .slideshow:
                 // Handle all selected items for Quick Look, not just the clicked item
                 let selected = ShelfSelectionModel.shared.selectedItems(in: ShelfStateViewModel.shared.items)
                 let urls: [URL] = selected.compactMap { item in

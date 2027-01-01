@@ -3,6 +3,10 @@ import Foundation
 public struct PlannedTask: Identifiable, Equatable, Sendable {
     static let minutesInDay = 1440
 
+    public static func minute(_ minute: Int, movedBy step: Int) -> Int {
+        ((minute + step) % minutesInDay + minutesInDay) % minutesInDay
+    }
+
     public let id: UUID
     public var name: String
     public var day: CivilDay

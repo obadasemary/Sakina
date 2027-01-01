@@ -84,6 +84,22 @@
       },
       "shouldTranslate" : false
     },
+    "%@ (unavailable)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (غير متاح)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (unavailable)"
+          }
+        }
+      }
+    },
     "%@ cycles (%lld)" : {
       "localizations" : {
         "ar" : {
@@ -332,6 +348,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%@ is not available on this version of macOS. Sakina uses Apple Music until you choose another source." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ غير متاح في هذا الإصدار من macOS. تستخدم سكينة Apple Music حتى تختار مصدرًا آخر."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is not available on this version of macOS. Sakina uses Apple Music until you choose another source."
           }
         }
       }
@@ -2210,18 +2242,18 @@
         }
       }
     },
-    "Automatic (%@)" : {
+    "Automatic: %@" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تلقائي (%@)"
+            "value" : "تلقائي: %@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatic (%@)"
+            "value" : "Automatic: %@"
           }
         }
       }
@@ -3878,7 +3910,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ديانت (الدنمارك)"
+            "value" : "ديانت (الدانمرك)"
           }
         },
         "en" : {
@@ -5383,7 +5415,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شكل الجزيرة"
+            "value" : "شكل النوتش"
           }
         },
         "en" : {
@@ -8057,6 +8089,12 @@
             "state" : "translated",
             "value" : "معاينة سريعة"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Look"
+          }
         }
       }
     },
@@ -9369,7 +9407,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تظهر كأيقونة بهذا العرض"
+            "value" : "أيقونة فقط عند هذا العرض"
           }
         },
         "en" : {
@@ -9450,6 +9488,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skips passwords that their apps mark as private"
+          }
+        }
+      }
+    },
+    "Slideshow" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض شرائح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slideshow"
           }
         }
       }
