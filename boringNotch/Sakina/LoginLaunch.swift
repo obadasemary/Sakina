@@ -22,6 +22,7 @@ final class LoginLaunch: ObservableObject {
         set {
             objectWillChange.send()
             LaunchAtLogin.isEnabled = newValue
+            if !newValue { work?.cancel() }
             updateHelper()
         }
     }
@@ -49,6 +50,7 @@ final class LoginLaunch: ObservableObject {
         do {
             canReopen = try await installer.update(isOn: isOn) != .refused
         } catch {
+            guard !Task.isCancelled else { return }
             canReopen = false
             log.error("The helper was not changed: \(error.localizedDescription, privacy: .public)")
             guard !laterTries.isEmpty else { return }

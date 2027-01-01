@@ -42,7 +42,7 @@ A shared file in an app group was the other choice. It needs a new entitlement o
 
 Two different things can fail, and they are counted apart.
 
-- **The launch is refused.** macOS can block launches while it cleans. The helper tries after 3 seconds, then after 15 seconds, 1, 2 and 5 minutes, then every 10 minutes, for 24 hours. It never shows a dialog.
+- **The launch is refused.** macOS can block launches while it cleans. The helper tries after 3 seconds, then after 15 seconds, 1, 2 and 5 minutes, then every 10 minutes, for 24 hours. It never shows a dialog. If the Mac slept longer than that, it tries once more after waking, so that the adhan is back.
 - **Sakina opens and ends again.** An end within 10 minutes of the start counts. The waits are 3 seconds, 1, 5, 15 and 60 minutes, and after the fifth the helper stops until Sakina is opened by hand. A run of 10 minutes clears the count. Others have seen macOS end an app every 60 to 90 seconds while the disk stays low, so stopping at the second end would leave the adhan off.
 
 ## Parts

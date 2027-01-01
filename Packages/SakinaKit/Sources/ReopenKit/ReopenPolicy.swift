@@ -41,11 +41,13 @@ public struct ReopenPolicy: Sendable {
         record.pending = nil
     }
 
-    public mutating func attempted(now: Date) {
-        guard var pending = record.pending else { return }
+    @discardableResult
+    public mutating func attempted(now: Date) -> Date? {
+        guard var pending = record.pending else { return nil }
         pending.next = now + Self.retryWaits[min(pending.attempts, Self.retryWaits.count - 1)]
         pending.attempts += 1
         record.pending = pending.next.timeIntervalSince(pending.since) <= Self.longestTrying ? pending : nil
+        return pending.since
     }
 
     public mutating func sessionIsEnding(now: Date) {
@@ -55,8 +57,8 @@ public struct ReopenPolicy: Sendable {
         record.pending = pending
     }
 
-    public mutating func opened(_ process: Int32, now: Date) {
-        guard let pending = record.pending, pending.process != process else { return }
+    public mutating func opened(_ process: Int32, forEndAt end: Date, now: Date) {
+        guard record.pending?.since == end else { return }
         record.pending = nil
         record.watched[process] = now
     }

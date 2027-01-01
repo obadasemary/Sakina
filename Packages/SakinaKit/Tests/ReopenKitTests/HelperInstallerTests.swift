@@ -116,6 +116,15 @@ struct HelperInstallerTests {
         #expect(mac.withLock(\.registrations) == 1)
     }
 
+    @Test func aCancelledRegistrationStopsAtOnce() async {
+        let installer = installer { $0.state = .enabled }
+        let work = Task { try await installer.update(isOn: true) }
+        while mac.withLock(\.registrations) == 0 { await Task.yield() }
+        work.cancel()
+        await #expect(throws: CancellationError.self) { try await work.value }
+        #expect(mac.withLock(\.registrations) == 1)
+    }
+
     @Test func turningTheSettingOffRemovesTheHelper() async throws {
         already(.enabled, running: Self.identity)
         #expect(try await installer().update(isOn: false) == .off)
