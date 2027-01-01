@@ -267,12 +267,14 @@ private final class VerseScroller {
     private static let arrival = 0.9
     private static let wheelReach: TimeInterval = 1
     private static let settlingDelay = Duration.milliseconds(300)
+    private static let settlingSteps = 10
 
     private weak var anchor: NSView?
     private var lastWheel: TimeInterval?
     private var lastWrite: (offset: CGFloat, time: TimeInterval)?
     private var isMovedByHand = false
     private var wholeLineHeight: CGFloat?
+    private var isPlainWheel = false
     private var settling: Task<Void, Never>?
 
     private func attach(to view: NSView) {
@@ -290,6 +292,7 @@ private final class VerseScroller {
         guard let scrollView, scrollView === anchor?.enclosingScrollView else { return }
         isMovedByHand = true
         settling?.cancel()
+        if isPlainWheel { settleOnALine() }
     }
 
     func stoppedScrolling(_ scrollView: NSScrollView?) {
@@ -303,11 +306,11 @@ private final class VerseScroller {
             repeat {
                 try? await Task.sleep(for: Self.settlingDelay)
             } while !Task.isCancelled && NSEvent.pressedMouseButtons & 1 != 0
-            if !Task.isCancelled { self?.settle() }
+            if !Task.isCancelled { await self?.settle() }
         }
     }
 
-    private func settle() {
+    private func settle() async {
         guard let wholeLineHeight, let scrollView = anchor?.enclosingScrollView,
               let document = scrollView.documentView else { return }
         let clip = scrollView.contentView
@@ -315,10 +318,14 @@ private final class VerseScroller {
         if wheelMoved(clip, end: end) { isMovedByHand = true }
         let offset = WholeLines.settled(clip.bounds.minY, lineHeight: wholeLineHeight, end: end)
         guard isMovedByHand, abs(offset - clip.bounds.minY) > 0.1 else { return }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = NotchMotion.isReduced ? 0 : 0.15
-            clip.animator().setBoundsOrigin(NSPoint(x: clip.bounds.minX, y: offset))
+        let start = clip.bounds.minY
+        let steps = NotchMotion.isReduced ? 1 : Self.settlingSteps
+        for step in 1...steps {
+            let rest = 1 - CGFloat(step) / CGFloat(steps)
+            clip.scroll(to: NSPoint(x: clip.bounds.minX, y: offset + (start - offset) * rest * rest))
             scrollView.reflectScrolledClipView(clip)
+            try? await Task.sleep(for: .seconds(1 / 60.0))
+            if Task.isCancelled { return }
         }
     }
 
@@ -327,7 +334,8 @@ private final class VerseScroller {
               event.scrollingDeltaY != 0,
               scrollView.bounds.contains(scrollView.convert(event.locationInWindow, from: nil)) else { return }
         lastWheel = ProcessInfo.processInfo.systemUptime
-        if event.phase.isEmpty, event.momentumPhase.isEmpty { settleOnALine() }
+        isPlainWheel = event.phase.isEmpty && event.momentumPhase.isEmpty
+        if isPlainWheel { settleOnALine() }
     }
 
     private func wheelMoved(_ clip: NSClipView, end: CGFloat) -> Bool {
