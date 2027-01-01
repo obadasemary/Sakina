@@ -42,19 +42,6 @@ final class LeftoverFilesTests {
         #expect(exists(path))
     }
 
-    @Test func temporaryShelfFoldersAreRemovedUnlessAnItemUsesThem() throws {
-        let used = "tmp/\(UUID().uuidString)/used.png"
-        let unused = "tmp/\(UUID().uuidString)/unused.txt"
-        let archive = "tmp/zip_\(UUID().uuidString)/Archive.zip"
-        let usedArchive = "tmp/zip_\(UUID().uuidString)/Kept.zip"
-        let others = ["tmp/TemporaryItems/x", "tmp/zip_notes/x", "tmp/loose.txt"]
-        try ([used, unused, archive, usedArchive] + others).forEach(write)
-        leftovers.removeShelfScratch(except: [used, usedArchive].map { home.appending(path: $0) })
-        #expect(exists(used) && exists(usedArchive))
-        #expect(!exists(unused) && !exists(archive))
-        #expect(others.allSatisfy(exists))
-    }
-
     @Test func onlyThePlayersFolderGoesAfterPlayback() throws {
         try write("tmp/MediaCache/CachedMedia-MDCVJe")
         try write("Library/Caches/\(Self.app)/Cache.db")

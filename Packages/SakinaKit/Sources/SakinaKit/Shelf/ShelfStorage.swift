@@ -28,6 +28,21 @@ public struct ShelfStorage: Sendable {
         return kept
     }
 
+    public func bookmark(keeping file: URL) throws -> Data {
+        let original = try file.bookmarkData(options: .withSecurityScope)
+        guard let kept = try? keep(file), kept != file else { return original }
+        return (try? kept.bookmarkData(options: .withSecurityScope)) ?? original
+    }
+
+    public func movedBookmark(_ bookmark: Data) -> Data? {
+        var isStale = false
+        guard let file = try? URL(
+            resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutMounting, .withoutUI],
+            bookmarkDataIsStale: &isStale
+        ), isInside(file, scratch) else { return nil }
+        return try? self.bookmark(keeping: file)
+    }
+
     public func remove(_ file: URL) {
         guard owns(file) else { return }
         try? FileManager.default.removeItem(at: file)
@@ -47,7 +62,7 @@ public struct ShelfStorage: Sendable {
     }
 }
 
-extension URL {
+private extension URL {
     var realPathComponents: [String] {
         var existing = standardizedFileURL
         var missing: [String] = []

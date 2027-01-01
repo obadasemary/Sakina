@@ -29,8 +29,6 @@ final class ShelfPersistenceService {
         )
     }
 
-    var isWhole: Bool { list.isWhole }
-
     func load() -> [ShelfItem] {
         list.load()
     }

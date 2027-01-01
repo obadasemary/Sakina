@@ -70,24 +70,6 @@ final class SavedListTests {
         #expect(try Data(contentsOf: url) == Data(text.utf8))
     }
 
-    @Test func aListReadWholeIsKnownAsWhole() throws {
-        let missing = list()
-        _ = missing.load()
-        #expect(missing.isWhole)
-        try Data(#"[{"name": "a"}]"#.utf8).write(to: url)
-        let good = list()
-        #expect(!good.isWhole)
-        _ = good.load()
-        #expect(good.isWhole)
-    }
-
-    @Test func aDamagedListIsNotWhole() throws {
-        try Data(#"[{"name": "a"}, {"nom": 1}]"#.utf8).write(to: url)
-        let damaged = list()
-        #expect(damaged.load() == [Entry(name: "a")])
-        #expect(!damaged.isWhole)
-    }
-
     private func list() -> SavedList<Entry> {
         SavedList(url: url, name: "Shelf", damagedFiles: damagedFiles)
     }

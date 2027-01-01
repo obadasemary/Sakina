@@ -9,7 +9,6 @@ public final class SavedList<Item: Codable> {
     private let decoder = JSONDecoder()
     private let log = Logger(subsystem: "SakinaKit", category: "SavedList")
     private var isProtected = false
-    public private(set) var isWhole = false
 
     public init(url: URL, name: String, damagedFiles: DamagedFiles) {
         self.url = url
@@ -21,17 +20,11 @@ public final class SavedList<Item: Codable> {
     }
 
     public func load() -> [Item] {
-        guard FileManager.default.fileExists(atPath: url.path) else {
-            isWhole = true
-            return []
-        }
+        guard FileManager.default.fileExists(atPath: url.path) else { return [] }
         var items: [Item] = []
         do {
             let data = try Data(contentsOf: url)
-            if let items = try? decoder.decode([Item].self, from: data) {
-                isWhole = true
-                return items
-            }
+            if let items = try? decoder.decode([Item].self, from: data) { return items }
             items = readableItems(in: data)
             try damagedFiles.setAside([url], as: name)
             log.error("\(self.name, privacy: .public) was damaged; \(items.count) items could be read")

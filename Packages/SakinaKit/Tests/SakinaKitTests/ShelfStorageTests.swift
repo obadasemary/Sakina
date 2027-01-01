@@ -102,6 +102,46 @@ final class ShelfStorageTests {
         #expect(FileManager.default.fileExists(atPath: scratch.path))
     }
 
+    @Test func aNewFileIsBookmarkedWhereItIsKept() throws {
+        let file = try write("a.txt", in: scratch.appending(path: UUID().uuidString))
+        let kept = try resolved(storage.bookmark(keeping: file))
+        #expect(kept.path.contains("/Shelf/Files/"))
+        #expect(try String(contentsOf: kept, encoding: .utf8) == "a.txt")
+    }
+
+    @Test(arguments: [
+        "8B0A4E0E-6E8B-4E0A-9B0C-0D6D0B6F3A11", "TemporaryItems/.com.apple.Foundation.NSItemProvider.x",
+        "com.apple.SwiftUI.filePromises-1",
+    ])
+    func aSavedItemInTheTemporaryFolderIsMoved(folder: String) throws {
+        let file = try write("pic.png", in: scratch.appending(path: folder))
+        let moved = try #require(storage.movedBookmark(bookmark(of: file)))
+        try FileManager.default.removeItem(at: scratch)
+        #expect(try String(contentsOf: resolved(moved), encoding: .utf8) == "pic.png")
+        #expect(storage.movedBookmark(moved) == nil)
+    }
+
+    @Test func savedItemsElsewhereAndMissingFilesAreLeftAlone() throws {
+        let users = try write("report.pdf", in: folder.appending(path: "Documents"))
+        #expect(try storage.movedBookmark(bookmark(of: users)) == nil)
+        #expect(FileManager.default.fileExists(atPath: users.path))
+
+        let gone = try write("a.txt", in: scratch.appending(path: UUID().uuidString))
+        let saved = try bookmark(of: gone)
+        try FileManager.default.removeItem(at: gone)
+        #expect(storage.movedBookmark(saved) == nil)
+        #expect(storage.movedBookmark(Data("x".utf8)) == nil)
+    }
+
+    private func bookmark(of file: URL) throws -> Data {
+        try file.bookmarkData(options: .withSecurityScope)
+    }
+
+    private func resolved(_ bookmark: Data) throws -> URL {
+        var isStale = false
+        return try URL(resolvingBookmarkData: bookmark, options: .withSecurityScope, bookmarkDataIsStale: &isStale)
+    }
+
     private func write(_ name: String, in folder: URL, text: String? = nil) throws -> URL {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = folder.appending(path: name)

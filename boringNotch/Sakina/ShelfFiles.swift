@@ -9,23 +9,12 @@ enum ShelfFiles {
     )
 
     static func item(for file: URL) -> ShelfItem? {
-        let kept = (try? storage.keep(file)) ?? file
-        guard let bookmark = try? Bookmark(url: kept) else { return nil }
-        return ShelfItem(kind: .file(bookmark: bookmark.data), isTemporary: storage.owns(kept))
+        guard let bookmark = try? storage.bookmark(keeping: file) else { return nil }
+        return ShelfItem(kind: .file(bookmark: bookmark), isTemporary: storage.owns(file))
     }
 
     static func moved(_ item: ShelfItem) -> ShelfItem {
-        guard let file = temporaryFile(of: item), let kept = try? storage.keep(file), kept != file,
-              let bookmark = try? Bookmark(url: kept) else { return item }
-        return ShelfItem(id: item.id, kind: .file(bookmark: bookmark.data), isTemporary: true)
-    }
-
-    static func temporaryFile(of item: ShelfItem) -> URL? {
-        guard item.isTemporary, case .file(let bookmark) = item.kind else { return nil }
-        var isStale = false
-        return try? URL(
-            resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutMounting, .withoutUI],
-            bookmarkDataIsStale: &isStale
-        )
+        guard case .file(let saved) = item.kind, let bookmark = storage.movedBookmark(saved) else { return item }
+        return ShelfItem(id: item.id, kind: .file(bookmark: bookmark), isTemporary: true)
     }
 }

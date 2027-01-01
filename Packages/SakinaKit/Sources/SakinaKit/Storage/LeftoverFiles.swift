@@ -25,15 +25,6 @@ public struct LeftoverFiles: Sendable {
         remove([scratch.appending(path: "MediaCache")])
     }
 
-    public func removeShelfScratch(except used: [URL]) {
-        let usedFolders = Set(used.map { $0.deletingLastPathComponent().realPathComponents })
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: scratch.path)) ?? []
-        let folders = names
-            .filter { UUID(uuidString: $0.hasPrefix("zip_") ? String($0.dropFirst(4)) : $0) != nil }
-            .map { scratch.appending(path: $0) }
-        remove(folders.filter { !usedFolders.contains($0.realPathComponents) })
-    }
-
     private func remove(_ items: [URL]) {
         for item in items { try? FileManager.default.removeItem(at: item) }
     }
