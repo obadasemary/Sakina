@@ -2560,6 +2560,22 @@
         }
       }
     },
+    "Check that Sakina is allowed to run in the background." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأكد من السماح لسكينة بالعمل في الخلفية."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check that Sakina is allowed to run in the background."
+          }
+        }
+      }
+    },
     "Clock" : {
       "localizations" : {
         "ar" : {
@@ -7367,6 +7383,22 @@
         }
       }
     },
+    "Open Login Items" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح عناصر تسجيل الدخول"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Login Items"
+          }
+        }
+      }
+    },
     "Open Notch" : {
       "localizations" : {
         "ar" : {
@@ -8768,6 +8800,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sakina"
+          }
+        }
+      }
+    },
+    "Sakina also opens again if it closes unexpectedly, for example when macOS frees disk space." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُفتح سكينة من جديد أيضًا إذا أُغلقت فجأة، مثلًا عندما يوفّر macOS مساحة على القرص."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakina also opens again if it closes unexpectedly, for example when macOS frees disk space."
+          }
+        }
+      }
+    },
+    "Sakina can't open again by itself now" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لسكينة أن تُفتح من جديد تلقائيًا الآن"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakina can't open again by itself now"
           }
         }
       }
