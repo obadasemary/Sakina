@@ -133,7 +133,7 @@ private struct MenuGuard: ViewModifier {
 
 private struct MirrorColumn: View {
     var body: some View {
-        CameraPreviewView(webcamManager: .shared)
+        CameraPreviewView(webcamManager: .shared, fillsWidth: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Mirror")
