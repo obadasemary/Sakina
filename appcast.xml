@@ -3,6 +3,50 @@
     <channel>
         <title>Sakina</title>
         <item>
+            <title>0.1.9</title>
+            <pubDate>Sat, 02 Jan 2027 11:04:34 +0000</pubDate>
+            <sparkle:version>292</sparkle:version>
+            <sparkle:shortVersionString>0.1.9</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[If macOS closes Sakina to free disk space, Sakina now opens again by itself.
+
+Until now it stayed closed, and no adhan played until you opened it again. This works while "Launch at login" is on and macOS lets Sakina run in the background. If it cannot, Settings says so. After you choose Quit, Sakina stays closed. After Force Quit it opens again, because macOS does not tell the two apart. macOS may tell you once that Sakina added an item that runs in the background.
+
+Also new:
+
+- Shelf: Sakina moves dropped files out of the temporary folder, which macOS can empty to free disk space or after a restart.
+- Disk: Sakina keeps fewer temporary files, so macOS has less reason to close it.
+- Music: "Now Playing" no longer goes missing from the list of sources. If the source you chose is not available, Settings says so.
+- Quran: in the wide notch, long verses show whole lines and follow the recitation.
+- Tasks: the arrows beside a task's time move it by 15 minutes. You can still type any minute.
+- Arabic: the time in the new task window is no longer cut off, and a few texts are clearer.
+
+Opening again was tried on one Mac by ending Sakina by force. It has not yet been seen after a real cleanup by macOS.
+
+Requires macOS 14 or later. Radio and surahs need an internet connection.
+
+## العربية
+
+إذا أغلق macOS سكينة ليوفّر مساحة على القرص، تُفتح الآن من جديد تلقائيًا.
+
+كانت تبقى مغلقة من قبل، فلا يُرفع الأذان حتى تفتحها بنفسك. يعمل هذا ما دام «التشغيل عند تسجيل الدخول» مفعّلًا وmacOS يسمح لسكينة بالعمل في الخلفية، وإذا تعذّر ذلك تخبرك الإعدادات. وإذا اخترت إنهاء سكينة تبقى مغلقة. أما بعد «فرض الإنهاء» فتُفتح من جديد، لأن macOS لا يفرّق بين الحالتين. وقد يخبرك macOS مرة واحدة بأن سكينة أضافت عنصرًا يعمل في الخلفية.
+
+وفي هذا الإصدار أيضًا:
+
+- الرف: تنقل سكينة الملفات التي تضعها عليه من المجلد المؤقت، الذي قد يفرغه macOS ليوفّر مساحة أو بعد إعادة التشغيل.
+- القرص: تحتفظ سكينة بملفات مؤقتة أقل، فيقل احتمال أن يغلقها macOS.
+- الموسيقى: لم يعد «Now Playing» يختفي من قائمة المصادر. وإذا كان المصدر الذي اخترته غير متاح، تخبرك الإعدادات بذلك.
+- القرآن: في النوتش العريض تظهر الآيات الطويلة بأسطر كاملة وتتبع التلاوة.
+- المهام: السهمان بجانب وقت المهمة يغيّرانه 15 دقيقة في كل مرة، ويمكنك كتابة أي دقيقة.
+- العربية: لم يعد الوقت في نافذة المهمة الجديدة مقصوصًا، وصارت بعض النصوص أوضح.
+
+جُرّب الفتح من جديد على جهاز واحد بإنهاء سكينة قسرًا. ولم نره بعد عملية توفير مساحة حقيقية من macOS.
+
+تحتاج سكينة إلى macOS 14 أو أحدث. وتحتاج الإذاعات والسور إلى اتصال بالإنترنت.
+]]></description>
+            <enclosure url="https://github.com/obadasemary/Sakina/releases/download/v0.1.9/Sakina.dmg" length="22606127" type="application/octet-stream" sparkle:edSignature="zTFbRqs7kPBlzOqKaFWKBcAm/kMKVmRFafW6qipWvtoMSfLRNh651Zi3EY8AFTQBPdesJ4HQJ3ina55aqhECBA=="/>
+        </item>
+        <item>
             <title>0.1.8</title>
             <pubDate>Wed, 30 Dec 2026 09:30:43 +0000</pubDate>
             <sparkle:version>290</sparkle:version>
@@ -97,46 +141,6 @@ Requires macOS 14 or later. Radio and surahs need an internet connection.
 تحتاج سكينة إلى macOS 14 أو أحدث. وتحتاج الإذاعات والسور إلى اتصال بالإنترنت.
 ]]></description>
             <enclosure url="https://github.com/obadasemary/Sakina/releases/download/v0.1.7/Sakina.dmg" length="23287454" type="application/octet-stream" sparkle:edSignature="ASEeRujXginWVR3Byu6AiZekzqzLuB+YdXae2tLSW+7D5aYLoQ096dlwXL9zfMl92n/YfrYAzDXuNqoTL6qGDA=="/>
-        </item>
-        <item>
-            <title>0.1.6</title>
-            <pubDate>Tue, 29 Dec 2026 10:38:36 +0000</pubDate>
-            <sparkle:version>282</sparkle:version>
-            <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[This version finishes the Arabic side of Sakina, and fixes two small things in both languages.
-
-- Settings: with Sakina in Arabic, the Settings window is right to left, even when your Mac is in another language. So is the Convert Image dialog.
-- Calendar: with Sakina in Arabic, the calendar in the notch opens on today. Before, it opened on last week.
-- Digits: with Sakina in Arabic, the battery, song times, the calendar and Settings write their digits in one style. Before, some were Arabic and some were not.
-
-Fixed in both languages:
-
-- The day numbers in the notch's calendar follow the calendar chosen on your Mac.
-- The Convert Image dialog shows its "Compression:" label. Before, the slider had no name.
-
-These changes were checked in pictures of the windows, not yet on a real screen. Scrolling the days of the calendar with a trackpad in Arabic has not been tried yet.
-
-Requires macOS 14 or later. Radio and surahs need an internet connection.
-
-## العربية
-
-يُكمل هذا الإصدار الجانب العربي من سكينة، ويصلح أمرين صغيرين في اللغتين.
-
-- الإعدادات: عندما تكون سكينة بالعربية، تظهر نافذة الإعدادات من اليمين إلى اليسار، حتى لو كان جهازك بلغة أخرى. وكذلك نافذة «تحويل الصورة».
-- التقويم: عندما تكون سكينة بالعربية، يفتح التقويم في النوتش على اليوم. كان يفتح من قبل على الأسبوع الماضي.
-- الأرقام: عندما تكون سكينة بالعربية، تُكتب أرقام البطارية ومدة الأغاني والتقويم والإعدادات بشكل واحد. كان بعضها من قبل بالأرقام العربية وبعضها بغيرها.
-
-إصلاحات في اللغتين:
-
-- أرقام الأيام في تقويم النوتش تتبع التقويم المختار على جهازك.
-- تعرض نافذة «تحويل الصورة» عنوان «جودة الضغط:». كان شريط الضغط من قبل بلا اسم.
-
-فُحصت هذه التغييرات في صور للنوافذ، ولم تُجرَّب بعد على شاشة حقيقية. ولم يُجرَّب بعد تمرير أيام التقويم بلوحة التعقب بالعربية.
-
-تحتاج سكينة إلى macOS 14 أو أحدث. وتحتاج الإذاعات والسور إلى اتصال بالإنترنت.
-]]></description>
-            <enclosure url="https://github.com/obadasemary/Sakina/releases/download/v0.1.6/Sakina.dmg" length="23273162" type="application/octet-stream" sparkle:edSignature="evKLbRVyCOpNdn4GDTpDsD9UoIfe5vqaIpN/LQcUT4B46OH6MU9lsMAx0coCAp28z3MYxRDKjHckB3vzQAJ/Bg=="/>
         </item>
     </channel>
 </rss>
