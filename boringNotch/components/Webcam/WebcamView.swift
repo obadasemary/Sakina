@@ -12,31 +12,44 @@ import SwiftUI
 struct CameraPreviewView: View {
     @EnvironmentObject var vm: BoringViewModel
     @ObservedObject var webcamManager: WebcamManager
+    var fillsWidth = false
+
+    @Default(.mirrorShape) private var mirrorShape
     
     // Track if authorization request is in progress to avoid multiple requests
     @State private var isRequestingAuthorization: Bool = false
 
     var body: some View {
+        if fillsWidth {
+            preview
+        } else {
+            preview.aspectRatio(1, contentMode: .fit)
+        }
+    }
+
+    private var preview: some View {
         GeometryReader { geometry in
+            let side = min(geometry.size.width, geometry.size.height)
+            let size = fillsWidth && mirrorShape == .rectangle ? geometry.size : CGSize(width: side, height: side)
             ZStack {
                 if let previewLayer = webcamManager.previewLayer {
                     CameraPreviewLayerView(previewLayer: previewLayer)
                         .scaleEffect(x: -1, y: 1)
-                        .clipShape(RoundedRectangle(cornerRadius: Defaults[.mirrorShape] == .rectangle ? !Defaults[.cornerRadiusScaling] ? MusicPlayerImageSizes.cornerRadiusInset.closed : MusicPlayerImageSizes.cornerRadiusInset.opened : 100))
-                        .frame(width: geometry.size.width, height: geometry.size.width)
+                        .clipShape(RoundedRectangle(cornerRadius: mirrorShape == .rectangle ? !Defaults[.cornerRadiusScaling] ? MusicPlayerImageSizes.cornerRadiusInset.closed : MusicPlayerImageSizes.cornerRadiusInset.opened : 100))
+                        .frame(width: size.width, height: size.height)
                         .opacity(webcamManager.isSessionRunning ? 1 : 0)
                 }
 
                 if !webcamManager.isSessionRunning {
                     ZStack {
-                        RoundedRectangle(cornerRadius: Defaults[.mirrorShape] == .rectangle ? !Defaults[.cornerRadiusScaling] ? MusicPlayerImageSizes.cornerRadiusInset.closed : 12 : 100)
+                        RoundedRectangle(cornerRadius: mirrorShape == .rectangle ? !Defaults[.cornerRadiusScaling] ? MusicPlayerImageSizes.cornerRadiusInset.closed : 12 : 100)
                             .fill(.look(.fill(.card)))
                             .strokeBorder(.look(.ink).opacity(0.04), lineWidth: 1)
-                            .frame(width: geometry.size.width, height: geometry.size.width)
+                            .frame(width: size.width, height: size.height)
                         VStack(spacing: 8) {
                             Image(systemName: webcamManager.authorizationStatus == .denied ? "exclamationmark.triangle" : "web.camera")
                                 .foregroundStyle(.look(.secondary))
-                                .font(.system(size: geometry.size.width/3.5))
+                                .font(.system(size: side/3.5))
                             Text(webcamManager.authorizationStatus == .denied ? "Access Denied" : "Mirror")
                                 .font(.caption2)
                                 .foregroundStyle(.look(.secondary))
@@ -56,8 +69,8 @@ struct CameraPreviewView: View {
             .onDisappear {
                 webcamManager.stopSession()
             }
+            .frame(width: geometry.size.width, height: geometry.size.height)
         }
-        .aspectRatio(1, contentMode: .fit)
     }
     
     private var spokenState: String {
